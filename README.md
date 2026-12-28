@@ -6,7 +6,7 @@ The story of afamelanotide: how a tanning idea from an Arizona lab became an app
 
 ## The story
 
-In the 1980s, researchers at the University of Arizona set out to build a longer-lasting version of α-MSH, the body's own pigment signal. The hope was a tan without the sun damage. They changed two of its thirteen amino acids and got a molecule that lasted: melanotan-1.
+In the years leading up to 1980, researchers at the University of Arizona set out to build a longer-lasting version of α-MSH, the body's own pigment signal. The hope was a tan without the sun damage. They changed two of its thirteen amino acids and got a molecule that lasted, which they published in October 1980: melanotan-1.
 
 It never became a tanning product. Decades later, as afamelanotide (brand name Scenesse), it was approved for erythropoietic protoporphyria (EPP), a rare inherited disorder in which light causes severe pain.
 
@@ -22,7 +22,7 @@ This site tells that one story from start to finish, including the parts that di
 | 4 | Two melanotans | Linear melanotan-1 and cyclic melanotan-II: different molecules, different fates |
 | 5 | A different patient | From tanning to EPP, and what light means to people who have it |
 | 6 | The implant | Why delivery mattered as much as the molecule |
-| 7 | Approval | The trials, the EU decision (2014) and the FDA decision (2019) |
+| 7 | Approval | The trials, and the decisions in the EU (2014), the US (2019), Australia (2020) and Canada (9 July 2026) |
 | 8 | What came next | Vitiligo and other research, with failed and unfinished trials included |
 | 9 | One name, two worlds | Approved afamelanotide and the unapproved products sold as "melanotan-1" |
 
@@ -54,14 +54,58 @@ Nothing here is medical advice. Questions about EPP or treatment belong with a c
 
 ## Stack
 
-Planned: [Astro](https://astro.build), statically rendered, Markdown chapters, deployed on Vercel from `main`.
+[Astro](https://astro.build) with TypeScript, built to static HTML, with chapters in MDX. No UI framework, no client JavaScript and self-hosted fonts. Configured for Vercel; security headers are in `vercel.json`. Node 24 is pinned in `.nvmrc` and `package.json`.
+
+```bash
+npm ci
+npm run dev          # local site, drafts included
+npm run build        # editorial checks, type check, build, link check
+npm test             # tests of the checks themselves
+npm run test:output  # tests of the built site; run after a build
+```
+
+| Path | Holds |
+| ---- | ----- |
+| `src/content/chapters/` | One file per chapter. Drafts are listed by title and get no page |
+| `src/data/references.ts` | Every citation. The only place they are defined |
+| `src/data/timeline.ts` | Timeline events and their "as of" date |
+| `src/config.ts` | Owner settings: launch flag, byline, corrections address |
+| `src/lib/guard.ts` | The editorial checks |
+
+### Writing a chapter
+
+List reference ids under `sources` in the order they are first cited, and cite them in the text with `<Cite id="sawyer-1980" />`. Set `draft: false`, `published` and `reviewed` to publish. `reviewed` is the date the text was last checked against its sources, not a medical review.
+
+### Build-time checks
+
+`npm run build` fails, naming the file and line, when a published page has:
+
+1. A citation that is missing from `references.ts` or has `verified: false`.
+2. Dosing-protocol language: a quantity and an administration signal ("inject", "per day", "reconstitute", "cycle" and similar) in the same sentence.
+3. An outbound link that is not a source in `references.ts`, an affiliate or tracking parameter, or a discount code.
+4. A broken internal link.
+5. A missing `description`, or one over 160 characters.
+
+Check 2 allows a quantity alone. "Patients received implants containing 16 mg" passes with no waiver. Add a schedule ("every 60 days") and it needs one. "Inject 1 mg daily" always fails. Because the check reads one sentence at a time, instructions split across sentences can pass, so it does not replace an editor.
+
+A waiver covers check 2 only, and only a sentence that matches it exactly. The build log prints each one used.
+
+```yaml
+guardWaivers:
+  - text: Patients received implants containing 16 mg every 60 days.
+    reason: Describes the published trial design.
+```
 
 ## Launch checklist
 
-- [ ] Scaffold the Astro site
-- [ ] Draft chapters 1–9, each with primary citations
-- [ ] Timeline page
-- [ ] References page
-- [ ] About and editorial policy page
-- [ ] Sitemap, metadata and social card
+- [x] Scaffold the Astro site
+- [ ] Draft chapters 1–9, each with primary citations (done: 3)
+- [x] Timeline page
+- [x] References page
+- [x] About and editorial policy page
+- [x] Sitemap, metadata and social card
+- [ ] Verify an Australian regulator source and add the 2020 approval to the timeline
+- [ ] Set the byline and corrections address in `src/config.ts`
+- [ ] Choose a license
 - [ ] Connect melanotan1.com
+- [ ] Set `launched: true` in `src/config.ts`
