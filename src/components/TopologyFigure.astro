@@ -1,0 +1,40 @@
+---
+import Cite from './Cite.astro';
+import { afamelanotide } from '../data/sequences.ts';
+const cyclic = ['Nle', 'Asp', 'His', 'D-Phe', 'Arg', 'Trp', 'Lys'];
+---
+<figure class="evidence-figure topology" id="melanotan-topology">
+  <div class="figure-heading"><strong>Two molecular architectures</strong><span>Residue connectivity</span></div>
+  <svg viewBox="0 0 352 230" role="img" aria-labelledby="topology-title topology-desc">
+    <title id="topology-title">Linear melanotan-1 and side-chain-cyclized melanotan-II</title>
+    <desc id="topology-desc">Melanotan-1 has thirteen residues: {afamelanotide.join(', ')}. Melanotan-II has seven residues: {cyclic.join(', ')}. The first norleucine lies outside a ring closed by a side-chain link between aspartic acid and lysine. This is a schematic of connectivity, not a three-dimensional conformation.</desc>
+    <text class="heading" x="12" y="20">Melanotan-1 · 13 residues</text>
+    <path class="backbone" d="M20 55H332" />
+    {afamelanotide.map((_, i) => <circle class:list={['residue', { substitution: i === 3 || i === 6 }]} cx={20 + i * 26} cy="55" r="7" />)}
+    <text x="12" y="80" class="annotation">Linear backbone · Nle⁴ and D-Phe⁷ highlighted</text>
+    <path class="separator" d="M12 96H340" />
+    <text class="heading" x="12" y="121">Melanotan-II · 7 residues</text>
+    <path class="backbone" d="M26 194H326" />
+    <path class="bridge" d="M76 181C76 149 326 149 326 181" />
+    <text x="201" y="140" text-anchor="middle" class="annotation">Asp–Lys side-chain link</text>
+    {cyclic.map((name, i) => <g>
+      <rect class="unit" x={6 + i * 50} y="181" width="40" height="26" rx="12" />
+      <text class="residue-name" x={26 + i * 50} y="198" text-anchor="middle">{name}</text>
+    </g>)}
+  </svg>
+  <figcaption>
+    Solid lines represent the peptide backbone; the dashed arc represents the additional side-chain connection.
+    Terminal acetyl and amide groups are omitted from this connectivity schematic.
+    The drawing is not to scale and does not represent a measured conformation.<Cite id="fda-label-2019 al-obeidi-1989 dorr-1996" />
+  </figcaption>
+</figure>
+<style>
+  .topology svg { display: block; width: 100%; max-width: 36rem; margin: 1rem auto; }
+  .topology text { fill: var(--ink); font-family: inherit; font-size: 11px; }
+  .topology .heading { font-size: 15px; font-weight: 600; }
+  .topology .annotation { fill: var(--muted); }
+  .topology .backbone, .topology .separator { stroke: var(--rule); stroke-width: 1.5; fill: none; }
+  .topology .residue, .topology .unit { stroke: var(--ink); fill: var(--ground); stroke-width: 1.1; }
+  .topology .substitution { fill: var(--violet); stroke: var(--violet); }
+  .topology .bridge { stroke: var(--violet); stroke-width: 1.8; stroke-dasharray: 4 3; fill: none; }
+</style>

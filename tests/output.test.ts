@@ -117,10 +117,11 @@ it('uses the Horizon identity and a residue index derived from the two sequences
   assert.equal(social.readUInt32BE(20), 630);
 });
 
-it('renders source-linked figures for all four published chapters', () => {
+it('renders source-linked evidence figures', () => {
   const fixtures = [
     { slug: 'the-signal', id: 'pigment-pathway', labels: ['UV-induced DNA damage', 'MC1R', 'Eumelanin'], refs: ['cui-2007', 'yardman-frank-2021'] },
     { slug: 'two-substitutions', id: 'sequence-comparison', labels: ['Met', 'Nle', 'D-Phe'], refs: ['todorovic-2016', 'fda-label-2019'] },
+    { slug: 'two-melanotans', id: 'melanotan-topology', labels: ['13 residues', '7 residues', 'Asp–Lys side-chain link', 'not to scale'], refs: ['fda-label-2019', 'al-obeidi-1989', 'dorr-1996'] },
     { slug: 'approval', id: 'epp-trial-comparison', labels: ['69.4 hours', '40.8 hours', '64.1 and 40.5 hours', 'judged unreliable'], refs: ['langendonk-2015', 'fda-label-2019', 'ema-assessment-2014'] },
     { slug: 'what-came-next', id: 'cuv105-comparison', labels: ['16.9 %', '14.0 %', 'not statistically significant', 'Company statement'], refs: ['clinuvel-cuv105-2026', 'nct06109649'] },
   ];
@@ -131,6 +132,14 @@ it('renders source-linked figures for all four published chapters', () => {
     for (const label of labels) assert.ok(figure.includes(label), `${id}: ${label}`);
     for (const ref of refs) assert.ok(figure.includes(`href="#ref-${ref}"`), `${id}: ${ref}`);
   }
+});
+
+it('publishes the foundational chapters while preserving two draft slots', () => {
+  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 7, 8]);
+  const timeline = read('timeline/index.html');
+  const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'epp-pilot'];
+  const positions = events.map(id => timeline.indexOf(`id="event-${id}"`));
+  assert.ok(positions.every((pos, i) => pos >= 0 && (i === 0 || pos > positions[i - 1]!)));
 });
 
 it('links chapter contents and navigates between published chapters, skipping drafts', () => {

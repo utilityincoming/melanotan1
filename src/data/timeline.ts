@@ -80,12 +80,28 @@ export const timeline: TimelineEvent[] = [
     sources: ['mountjoy-1992', 'chhajlani-wikberg-1992'],
   },
   {
+    id: 'mt2-pilot',
+    date: '1996',
+    label: '1996',
+    title: 'The melanotan-II pilot',
+    text: 'A three-person pilot reports pigmentation and other effects with the shorter cyclic analogue; it cannot establish long-term safety.',
+    sources: ['dorr-1996'],
+  },
+  {
     id: 'orphan-designation',
     date: '2008-05-08',
     label: '8 May 2008',
     title: 'Orphan designation in Europe',
     text: 'The medicine is designated an orphan medicine in the European Union, a status for treatments of rare diseases.',
     sources: ['ema-scenesse'],
+  },
+  {
+    id: 'epp-pilot',
+    date: '2009',
+    label: '2009',
+    title: 'An early clinical study in EPP',
+    text: 'Harms and colleagues report increased experimental light tolerance and skin melanin in five patients relative to baseline, in a study without a placebo group.',
+    sources: ['harms-2009'],
   },
   {
     id: 'european-epp-trial',

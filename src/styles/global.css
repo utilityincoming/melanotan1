@@ -267,6 +267,13 @@ figcaption {
   vertical-align: top;
 }
 
+/* Keep editorial tables inside the reading column on narrow screens. */
+@media (max-width: 35rem) {
+  .prose table { overflow-wrap: anywhere; }
+  .prose th, .prose td { padding-right: 0.4rem; }
+  .prose th:last-child, .prose td:last-child { padding-right: 0; }
+}
+
 /* Home: the optical plate sits beside the narrative, never behind it. */
 .opening {
   max-width: var(--editorial-width);
