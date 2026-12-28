@@ -56,6 +56,14 @@ export const timeline: TimelineEvent[] = [
     sources: ['patent-4866038'],
   },
   {
+    id: 'melanotan-ii',
+    date: '1989-12',
+    label: 'December 1989',
+    title: 'A second molecule',
+    text: 'The Arizona group reports short, ring-shaped relatives of melanotan-1. One of them becomes known as melanotan-II, a different molecule with a different history.',
+    sources: ['al-obeidi-1989'],
+  },
+  {
     id: 'tanning-trial',
     date: '1991-11-20',
     label: '20 November 1991',
