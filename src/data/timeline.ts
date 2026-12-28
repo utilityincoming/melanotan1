@@ -14,6 +14,20 @@ export const statusAsOf = '2026-12-28';
 
 export const timeline: TimelineEvent[] = [
   {
+    date: '1916-08',
+    label: 'August 1916',
+    title: 'Tadpoles turn silver',
+    text: 'Bennett Allen and Philip Smith independently report that tadpoles lose their dark color when the pituitary gland is removed.',
+    sources: ['magner-2014'],
+  },
+  {
+    date: '1957',
+    label: '1957',
+    title: 'The structure of α-MSH',
+    text: 'J. I. Harris and Aaron Lerner publish the order of amino acids in α-MSH, the hormone behind the color change.',
+    sources: ['lerner-1960'],
+  },
+  {
     date: '1971-11-19',
     label: '19 November 1971',
     title: 'A treated hormone, and no single cause',
@@ -26,6 +40,13 @@ export const timeline: TimelineEvent[] = [
     title: 'Two substitutions',
     text: 'Sawyer and colleagues publish [Nle⁴, D-Phe⁷]-α-MSH, the molecule later named afamelanotide. The tests use frog skin, mouse melanoma cells and serum enzymes, not people.',
     sources: ['sawyer-1980'],
+  },
+  {
+    date: '1992-08',
+    label: 'August and September 1992',
+    title: 'The receptor is found',
+    text: 'Two groups, in Oregon and in Sweden, separately report the gene for the receptor through which α-MSH acts on pigment cells. It is now called MC1R.',
+    sources: ['mountjoy-1992', 'chhajlani-wikberg-1992'],
   },
   {
     date: '2008-05-08',
