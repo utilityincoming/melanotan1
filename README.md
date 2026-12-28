@@ -54,7 +54,7 @@ Nothing here is medical advice. Questions about EPP or treatment belong with a c
 
 ## Stack
 
-[Astro](https://astro.build) with TypeScript, built to static HTML, with chapters in MDX. No UI framework, no client JavaScript and self-hosted fonts. Configured for Vercel; security headers are in `vercel.json`. Node 24 is pinned in `.nvmrc` and `package.json`.
+[Astro](https://astro.build) with TypeScript, built to static HTML, with chapters in MDX. No UI framework and self-hosted fonts. The only client JavaScript is Vercel Web Analytics, which loads from and reports to the site's own domain; the pages work without it. Configured for Vercel; security headers are in `vercel.json`. Node 24 is pinned in `.nvmrc` and `package.json`.
 
 ```bash
 npm ci

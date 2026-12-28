@@ -1,10 +1,10 @@
 ---
+import Analytics from '@vercel/analytics/astro';
 import '@fontsource-variable/literata/standard.css';
 import '@fontsource-variable/literata/standard-italic.css';
 import '@fontsource-variable/archivo/standard.css';
 import '../styles/global.css';
 import { site } from '../config.ts';
-import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title: string;
@@ -60,7 +60,6 @@ const nav = [
         />
       )
     }
-    <Analytics />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -90,5 +89,7 @@ const nav = [
         Arizona or any regulator. Scenesse is a trademark of its owner.
       </p>
     </footer>
+    {/* The only client JavaScript on the site. Left out of `astro dev`. */}
+    {import.meta.env.PROD && <Analytics />}
   </body>
 </html>
