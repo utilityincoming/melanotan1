@@ -101,3 +101,18 @@ it('draws both sequences correctly, differing at positions 4 and 7 only', () => 
   const drawn = [...html.matchAll(/<text class="aa"[^>]*>([^<]+)</g)].map((m) => m[1]);
   assert.deepEqual(drawn, alphaMsh.flatMap((r, i) => [r, afamelanotide[i]]));
 });
+
+it('uses the Horizon identity and a residue index derived from the two sequences', () => {
+  const home = read('index.html');
+  assert.ok(home.includes('/brand/horizon.svg'));
+  assert.ok(existsSync(join(dist, 'brand/horizon.svg')));
+  assert.ok(existsSync(join(dist, 'favicon.svg')));
+  assert.equal(home.match(/class="residue(?: changed)?"/g)?.length, 13);
+  const changed = [...home.matchAll(/class="residue changed" aria-label="Position (\d+), substituted"/g)]
+    .map((m) => Number(m[1]));
+  assert.deepEqual(changed, [4, 7]);
+  for (const f of pages) assert.ok(read(f).includes('class="wordmark"'), f);
+  const social = readFileSync(join(dist, 'social.png'));
+  assert.equal(social.readUInt32BE(16), 1200);
+  assert.equal(social.readUInt32BE(20), 630);
+});

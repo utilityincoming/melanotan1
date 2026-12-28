@@ -1,42 +1,42 @@
-/*
- * Light is the subject and the threat. The site is a shaded room: the chapter
- * list is a window blind, a finished chapter is an open slat, and violet, the
- * edge of visible light, is the working accent.
+/* Horizon / The Light Archive. A publication about light, not a product.
+ * Violet is a functional scientific and navigation accent; shade is charcoal.
  */
 :root {
   color-scheme: light dark;
-  --ground: #f0f1f9;
-  --ink: #1a1530;
-  --muted: #56506f;
-  --rule: #c9c7dc;
-  --violet: #5a2bc7;
-  --umber: #7c3d0f;
-  --band: #e3def5;
-  --unit: #ffffff;
-
-  /* The blind looks the same in both themes: it is always shade against light. */
-  --shade: #241d3d;
-  --shade-line: #4a4168;
-  --shade-text: #cdc6e4;
-  --light: #fffbe6;
-  --on-light: #1a1530;
-
+  --ground: #f3f0e9;
+  --ink: #18181c;
+  --muted: #625d66;
+  --rule: #c9c2c5;
+  --violet: #655478;
+  --umber: #785b43;
+  --band: #dfdbe6;
+  --unit: #faf8f3;
+  --shade: #25232d;
+  --shade-line: #625b6d;
+  --shade-text: #ded8e4;
+  --light: #e8e1d4;
+  --on-light: #18181c;
+  --on-light-muted: #655478;
   --body: 'Literata Variable', Georgia, serif;
   --display: 'Archivo Variable', 'Arial Narrow', Arial, sans-serif;
   --measure: 35.5rem;
   --gutter: clamp(1.25rem, 5vw, 4rem);
+  --editorial-width: 83rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #15111f;
-    --ink: #ebe7f6;
-    --muted: #aca4c5;
-    --rule: #3b3453;
-    --violet: #bba3ff;
-    --umber: #f0a868;
-    --band: #2b2347;
-    --unit: #1d182b;
+    --ground: #1c1b21;
+    --ink: #f0ebe2;
+    --muted: #b6afb9;
+    --rule: #554e5d;
+    --violet: #c6b4db;
+    --umber: #d1b395;
+    --band: #3a3148;
+    --unit: #25232d;
+    --light: #393442;
+    --on-light: #f0ebe2;
+    --on-light-muted: #d1bfdc;
   }
 }
 
@@ -133,19 +133,30 @@ h2 {
 .site-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 2rem;
-  padding: 1.25rem var(--gutter);
+  gap: 0.65rem 2rem;
+  padding: 1rem var(--gutter);
+  max-width: var(--editorial-width);
+  margin-inline: auto;
+  border-bottom: 1px solid var(--rule);
   font-family: var(--display);
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   color: var(--ink);
-  font-weight: 700;
-  font-stretch: 82%;
-  font-size: 1.2rem;
+  font-weight: 650;
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
   text-decoration: none;
+}
+.wordmark img {
+  display: block;
+  width: 1.8rem;
+  height: 1.8rem;
 }
 
 .site-header ul {
@@ -172,7 +183,8 @@ h2 {
 }
 
 .site-footer {
-  margin-top: 5rem;
+  margin: 4rem auto 0;
+  max-width: var(--editorial-width);
   padding: 1.5rem var(--gutter) 3rem;
   border-top: 1px solid var(--rule);
   color: var(--muted);
@@ -255,130 +267,239 @@ figcaption {
   vertical-align: top;
 }
 
-/* Home */
-
+/* Home: the optical plate sits beside the narrative, never behind it. */
 .opening {
-  padding: clamp(2rem, 6vw, 5rem) var(--gutter) clamp(2.5rem, 6vw, 4.5rem);
+  max-width: var(--editorial-width);
+  margin-inline: auto;
+  padding: clamp(2rem, 3.7vw, 3.5rem) var(--gutter) clamp(2rem, 3.5vw, 3rem);
   display: grid;
-  gap: 2rem 4rem;
+  gap: 1.6rem clamp(2rem, 5vw, 5rem);
+  grid-template-areas: "title" "visual" "copy";
 }
-
 @media (min-width: 60rem) {
   .opening {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: end;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-areas: "title visual" "copy visual";
+    grid-template-rows: auto 1fr;
+    align-items: start;
   }
 }
-
 .opening h1 {
-  font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.3rem);
+  grid-area: title;
+  font-size: clamp(2rem, 1.25rem + 2.15vw, 3.2rem);
+  font-weight: 610;
+  font-stretch: 90%;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
 }
-
 .opening h1 span {
   display: block;
 }
-
 .opening h1 span + span {
-  margin-top: 0.35em;
+  margin-top: 0.45em;
+}
+.opening .prose {
+  grid-area: copy;
+  font-size: 0.99rem;
+}
+.opening .prose p:last-child {
+  margin-bottom: 0;
+}
+.opening-visual {
+  grid-area: visual;
+  min-width: 0;
+}
+.horizon {
+  margin: 0;
+}
+.horizon img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.horizon figcaption {
+  font-family: var(--display);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.55rem;
+}
+.residue-index {
+  border-top: 1px solid var(--rule);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-family: var(--display);
+}
+.residue-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+.residue-heading p {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0;
+}
+.residue-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+.link-arrow { flex-shrink: 0; }
+.residue-track {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 3px;
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+}
+.residue {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.residue::before {
+  content: '';
+  width: 100%;
+  height: 0.35rem;
+  background: var(--rule);
+}
+.residue.changed {
+  color: var(--violet);
+  font-weight: 700;
+}
+.residue.changed::before {
+  background: var(--violet);
+  outline: 1px solid var(--violet);
+  outline-offset: 2px;
 }
 
+/* Chapter list: published slats admit light; drafts remain visible but inert. */
 .blind {
-  background: var(--shade);
-  color: var(--shade-text);
-  padding-top: 1.5rem;
+  max-width: var(--editorial-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
-
-.blind h2 {
-  padding: 0 var(--gutter) 1.25rem;
+.archive-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--rule);
 }
-
+.archive-heading h2 {
+  font-size: 1.55rem;
+}
+.archive-heading p {
+  color: var(--muted);
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  margin: 0;
+}
 .blind ol {
   margin: 0;
   padding: 0;
   list-style: none;
+  background: var(--shade);
 }
-
 .slat {
   display: grid;
-  grid-template-columns: 1.4rem minmax(0, 1fr);
-  gap: 0 0.6rem;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0 0.8rem;
   align-items: baseline;
-  padding: 0.8rem var(--gutter);
-  border-top: 2px solid var(--shade-line);
+  padding: 0.85rem clamp(0.9rem, 2.5vw, 2rem);
+  border-bottom: 1px solid var(--shade-line);
+  color: var(--shade-text);
 }
-
 .slat .num {
   font-family: var(--display);
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
 }
-
 .slat h3 {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 500;
 }
-
 .slat:not(.open) > div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0 1rem;
+  gap: 0.35rem 1rem;
 }
-
 .status {
   font-family: var(--display);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
-
 .slat.open {
   position: relative;
   background: var(--light);
   color: var(--on-light);
-  border-top-color: var(--light);
-  padding-block: clamp(1.75rem, 5vw, 3.25rem);
+  border-bottom-color: var(--rule);
+  box-shadow: inset 4px 0 var(--on-light-muted);
+  padding-block: clamp(1.1rem, 2.2vw, 1.7rem);
 }
-
 .slat.open h3 {
-  font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.2rem);
-  font-weight: 640;
-  font-stretch: 82%;
+  font-size: clamp(1.35rem, 1.1rem + 1.15vw, 2rem);
+  font-weight: 620;
+  font-stretch: 90%;
 }
-
 .slat.open a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
   color: var(--on-light);
-  text-decoration-color: #5a2bc7;
-  text-decoration-thickness: 2px;
+  text-decoration: underline;
+  text-decoration-color: var(--on-light-muted);
+  text-decoration-thickness: 1px;
 }
-
-/* The whole slat is the target. */
+.chapter-arrow {
+  color: var(--on-light-muted);
+  align-self: center;
+  flex-shrink: 0;
+  width: 1.1em;
+  height: 1.1em;
+}
 .slat.open a::after {
   content: '';
   position: absolute;
   inset: 0;
 }
-
 .slat.open a:focus-visible {
   outline: none;
 }
-
 .slat.open:focus-within {
-  outline: 4px solid #5a2bc7;
-  outline-offset: -8px;
+  outline: 3px solid var(--on-light-muted);
+  outline-offset: -5px;
 }
-
 .slat.open:hover a {
-  text-decoration-thickness: 4px;
+  text-decoration-thickness: 2px;
 }
-
 .slat.open p {
   max-width: var(--measure);
-  margin: 0.75rem 0 0;
+  margin: 0.65rem 0 0;
+  font-size: 0.94rem;
 }
-
-.blind + .site-footer,
-main:has(> .blind:last-child) + .site-footer {
-  margin-top: 0;
-  border-top: 0;
+@media (max-width: 35rem) {
+  .site-header nav {
+    flex-basis: 100%;
+  }
+  .site-header ul {
+    gap: 0.15rem 0.95rem;
+  }
+  .slat {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0 0.5rem;
+  }
 }
 
 /* Inner pages share one column, set in from the edge on wide screens. */
@@ -528,7 +649,7 @@ article .sources {
 
 .sequence text {
   font-family: var(--display, Arial, sans-serif);
-  fill: var(--ink, #1a1530);
+  fill: var(--ink, #18181c);
   text-anchor: middle;
 }
 
@@ -541,7 +662,7 @@ article .sources {
 .sequence .cap,
 .sequence .n {
   font-size: 15.5px;
-  fill: var(--muted, #56506f);
+  fill: var(--muted, #625d66);
 }
 
 .sequence .aa {
@@ -549,22 +670,22 @@ article .sources {
 }
 
 .sequence .chain {
-  stroke: var(--rule, #c9c7dc);
+  stroke: var(--rule, #c9c2c5);
   stroke-width: 3;
 }
 
 .sequence .unit {
   fill: var(--unit, #ffffff);
-  stroke: var(--muted, #56506f);
+  stroke: var(--muted, #625d66);
   stroke-width: 1;
 }
 
 .sequence .band {
-  fill: var(--band, #e3def5);
+  fill: var(--band, #dfdbe6);
 }
 
 .sequence .changed .unit {
-  stroke: var(--violet, #5a2bc7);
+  stroke: var(--violet, #655478);
   stroke-width: 2;
 }
 
@@ -574,7 +695,7 @@ article .sources {
 
 .sequence .changed text {
   font-weight: 700;
-  fill: var(--ink, #1a1530);
+  fill: var(--ink, #18181c);
 }
 
 .sequence figcaption {
@@ -586,6 +707,7 @@ article .sources {
 
 @media print {
   .site-header nav,
+  .opening-visual,
   .neighbors {
     display: none;
   }
