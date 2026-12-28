@@ -1,12 +1,11 @@
 # Publication readiness
 
-PR 10 is an editorial infrastructure milestone, not a launch authorization. The four existing public chapters remain public; the five remaining chapters are frontmatter-only stubs. Do not mark them published until the text is written and checked claim by claim.
+PR 10 is an editorial infrastructure milestone, not a launch authorization. Chapters 1, 2, 3, 7 and 8 are written; the four remaining chapters are frontmatter-only stubs. Do not mark them published until the text is written and checked claim by claim.
 
 ## Remaining chapters
 
 | Chapter | Existing source leads (not a completed claim audit) | Before publication |
 | --- | --- | --- |
-| 2 — The Arizona idea | Sawyer 1980; Lande and Lerner 1971; Lerner 1960 | Locate contemporary records for the Arizona project's origin, dates and initial purpose; separate recollection from contemporary evidence. |
 | 4 — Two melanotans | Todorovic 2016; FDA label 2019 | Obtain original MT-II structure and early studies; establish distinction without implying equivalence or providing usage instructions. |
 | 5 — A different patient | Langendonk 2015; FDA review 2019; EMA assessment 2014; TGA decision 2020 | Verify disease mechanism and historical transition to EPP, avoid invented patient narratives, and distinguish clinical results from regulatory decisions. |
 | 6 — The implant | FDA label and review 2019; EMA assessment 2014 | Verify delivery development chronology and product-specific evidence without preparation, administration or procurement guidance. |

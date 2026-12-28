@@ -1,14 +1,14 @@
 # melanotan-1
 
-The story of afamelanotide: how a tanning idea from an Arizona lab became an approved medicine for people who cannot tolerate light.
+The story of afamelanotide: how a molecule from an Arizona lab, once meant for tanning, became an approved medicine for people who cannot tolerate light.
 
 [melanotan1.com](https://melanotan1.com) · Status: pre-launch
 
 ## The story
 
-In the years leading up to 1980, researchers at the University of Arizona set out to build a longer-lasting version of α-MSH, the body's own pigment signal. The hope was a tan without the sun damage. They changed two of its thirteen amino acids and got a molecule that lasted, which they published in October 1980: melanotan-1.
+In the years leading up to 1980, researchers at the University of Arizona set out to build a longer-lasting version of α-MSH, the body's own pigment signal. They changed two of its thirteen amino acids and got a molecule that lasted, which they published in October 1980: melanotan-1.
 
-It never became a tanning product. Decades later, as afamelanotide (brand name Scenesse), it was approved for erythropoietic protoporphyria (EPP), a rare inherited disorder in which light causes severe pain.
+By 1986 the group had a use in mind: a tan without the sun damage. It never became a tanning product. Decades later, as afamelanotide (brand name Scenesse), it was approved for erythropoietic protoporphyria (EPP), a rare inherited disorder in which light causes severe pain.
 
 This site tells that one story from start to finish, including the parts that did not work.
 
@@ -17,7 +17,7 @@ This site tells that one story from start to finish, including the parts that di
 | # | Chapter | Covers |
 | - | ------- | ------ |
 | 1 | The signal | α-MSH, MC1R and how skin makes pigment |
-| 2 | The Arizona idea | Hadley, Hruby and colleagues; the search for a safer tan |
+| 2 | The Arizona idea | Hadley, Hruby and colleagues; how a research molecule became a plan for a safer tan |
 | 3 | Two substitutions | Nle⁴ and D-Phe⁷, and why the peptide lasts longer |
 | 4 | Two melanotans | Linear melanotan-1 and cyclic melanotan-II: different molecules, different fates |
 | 5 | A different patient | From tanning to EPP, and what light means to people who have it |
@@ -101,7 +101,7 @@ guardWaivers:
 ## Launch checklist
 
 - [x] Scaffold the Astro site
-- [ ] Draft chapters 1–9, each with primary citations (done: 1, 3, 7, 8)
+- [ ] Draft chapters 1–9, each with primary citations (done: 1, 2, 3, 7, 8)
 - [x] Timeline page
 - [x] References page
 - [x] About and editorial policy page
