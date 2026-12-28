@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config.ts';
+import { allChapters, chapterPath, visibleChapters } from '../lib/chapters.ts';
+
+const chapters = await allChapters();
+const open = new Set((await visibleChapters()).map((c) => c.id));
+---
+
+<Base title={site.title} description={site.description}>
+  <div class="opening">
+    <h1>
+      <span>It began as an idea for a safer tan.</span>{' '}
+      <span>It became a medicine for people who cannot tolerate light.</span>
+    </h1>
+    <div class="prose">
+      <p>
+        In 1980, a group of researchers <a href="/references/#ref-sawyer-1980">published</a> a small change to α-MSH, the body’s own pigment signal.
+        They had swapped two of its thirteen amino acids and made a molecule that lasted. It came to be
+        known as melanotan-1.
+      </p>
+      <p>
+        It never became a tanning product. Decades later, under the name afamelanotide, it was <a href="/timeline/">approved</a> for
+        erythropoietic protoporphyria, or EPP, a rare inherited disorder in which light causes severe pain.
+      </p>
+      <p>This is that story in nine chapters, including the parts that did not work.</p>
+    </div>
+  </div>
+
+  <section class="blind" aria-labelledby="chapters">
+    <h2 id="chapters">Chapters</h2>
+    <ol>
+      {
+        chapters.map((c) => (
+          <li class:list={['slat', { open: open.has(c.id) }]}>
+            <span class="num" aria-hidden="true">{c.data.number}</span>
+            {open.has(c.id) ? (
+              <div>
+                <h3>
+                  <a href={chapterPath(c)}>{c.data.title}</a>
+                </h3>
+                <p>{c.data.description}</p>
+              </div>
+            ) : (
+              <div>
+                <h3>{c.data.title}</h3>
+                <span class="status">In progress</span>
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>

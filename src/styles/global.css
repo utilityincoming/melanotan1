@@ -1,0 +1,572 @@
+/*
+ * Light is the subject and the threat. The site is a shaded room: the chapter
+ * list is a window blind, a finished chapter is an open slat, and violet, the
+ * edge of visible light, is the working accent.
+ */
+:root {
+  color-scheme: light dark;
+  --ground: #f0f1f9;
+  --ink: #1a1530;
+  --muted: #56506f;
+  --rule: #c9c7dc;
+  --violet: #5a2bc7;
+  --umber: #7c3d0f;
+  --band: #e3def5;
+  --unit: #ffffff;
+
+  /* The blind looks the same in both themes: it is always shade against light. */
+  --shade: #241d3d;
+  --shade-line: #4a4168;
+  --shade-text: #cdc6e4;
+  --light: #fffbe6;
+  --on-light: #1a1530;
+
+  --body: 'Literata Variable', Georgia, serif;
+  --display: 'Archivo Variable', 'Arial Narrow', Arial, sans-serif;
+  --measure: 35.5rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #15111f;
+    --ink: #ebe7f6;
+    --muted: #aca4c5;
+    --rule: #3b3453;
+    --violet: #bba3ff;
+    --umber: #f0a868;
+    --band: #2b2347;
+    --unit: #1d182b;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 112.5%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--body);
+  font-optical-sizing: auto;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--violet);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+:target {
+  scroll-margin-top: 1.5rem;
+}
+
+li:target {
+  background: var(--band);
+  box-shadow: 0 0 0 0.5rem var(--band);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  line-height: 1.12;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.3rem, 1.4rem + 4vw, 4.2rem);
+  font-weight: 640;
+  font-stretch: 82%;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 1.45rem;
+  font-weight: 640;
+  font-stretch: 90%;
+}
+
+.skip {
+  position: absolute;
+  left: -999rem;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--ground);
+  z-index: 1;
+}
+
+/* Header and footer */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: 1.25rem var(--gutter);
+  font-family: var(--display);
+}
+
+.wordmark {
+  color: var(--ink);
+  font-weight: 700;
+  font-stretch: 82%;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header nav a {
+  display: inline-block;
+  padding: 0.35rem 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.site-header nav a:hover,
+.site-header nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.site-footer {
+  margin-top: 5rem;
+  padding: 1.5rem var(--gutter) 3rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.site-footer p {
+  max-width: 44rem;
+  margin: 0 0 0.6rem;
+}
+
+/* Prose */
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 1.15rem;
+}
+
+p,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+
+.prose h2 {
+  margin: 2.8rem 0 0.8rem;
+}
+
+.prose ul {
+  padding-left: 1.2rem;
+}
+
+.prose li {
+  margin-bottom: 0.6rem;
+}
+
+.prose li::marker {
+  color: var(--violet);
+}
+
+.cite {
+  font-family: var(--display);
+  font-size: 0.72em;
+  line-height: 0;
+  white-space: nowrap;
+}
+
+.cite a {
+  display: inline-block;
+  padding: 0.7em 0.35em;
+  margin: -0.7em 0;
+  line-height: 1;
+}
+
+/* Home */
+
+.opening {
+  padding: clamp(2rem, 6vw, 5rem) var(--gutter) clamp(2.5rem, 6vw, 4.5rem);
+  display: grid;
+  gap: 2rem 4rem;
+}
+
+@media (min-width: 60rem) {
+  .opening {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+
+.opening h1 {
+  font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.3rem);
+}
+
+.opening h1 span {
+  display: block;
+}
+
+.opening h1 span + span {
+  margin-top: 0.35em;
+}
+
+.blind {
+  background: var(--shade);
+  color: var(--shade-text);
+  padding-top: 1.5rem;
+}
+
+.blind h2 {
+  padding: 0 var(--gutter) 1.25rem;
+}
+
+.blind ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slat {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  gap: 0 0.6rem;
+  align-items: baseline;
+  padding: 0.8rem var(--gutter);
+  border-top: 2px solid var(--shade-line);
+}
+
+.slat .num {
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.slat h3 {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.slat:not(.open) > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+.status {
+  font-family: var(--display);
+  font-size: 0.85rem;
+}
+
+.slat.open {
+  position: relative;
+  background: var(--light);
+  color: var(--on-light);
+  border-top-color: var(--light);
+  padding-block: clamp(1.75rem, 5vw, 3.25rem);
+}
+
+.slat.open h3 {
+  font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.2rem);
+  font-weight: 640;
+  font-stretch: 82%;
+}
+
+.slat.open a {
+  color: var(--on-light);
+  text-decoration-color: #5a2bc7;
+  text-decoration-thickness: 2px;
+}
+
+/* The whole slat is the target. */
+.slat.open a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.slat.open a:focus-visible {
+  outline: none;
+}
+
+.slat.open:focus-within {
+  outline: 4px solid #5a2bc7;
+  outline-offset: -8px;
+}
+
+.slat.open:hover a {
+  text-decoration-thickness: 4px;
+}
+
+.slat.open p {
+  max-width: var(--measure);
+  margin: 0.75rem 0 0;
+}
+
+.blind + .site-footer,
+main:has(> .blind:last-child) + .site-footer {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Inner pages share one column, set in from the edge on wide screens. */
+
+article,
+.page-head,
+main > .prose,
+.sources,
+.timeline,
+.neighbors {
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+}
+
+article .sources {
+  padding-inline: 0;
+}
+
+.chapter-head,
+.page-head {
+  padding-block: clamp(2rem, 6vw, 4.5rem) 2.25rem;
+}
+
+.page-head p {
+  max-width: var(--measure);
+  margin: 1.1rem 0 0;
+}
+
+.chapter-num {
+  margin: 0 0 0.6rem;
+  font-family: var(--display);
+  color: var(--muted);
+}
+
+.checked,
+.byline {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.sources {
+  margin-top: 3.5rem;
+}
+
+.sources ol,
+.sources ul {
+  margin: 1rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.sources li {
+  margin-bottom: 1rem;
+}
+
+.sources > ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.ref-note {
+  display: block;
+  color: var(--muted);
+}
+
+.tag {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 640;
+  color: var(--umber);
+  margin-right: 0.4rem;
+}
+
+.neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  margin-top: 3.5rem;
+  font-family: var(--display);
+}
+
+.neighbors .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.neighbors .status {
+  color: var(--muted);
+  margin-left: 0.4rem;
+}
+
+/* Timeline */
+
+.page-head.wide,
+.timeline {
+  list-style: none;
+  max-width: calc(48rem + 2 * var(--gutter));
+}
+
+.timeline > li {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.timeline time {
+  font-family: var(--display);
+  color: var(--muted);
+}
+
+.timeline h2 {
+  font-size: 1.2rem;
+}
+
+.timeline p {
+  margin: 0.4rem 0 0;
+}
+
+.timeline .event-sources {
+  font-size: 0.85rem;
+}
+
+@media (min-width: 48rem) {
+  .timeline > li {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+/* Figure. Literal fallbacks keep the drawing legible without the variables. */
+
+.sequence {
+  margin: 2.5rem auto;
+  max-width: 27rem;
+}
+
+.sequence svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sequence text {
+  font-family: var(--display, Arial, sans-serif);
+  fill: var(--ink, #1a1530);
+  text-anchor: middle;
+}
+
+.sequence .head {
+  font-size: 20px;
+  font-weight: 640;
+}
+
+.sequence .sub,
+.sequence .cap,
+.sequence .n {
+  font-size: 15.5px;
+  fill: var(--muted, #56506f);
+}
+
+.sequence .aa {
+  font-size: 17px;
+}
+
+.sequence .chain {
+  stroke: var(--rule, #c9c7dc);
+  stroke-width: 3;
+}
+
+.sequence .unit {
+  fill: var(--unit, #ffffff);
+  stroke: var(--muted, #56506f);
+  stroke-width: 1;
+}
+
+.sequence .band {
+  fill: var(--band, #e3def5);
+}
+
+.sequence .changed .unit {
+  stroke: var(--violet, #5a2bc7);
+  stroke-width: 2;
+}
+
+.sequence .changed .new {
+  stroke-width: 3.5;
+}
+
+.sequence .changed text {
+  font-weight: 700;
+  fill: var(--ink, #1a1530);
+}
+
+.sequence figcaption {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+@media print {
+  .site-header nav,
+  .neighbors {
+    display: none;
+  }
+}

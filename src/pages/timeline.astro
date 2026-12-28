@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { getReference, shortName } from '../data/references.ts';
+import { statusAsOf, timeline } from '../data/timeline.ts';
+import { longDate } from '../lib/chapters.ts';
+---
+
+<Base
+  title="Timeline · melanotan-1"
+  description="Dated events in the history of afamelanotide, from early work on the hormone α-MSH to approvals and trial results, each with its source."
+>
+  <div class="page-head wide">
+    <h1>Timeline</h1>
+    <p>
+      Every event has a source. Approvals and trial results are as of{' '}
+      <time datetime={statusAsOf}>{longDate(new Date(statusAsOf))}</time>. This list is not complete: an
+      event appears only once its source has been opened and checked.
+    </p>
+    <p>
+      EPP is erythropoietic protoporphyria, a rare inherited disorder in which light causes severe pain.
+    </p>
+    <p>
+      Approvals and results for Scenesse apply to that medicine only. They say nothing about unapproved
+      products sold as melanotan-1.
+    </p>
+  </div>
+  <ol class="timeline">
+    {
+      timeline.map((e) => (
+        <li>
+          <time datetime={e.date}>{e.label}</time>
+          <div>
+            <h2>{e.title}</h2>
+            <p>{e.text}</p>
+            <p class="event-sources">
+              {e.companyStatement && <strong class="tag">Company statement</strong>}
+              {e.sources.length > 1 ? 'Sources: ' : 'Source: '}
+              {e.sources.map((id, i) => {
+                const r = getReference(id);
+                return (
+                  <>
+                    {i > 0 && '; '}
+                    <a href={`/references/#ref-${id}`}>
+                      {shortName(r)}
+                    </a>
+                  </>
+                );
+              })}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Base>
