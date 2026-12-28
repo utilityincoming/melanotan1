@@ -6,6 +6,7 @@ All nine chapters are written and included in the static monograph. This is an e
 
 - PRs 13–16 overlapped on chapters 5 and 6. The final merged branch contained another concatenated chapter and fused timeline/test records. Preserve the documentary narratives, incorporate the distinct source-backed claims, retain stable reference/event IDs and remove repeated metadata and obsolete checklist items.
 - Chapter 6 distinguishes polymer resorption, circulating peptide, pigmentation and clinical benefit. The dated 2024 FDA label records postmarketing hypersensitivity warnings; routine resorption does not preclude clinical removal when needed.
+- Chapter 9 was rewritten as a narrative. It adds US enforcement records, a 2021 UK statement and a second laboratory analysis. No published analysis of products sold as melanotan-I was found; the laboratory results cited are for melanotan-II. An FDA advisory committee is due to discuss melanotan-II on 18 February 2027, so the closing section will need an update after that date.
 - All nine chapters have draft set to false. A source's verification date describes the scope checked, not independent medical review.
 
 ## Regulatory consistency check

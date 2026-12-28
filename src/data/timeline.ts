@@ -120,6 +120,14 @@ export const timeline: TimelineEvent[] = [
     sources: ['ema-assessment-2014', 'harms-2009'],
   },
   {
+    id: 'fda-warning-2007',
+    date: '2007-08-30',
+    label: '30 August 2007',
+    title: 'A warning over melanotan-II',
+    text: 'The FDA warns a Tennessee company that the melanotan-II it sells online for tanning is an unapproved new drug. The owner is later convicted of conspiracy over continued sales.',
+    sources: ['fda-debarment-2016'],
+  },
+  {
     id: 'orphan-designation',
     date: '2008-05-08',
     label: '8 May 2008',
@@ -142,6 +150,14 @@ export const timeline: TimelineEvent[] = [
     title: 'The European trial in EPP',
     text: 'Seventy-four patients enroll in a randomized, placebo-controlled trial. Median pain-free time in direct sunlight over nine months is 6.0 hours with afamelanotide and 0.8 hours with placebo. The afamelanotide group has fewer phototoxic reactions, 77 against 146. European inspectors later find the main results unreliable.',
     sources: ['langendonk-2015', 'nct00979745', 'ema-assessment-2014'],
+  },
+  {
+    id: 'fda-import-alert',
+    date: '2010-04-09',
+    label: '9 April 2010',
+    title: 'Melanotan I and II on a US import list',
+    text: 'The FDA lists melanotan I and II from a named firm for detention at the border. Its note says the product is imported as for research only, then sold online as an unapproved drug.',
+    sources: ['fda-import-alert-66-41'],
   },
   {
     id: 'us-epp-trial',
