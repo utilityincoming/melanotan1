@@ -64,6 +64,14 @@ export const timeline: TimelineEvent[] = [
     sources: ['patent-4866038'],
   },
   {
+    id: 'ointment-in-mice',
+    date: '1987-05-11',
+    label: '11 May 1987',
+    title: 'An ointment in mice',
+    text: 'The Arizona group reports that the molecule, rubbed on the skin of mice, passes into the blood and darkens hair roots elsewhere on the body. The form approved decades later is an implant.',
+    sources: ['hadley-1987', 'fda-label-2019'],
+  },
+  {
     id: 'melanotan-ii',
     date: '1989-12',
     label: 'December 1989',
@@ -96,6 +104,11 @@ export const timeline: TimelineEvent[] = [
     sources: ['dorr-1996'],
   },
   {
+    id: 'first-implant-study',
+    date: '2003-11',
+    label: 'November 2003',
+    title: 'The first implant study in people',
+    text: 'Thirty volunteers join the first study of a slow-release implant. The design changes several times before the approved version.',
     id: 'implant-development',
     date: '2003-11',
     label: 'November 2003 to November 2004',

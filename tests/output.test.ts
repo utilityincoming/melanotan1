@@ -135,6 +135,8 @@ it('renders source-linked evidence figures', () => {
   }
 });
 
+it('publishes the foundational chapters while preserving the draft slot', () => {
+  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8]);
 it('completes all nine chapter pages', () => {
   assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.ok(read('index.html').includes('9 of 9 published'));
