@@ -58,15 +58,31 @@ it('gives every page a title, a description, a social image and one h1', () => {
   }
 });
 
-it('ships no script, inline style or third-party file, as the CSP requires', () => {
-  assert.deepEqual(globSync('**/*.js', { cwd: dist }), []);
+it('ships one script, the analytics loader, and nothing inline or third-party', () => {
+  const scripts = globSync('**/*.js', { cwd: dist });
+  assert.equal(scripts.length, 1, scripts.join(', '));
+  assert.ok(read(scripts[0]!).includes('@vercel/analytics'));
   for (const f of pages) {
     const html = read(f);
-    assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")/, f);
+    const tags = [...html.matchAll(/<script[^>]*>/g)].map((m) => m[0]);
+    const loaders = tags.filter((t) => t !== '<script type="application/ld+json">');
+    assert.deepEqual(loaders, [`<script type="module" src="/${scripts[0]}">`], f);
     assert.doesNotMatch(html, /<style|\sstyle="/, f);
     assert.doesNotMatch(html, /<(?:link rel="stylesheet"|img|script)[^>]*(?:href|src)="https?:/, f);
   }
   for (const f of globSync('**/*.css', { cwd: dist })) assert.doesNotMatch(read(f), /url\(["']?(?:data:|https?:)/, f);
+});
+
+it('has a CSP that lets the analytics run and allows no other origin or inline code', () => {
+  const { headers } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+  const csp: string = headers[0].headers.find(
+    (h: { key: string }) => h.key === 'Content-Security-Policy',
+  ).value;
+  const rules = new Map(csp.split('; ').map((d) => [d.split(' ')[0]!, d.split(' ').slice(1).join(' ')]));
+  assert.equal(rules.get('default-src'), "'none'");
+  assert.equal(rules.get('script-src'), "'self'");
+  assert.equal(rules.get('connect-src'), "'self'");
+  assert.doesNotMatch(csp, /unsafe|https?:|\*/);
 });
 
 it('marks chapters up as Article, with no medical schema and no invented author', () => {
