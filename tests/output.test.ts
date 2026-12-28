@@ -134,8 +134,8 @@ it('renders source-linked evidence figures', () => {
   }
 });
 
-it('publishes the foundational chapters while preserving two draft slots', () => {
-  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 7, 8]);
+it('publishes the foundational chapters while preserving the draft slot', () => {
+  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8]);
   const timeline = read('timeline/index.html');
   const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'epp-pilot'];
   const positions = events.map(id => timeline.indexOf(`id="event-${id}"`));

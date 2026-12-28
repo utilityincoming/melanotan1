@@ -250,7 +250,7 @@ describe('the guard command', () => {
     ['citation', (t) => `${t}\nBad.<Cite id="tga-auspar-2021" />\n`],
     ['dosing', (t) => `${t}\ninject 1 mg daily\n`],
     ['vendor', (t) => `${t}\n[shop](https://peptides.example/)\n`],
-    ['link', (t) => `${t}\n[gone](/chapters/the-implant/)\n`],
+    ['link', (t) => `${t}\n[gone](/chapters/no-such-chapter/)\n`],
     ['description', (t) => t.replace(/^description: .*$/m, `description: ${'x'.repeat(161)}`)],
   ];
   for (const [check, edit] of breaks) {

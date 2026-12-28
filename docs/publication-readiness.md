@@ -1,12 +1,11 @@
 # Publication readiness
 
-PR 10 is an editorial infrastructure milestone, not a launch authorization. Chapters 1–5, 7 and 8 are written; the two remaining chapters are frontmatter-only stubs. Do not mark them published until the text is written and checked claim by claim.
+PR 10 is an editorial infrastructure milestone, not a launch authorization. Chapters 1–8 are written; chapter 9 is a frontmatter-only stub. Do not mark it published until the text is written and checked claim by claim.
 
 ## Remaining chapters
 
 | Chapter | Existing source leads (not a completed claim audit) | Before publication |
 | --- | --- | --- |
-| 6 — The implant | FDA label and review 2019; EMA assessment 2014 | Verify delivery development chronology and product-specific evidence without preparation, administration or procurement guidance. |
 | 9 — One name, two worlds | FDA approval letter 2019; FDA label 2019; TGA decision 2020 | Verify regulator warnings and jurisdiction-specific status of unapproved products; do not conflate identity, clinical evidence, and quality. |
 
 These are research leads already in the source registry, not assertions that a source supports every planned claim. The TGA decision summary is now verified; the 2021 assessment PDF remains unverified. The Canadian notice confirms the decision but not the indication; UK and Israel remain company-attributed pending a regulator record.
