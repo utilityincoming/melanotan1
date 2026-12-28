@@ -1,5 +1,6 @@
 # Publication readiness
 
+PR 10 is an editorial infrastructure milestone, not a launch authorization. Chapters 1, 2, 3, 4, 5, 7 and 8 are written; the two remaining chapters are frontmatter-only stubs. Do not mark them published until the text is written and checked claim by claim.
 PR 10 is an editorial infrastructure milestone, not a launch authorization. Chapters 1–5, 7 and 8 are written; the two remaining chapters are frontmatter-only stubs. Do not mark them published until the text is written and checked claim by claim.
 
 ## Remaining chapters
