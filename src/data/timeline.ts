@@ -48,6 +48,22 @@ export const timeline: TimelineEvent[] = [
     sources: ['sawyer-1980'],
   },
   {
+    id: 'tanning-patent',
+    date: '1986-02-03',
+    label: '3 February 1986',
+    title: 'Tanning becomes the stated aim',
+    text: 'An Arizona group files a patent application for darkening skin without sunlight. It is the earliest document found for this site that names tanning as the purpose.',
+    sources: ['patent-4866038'],
+  },
+  {
+    id: 'tanning-trial',
+    date: '1991-11-20',
+    label: '20 November 1991',
+    title: 'A tanning trial in 28 men',
+    text: 'The Arizona group publishes a randomized, placebo-controlled trial. Skin darkened in men given the molecule and not in those given placebo.',
+    sources: ['levine-1991'],
+  },
+  {
     id: 'receptor-discovery',
     date: '1992-08',
     label: 'August and September 1992',
