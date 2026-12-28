@@ -30,3 +30,9 @@ The published/draft states still come from the existing content collection. The 
 - The local before/after previews are generated from the Astro production builds, not mockups. Analytics is not available on the local static server; the production analytics configuration is unchanged.
 
 See the review images in this directory.
+
+## Molecular atlas
+
+`/atlas/` is a permanent reference alongside the chapters. The sequence plate is reused from the existing chapter and driven by the checked sequence data. The position-4 side-chain formulas and position-7 Fischer projections are original explanatory chemistry diagrams; the latter depict free amino acids, not peptide conformations. The optical plate plots a 300–500 nm window on a linear axis with the 400–410 nm band reported in Langendonk et al. (2015); neither intensity, an action spectrum, nor a safety threshold is represented.
+
+All plates link to verified entries in the existing bibliography, and the atlas fails to render if any of its sources becomes unverified. The page includes no new scripts, dependencies, product recommendations or asserted medical review. It inherits the existing site launch gate. Screenshots in `design/previews/` are local production-build renders, not published assets.

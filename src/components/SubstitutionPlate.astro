@@ -1,0 +1,45 @@
+---
+import Cite from './Cite.astro';
+const sidechains = [
+  { name: 'Methionine (Met)', formula: '–CH₂–CH₂–S–CH₃' },
+  { name: 'Norleucine (Nle)', formula: '–CH₂–CH₂–CH₂–CH₃' },
+];
+const stereoisomers = [
+  { name: 'L-phenylalanine', left: 'NH₂', right: 'H' },
+  { name: 'D-phenylalanine', left: 'H', right: 'NH₂' },
+];
+---
+<figure class="evidence-figure atlas-chemistry" id="substitution-detail">
+  <div class="figure-heading"><strong>What changed</strong><span>Chemical identity</span></div>
+  <section aria-labelledby="position-four">
+    <h3 id="position-four">Position 4 · Met → Nle</h3>
+    <div class="sidechain-pair">
+      {sidechains.map((item) => (
+        <div><span>{item.name}</span><strong>{item.formula}</strong></div>
+      ))}
+    </div>
+    <p>The sulfur-containing side chain is replaced by a hydrocarbon side chain. Norleucine avoids the methionine oxidation liability documented in the literature.<Cite id="todorovic-2016" /></p>
+  </section>
+  <section aria-labelledby="position-seven">
+    <h3 id="position-seven">Position 7 · L-Phe → D-Phe</h3>
+    <div class="stereo-pair">
+      {stereoisomers.map((item) => (
+        <div class="stereo-item">
+          <svg viewBox="0 0 160 148" role="img" aria-label={`${item.name}, Fischer projection: carboxyl above, benzyl below, ${item.left} left, ${item.right} right.`}>
+            <path d="M80 34V61M80 87V114M30 74H64M96 74H130" class="stereo-bonds" />
+            <g class="stereo-text">
+              <text x="80" y="25">COOH</text>
+              <text x="80" y="80">C</text>
+              <text x="18" y="80">{item.left}</text>
+              <text x="142" y="80">{item.right}</text>
+              <text x="80" y="133">CH₂Ph</text>
+            </g>
+          </svg>
+          <strong>{item.name}</strong>
+        </div>
+      ))}
+    </div>
+    <p>Same atom connectivity, opposite configuration at the α-carbon. The Fischer projections show the free amino acids, not the intact peptide.<Cite id="todorovic-2016 sawyer-1980" /></p>
+  </section>
+  <figcaption>Original two-dimensional diagrams. Side-chain formulas begin at the bond to the α-carbon; Ph denotes phenyl (C₆H₅). In Fischer projections, horizontal bonds point toward the reader, vertical bonds away. Neither plate represents a measured peptide conformation.</figcaption>
+</figure>

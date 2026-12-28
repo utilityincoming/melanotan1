@@ -147,3 +147,30 @@ it('links chapter contents and navigates between published chapters, skipping dr
     assert.ok(html.includes('class="source-kind"'), c.slug);
   }
 });
+
+it('exposes a source-linked molecular atlas without changing chapter publication or launch gates', () => {
+  const html = read('atlas/index.html');
+  assert.ok(read('sitemap.xml').includes(`${site.url}/atlas/</loc>`));
+  assert.ok(read('index.html').includes('href="/atlas/"'));
+  assert.ok(html.includes('href="/atlas/" aria-current="page"'));
+  assert.deepEqual([...html.matchAll(/<text class="aa"[^>]*>([^<]+)</g)].map((m) => m[1]),
+    alphaMsh.flatMap((r, i) => [r, afamelanotide[i]]));
+  for (const id of ['sequence-comparison','substitution-detail','light-mechanisms','sources']) {
+    assert.ok(html.includes(`href="#${id}"`), id);
+    assert.ok(html.includes(`id="${id}"`), id);
+  }
+  for (const id of ['todorovic-2016','fda-label-2019','sawyer-1980','langendonk-2015','cui-2007','yardman-frank-2021']) {
+    assert.ok(html.includes(`href="#ref-${id}"`), id);
+    assert.ok(html.includes(`id="ref-${id}"`), id);
+  }
+  for (const term of ['–CH₂–CH₂–S–CH₃','–CH₂–CH₂–CH₂–CH₃','L-phenylalanine','D-phenylalanine','400–410 nm','not an absorption or action spectrum','not the intact peptide']) {
+    assert.ok(html.includes(term), term);
+  }
+  for (const {slug} of chapters.filter((c) => c.data.draft)) {
+    assert.ok(!html.includes(`href="/chapters/${slug}/"`), slug);
+  }
+  const band = /<rect x="([^"]+)" y="33" width="([^"]+)" height="38" class="spectrum-focus"/.exec(html);
+  assert.ok(band);
+  assert.equal(Number(band[1]), 240);
+  assert.ok(Math.abs(Number(band[2]) - 21.4) < 0.000001);
+});
