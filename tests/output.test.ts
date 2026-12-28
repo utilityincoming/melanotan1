@@ -174,3 +174,57 @@ it('exposes a source-linked molecular atlas without changing chapter publication
   assert.equal(Number(band[1]), 240);
   assert.ok(Math.abs(Number(band[2]) - 21.4) < 0.000001);
 });
+
+it('publishes bidirectional source provenance and only public usage paths', () => {
+  const data = JSON.parse(read('references.json'));
+  assert.equal(data.schemaVersion, 1);
+  assert.equal(data.source, site.url + '/references/');
+  const refs = data.references as { id: string; verified: boolean; verifiedOn?: string; permalink: string; identifiers: {scheme: string; value: string}[]; referencedIn: {path: string; title: string}[] }[];
+  const index = read('references/index.html');
+  assert.equal(new Set(refs.map((r) => r.id)).size, refs.length);
+  for (const r of refs) {
+    assert.equal(r.permalink, site.url + '/references/#ref-' + r.id);
+    assert.ok(index.includes(`id="ref-${r.id}"`));
+    if (!r.verified) assert.deepEqual(r.referencedIn, []);
+    else assert.match(r.verifiedOn ?? '', /^\d{4}-\d{2}-\d{2}$/);
+    for (const use of r.referencedIn) {
+      const url = new URL(use.path);
+      assert.equal(url.origin, site.url);
+      const html = read(url.pathname.slice(1) + 'index.html');
+      if (url.hash) assert.ok(html.includes(`id="${url.hash.slice(1)}"`), use.path);
+      assert.ok(index.includes(`href="${url.pathname}${url.hash}"`), use.path);
+    }
+  }
+  const tga = refs.find((r) => r.id === 'tga-decision-2020')!;
+  assert.ok(tga.verified);
+  assert.deepEqual(tga.referencedIn.map((u) => u.path), [
+    site.url + '/chapters/approval/#ref-tga-decision-2020',
+    site.url + '/timeline/#event-australia-approval',
+  ]);
+  assert.ok(read('chapters/approval/index.html').includes('22 October 2020 (decision)'));
+  assert.ok(read('timeline/index.html').includes('18 November 2020'));
+  assert.ok(index.includes('href="/references.json"'));
+  assert.ok(!read('sitemap.xml').includes('references.json'));
+  const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+  assert.ok(vercel.headers.some((h: {source:string;headers:{key:string;value:string}[]}) =>
+    h.source === '/references.json' && h.headers.some((x) => x.key === 'X-Robots-Tag' && x.value === 'noindex')));
+});
+
+it('adds stable citation metadata and distinct substance identity without clinical schema', () => {
+  const parse = (path: string) => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(read(path))![1]!);
+  assert.equal(parse('index.html')['@id'], site.url + '/#website');
+  const atlas = parse('atlas/index.html');
+  assert.equal(atlas['@type'], 'WebPage');
+  for (const id of ['pubchem-afamelanotide','dailymed-scenesse-2026','fda-unii-afamelanotide-acetate']) {
+    assert.ok(atlas.citation.some((r: {'@id': string}) => r['@id'] === site.url + '/references/#ref-' + id));
+  }
+  const html = read('atlas/index.html');
+  for (const value of ['16197727','QW68W3J66U','1XCC161YKC','do not imply approval']) assert.ok(html.includes(value));
+  for (const c of chapters.filter((c) => c.data.draft === false)) {
+    const article = parse(`chapters/${c.slug}/index.html`);
+    assert.equal(article['@id'], site.url + '/chapters/' + c.slug + '/#article');
+    assert.deepEqual(article.citation.map((r: {'@id':string}) => r['@id']),
+      (c.data.sources as string[]).map((id) => site.url + '/references/#ref-' + id));
+    assert.equal(article.isPartOf['@id'], site.url + '/#website');
+  }
+});

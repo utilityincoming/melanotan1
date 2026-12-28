@@ -5,6 +5,7 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { registryProblems } from '../src/lib/provenance.ts';
 import type { Reference } from '../src/data/references.ts';
 import {
   formatProblem,
@@ -54,7 +55,7 @@ const ctx: GuardContext = {
   routes,
 };
 
-const problems: Problem[] = [];
+const problems: Problem[] = registryProblems(references).map((message) => ({ check: 'citation', file: 'src/data/references.ts', line: 1, message }));
 const used: UsedWaiver[] = [];
 const unused: UsedWaiver[] = [];
 for (const f of chapters) {

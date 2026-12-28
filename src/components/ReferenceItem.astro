@@ -1,14 +1,17 @@
 ---
 import type { Reference } from '../data/references.ts';
+import { referenceTypes, referencePath, referenceIdentifiers } from '../lib/provenance.ts';
 
 interface Props {
   reference: Reference;
   anchor?: boolean;
   showType?: boolean;
+  index?: boolean;
+  usedOn?: { path: string; title: string }[];
 }
 
-const { reference: r, anchor = true, showType = false } = Astro.props;
-const referenceTypes = { paper: 'Paper', trial: 'Trial record', regulator: 'Regulator', company: 'Company statement', patent: 'Patent' };
+const { reference: r, anchor = true, showType = false, index = false, usedOn = [] } = Astro.props;
+const identifiers = referenceIdentifiers(r);
 ---
 
 <li id={anchor ? `ref-${r.id}` : undefined}>
@@ -16,8 +19,10 @@ const referenceTypes = { paper: 'Paper', trial: 'Trial record', regulator: 'Regu
   <span class="ref-authors">{r.authors.replace(/\.$/, '')}. {r.year}.</span>{' '}
   <a href={r.url}>{r.title}</a>.{' '}
   <span>{r.source}.</span>
-  {r.doi && <span> DOI {r.doi}.</span>}
-  {r.pmid && <span> PMID {r.pmid}.</span>}
+  {identifiers.length > 0 && <span class="ref-identifiers">{identifiers.map(({scheme, value}) => <span>{scheme} {value}</span>)}</span>}
   {!r.verified && <strong class="tag"> Not verified, not cited</strong>}
   {r.note && <span class="ref-note">{r.note}</span>}
+  {r.verified && <span class="ref-provenance">Recorded check: <time datetime={r.verifiedOn}>{r.verifiedOn}</time></span>}
+  <a class="ref-permalink" href={referencePath(r.id)}>{index ? "Permanent record" : "Source record"}</a>
+  {index && (usedOn.length > 0 ? <div class="ref-usage"><span>Referenced in</span><ul>{usedOn.map((u) => <li><a href={u.path}>{u.title}</a></li>)}</ul></div> : <span class="ref-provenance">Not referenced by current public material.</span>)}
 </li>

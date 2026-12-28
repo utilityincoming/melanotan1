@@ -917,3 +917,27 @@ article .sources {
   .optical-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: start; }
 }
 @media print { .atlas .index-links, .atlas-related { display: none; } }
+
+/* Source records: provenance is visible without implying a quality score. */
+.reference-summary { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; align-items: baseline; margin-top: 1.35rem; font: 0.85rem/1.5 var(--display); }
+.reference-summary strong { color: var(--violet); }
+.reference-summary span { color: var(--muted); }
+.ref-identifiers { display: flex; flex-wrap: wrap; gap: 0.25rem 0.85rem; margin-top: 0.35rem; font: 0.78rem/1.5 var(--display); }
+.ref-provenance, .ref-permalink { display: block; width: fit-content; font: 0.78rem/1.5 var(--display); margin-top: 0.35rem; }
+.ref-provenance { color: var(--muted); }
+.ref-permalink { margin-top: 0.4rem; }
+.ref-usage { margin-top: 0.65rem; font: 0.78rem/1.5 var(--display); }
+.ref-usage > span { color: var(--muted); }
+.sources .ref-usage ul { display: flex; flex-wrap: wrap; gap: 0.3rem 0.85rem; list-style: none; padding: 0; margin: 0.25rem 0 0; font: inherit; }
+.sources .ref-usage li { padding: 0; border: 0; }
+.identity-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+.identity-grid > div { min-width: 0; padding: 1.2rem; border: 1px solid var(--rule); border-top: 3px solid var(--violet); background: var(--unit); }
+.identity-grid h3 { font-size: 1.1rem; }
+.identity-grid dl { display: grid; grid-template-columns: minmax(0,1fr); gap: 0.15rem; margin: 1rem 0 0; font-family: var(--display); }
+.identity-grid dt { color: var(--muted); font-size: 0.8rem; }
+.identity-grid dd { margin: 0 0 0.65rem; font-size: 1rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+.identity-grid p { font-size: 0.85rem; margin: 0.7rem 0 0; }
+@media (min-width: 46rem) { .identity-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.methodology-list { margin-block: 1rem 1.4rem; border-top: 1px solid var(--rule); }
+.methodology-list dt { font: 650 0.92rem/1.5 var(--display); padding-top: 0.75rem; }
+.methodology-list dd { margin: 0; padding: 0.3rem 0 0.75rem; border-bottom: 1px solid var(--rule); font-size: 0.9rem; }
