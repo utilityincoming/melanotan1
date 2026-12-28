@@ -1,5 +1,6 @@
 ---
 /** Original figure. Two peptide chains side by side, read from top to bottom. */
+import Cite from './Cite.astro';
 import { afamelanotide, alphaMsh } from '../data/sequences.ts';
 
 const row = 40;
@@ -14,7 +15,8 @@ const rows = alphaMsh.map((natural, i) => ({
 const bottom = top + rows.length * row;
 ---
 
-<figure class="sequence">
+<figure class="evidence-figure sequence" id="sequence-comparison">
+  <div class="figure-heading"><strong>Two substitutions</strong><span>Residue comparison</span></div>
   <svg viewBox={`0 0 400 ${bottom + 34}`} role="img" aria-labelledby="seq-title seq-desc">
     <title id="seq-title">α-MSH and [Nle⁴, D-Phe⁷]-α-MSH compared</title>
     <desc id="seq-desc">
@@ -45,7 +47,7 @@ const bottom = top + rows.length * row;
           )}
           <text class="aa" x="90" y={r.y + 24}>{r.natural}</text>
           <text class="aa" x="310" y={r.y + 24}>{r.altered}</text>
-          <text class="n" x="200" y={r.y + 24}>{r.changed ? `${r.n} →` : r.n}</text>
+          <text class="n" x="200" y={r.y + 24}>{r.n}</text>
         </g>
       ))
     }
@@ -53,7 +55,7 @@ const bottom = top + rows.length * row;
     <text class="cap" x="310" y={bottom + 20}>NH₂</text>
   </svg>
   <figcaption>
-    The two chains, read from top to bottom. An arrow, a band and a pointed outline mark the changes, at
-    positions 4 and 7. D-Phe is the mirror image of Phe. Ac is an acetyl group and NH₂ an amide; these caps are the same on both.
+    The two chains, read from top to bottom. A band and a pointed outline mark the changes, at
+    positions 4 and 7. D-Phe is the mirror image of Phe. Ac is an acetyl group and NH₂ an amide; these caps are the same on both.<Cite id="todorovic-2016 fda-label-2019" />
   </figcaption>
 </figure>

@@ -27,6 +27,12 @@ const sorted = [...references].sort((a, b) => a.year - b.year || a.authors.local
       Every source on this site, grouped by type. We cite a source only after opening it and checking that
       it supports the claim. Sources we could not open are listed too, marked, and not cited anywhere.
     </p>
+    <nav class="index-links" aria-label="Reference types">
+      {groups.map((g) => {
+        const count = sorted.filter((r) => r.type === g.type).length;
+        return count > 0 && <a href={`#references-${g.type}`}>{g.title} ({count})</a>;
+      })}
+    </nav>
   </div>
   {
     groups.map((g) => {
@@ -34,7 +40,7 @@ const sorted = [...references].sort((a, b) => a.year - b.year || a.authors.local
       return (
         items.length > 0 && (
           <section class="sources">
-            <h2>{g.title}</h2>
+            <h2 id={`references-${g.type}`}>{g.title}</h2>
             {g.intro && <p>{g.intro}</p>}
             <ul>
               {items.map((r) => (

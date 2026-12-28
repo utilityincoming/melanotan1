@@ -6,31 +6,29 @@ import ReferenceItem from '../../components/ReferenceItem.astro';
 import { site } from '../../config.ts';
 import { getReference } from '../../data/references.ts';
 import {
-  allChapters,
   chapterPath,
   isoDate,
   longDate,
   visibleChapters,
-  type Chapter,
 } from '../../lib/chapters.ts';
 
 export async function getStaticPaths() {
-  const all = await allChapters();
   const visible = await visibleChapters();
-  const isVisible = (c?: Chapter) => visible.some((v) => v.id === c?.id);
+  const published = visible.filter((c) => !c.data.draft);
   return visible.map((chapter) => {
-    const i = all.findIndex((c) => c.id === chapter.id);
-    const neighbor = (c?: Chapter) => c && { chapter: c, linked: isVisible(c) };
+    const previous = published.findLast((c) => c.data.number < chapter.data.number);
+    const next = published.find((c) => c.data.number > chapter.data.number);
     return {
       params: { slug: chapter.id },
-      props: { chapter, previous: neighbor(all[i - 1]), next: neighbor(all[i + 1]) },
+      props: { chapter, previous, next },
     };
   });
 }
 
 const { chapter, previous, next } = Astro.props;
 const { data } = chapter;
-const { Content } = await render(chapter);
+const { Content, headings } = await render(chapter);
+const sections = headings.filter((heading) => heading.depth === 2);
 Astro.locals.citations = data.sources;
 
 const url = new URL(chapterPath(chapter), Astro.site).href;
@@ -51,8 +49,8 @@ const jsonLd = {
   ...(site.byline && { author: { '@type': 'Person', name: site.byline } }),
 };
 const neighbors = [
-  { ...previous, label: 'Previous', rel: 'prev' },
-  { ...next, label: 'Next', rel: 'next' },
+  { chapter: previous, label: 'Previous published', rel: 'prev' },
+  { chapter: next, label: 'Next published', rel: 'next' },
 ];
 ---
 
@@ -64,7 +62,7 @@ const neighbors = [
   published={published}
   modified={reviewed}
 >
-  <article>
+  <article class="chapter-article">
     <header class="chapter-head">
       <p class="chapter-num">Chapter {data.number} of 9</p>
       <h1>{data.title}</h1>
@@ -77,34 +75,37 @@ const neighbors = [
         )
       }
     </header>
+    <nav class="chapter-contents" aria-label="In this chapter">
+      <a class="chapter-catalog" href="/">All chapters</a>
+      <p class="contents-label">In this chapter</p>
+      <ul>
+        {sections.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+        <li><a href="#sources">Sources ({data.sources.length})</a></li>
+      </ul>
+    </nav>
     <div class="prose">
       <Content components={{ Cite }} />
     </div>
     <section class="sources" aria-labelledby="sources">
-      <h2 id="sources">Sources</h2>
+      <div class="source-heading">
+        <h2 id="sources">Sources</h2>
+        <a href="/references/">Reference index</a>
+      </div>
       <ol>
-        {data.sources.map((id) => <ReferenceItem reference={getReference(id)} />)}
+        {data.sources.map((id) => <ReferenceItem reference={getReference(id)} showType />)}
       </ol>
     </section>
   </article>
   <nav class="neighbors" aria-label="Chapters">
     {
       neighbors.map(
-        ({ chapter: c, linked, label, rel }) =>
+        ({ chapter: c, label, rel }) =>
           c && (
             <div class={rel}>
               <span class="label">
                 {label}: chapter {c.data.number}
               </span>
-              {linked ? (
-                <a href={chapterPath(c)} rel={rel}>
-                  {c.data.title}
-                </a>
-              ) : (
-                <span>
-                  {c.data.title} <span class="status">In progress</span>
-                </span>
-              )}
+              <a href={chapterPath(c)} rel={rel}>{c.data.title}</a>
             </div>
           ),
       )

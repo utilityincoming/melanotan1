@@ -1,0 +1,28 @@
+---
+/** Render a common, explicitly zero-based scale. Values and labels remain HTML text. */
+interface Props {
+  label: string;
+  maximum: number;
+  unit: string;
+  values: { label: string; value: number; treatment: boolean }[];
+}
+const { label, maximum, unit, values } = Astro.props;
+if (!Number.isFinite(maximum) || maximum <= 0 || values.some((d) => !Number.isFinite(d.value) || d.value < 0 || d.value > maximum)) {
+  throw new Error('Invalid evidence chart scale or value');
+}
+---
+<div class="evidence-panel">
+  <p class="evidence-panel-title">{label}</p>
+  <div class="evidence-axis" aria-hidden="true"><span>0 {unit}</span><span>{maximum} {unit}</span></div>
+  <ul class="evidence-bars">
+    {values.map((d) => (
+      <li>
+        <div class="evidence-bar-label"><span>{d.label}</span><strong>{d.value.toFixed(1)} {unit}</strong></div>
+        <svg viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <rect class="bar-track" width="100" height="5" />
+          <rect class:list={['bar-value', { treatment: d.treatment }]} width={d.value / maximum * 100} height="5" />
+        </svg>
+      </li>
+    ))}
+  </ul>
+</div>

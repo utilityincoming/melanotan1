@@ -116,3 +116,34 @@ it('uses the Horizon identity and a residue index derived from the two sequences
   assert.equal(social.readUInt32BE(16), 1200);
   assert.equal(social.readUInt32BE(20), 630);
 });
+
+it('renders source-linked figures for all four published chapters', () => {
+  const fixtures = [
+    { slug: 'the-signal', id: 'pigment-pathway', labels: ['UV-induced DNA damage', 'MC1R', 'Eumelanin'], refs: ['cui-2007', 'yardman-frank-2021'] },
+    { slug: 'two-substitutions', id: 'sequence-comparison', labels: ['Met', 'Nle', 'D-Phe'], refs: ['todorovic-2016', 'fda-label-2019'] },
+    { slug: 'approval', id: 'epp-trial-comparison', labels: ['69.4 hours', '40.8 hours', '64.1 and 40.5 hours', 'judged unreliable'], refs: ['langendonk-2015', 'fda-label-2019', 'ema-assessment-2014'] },
+    { slug: 'what-came-next', id: 'cuv105-comparison', labels: ['16.9 %', '14.0 %', 'not statistically significant', 'Company statement'], refs: ['clinuvel-cuv105-2026', 'nct06109649'] },
+  ];
+  for (const { slug, id, labels, refs } of fixtures) {
+    const html = read(`chapters/${slug}/index.html`);
+    const figure = html.match(new RegExp(`<figure[^>]*id="${id}"[^>]*>([\\s\\S]*?)</figure>`))?.[1];
+    assert.ok(figure, id);
+    for (const label of labels) assert.ok(figure.includes(label), `${id}: ${label}`);
+    for (const ref of refs) assert.ok(figure.includes(`href="#ref-${ref}"`), `${id}: ${ref}`);
+  }
+});
+
+it('links chapter contents and navigates between published chapters, skipping drafts', () => {
+  const published = chapters.filter((c) => c.data.draft === false).sort((a, b) => Number(a.data.number) - Number(b.data.number));
+  for (const [i, c] of published.entries()) {
+    const html = read(`chapters/${c.slug}/index.html`);
+    const contents = html.match(/<nav class="chapter-contents"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(contents, c.slug);
+    assert.match(contents, /href="#sources"/);
+    const previous = published[i - 1];
+    const next = published[i + 1];
+    if (previous) assert.ok(html.includes(`href="/chapters/${previous.slug}/" rel="prev"`), c.slug);
+    if (next) assert.ok(html.includes(`href="/chapters/${next.slug}/" rel="next"`), c.slug);
+    assert.ok(html.includes('class="source-kind"'), c.slug);
+  }
+});

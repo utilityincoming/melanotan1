@@ -1,0 +1,26 @@
+---
+import Cite from './Cite.astro';
+
+const steps = [
+  { title: 'UV-induced DNA damage', detail: 'Keratinocyte' },
+  { title: 'p53 activates POMC', detail: 'α-MSH released' },
+  { title: 'α-MSH binds MC1R', detail: 'Melanocyte' },
+  { title: 'Eumelanin production increases', detail: 'Pigment response' },
+];
+---
+<figure class="evidence-figure signal-figure" id="pigment-pathway">
+  <div class="figure-heading">
+    <strong>From light to pigment</strong>
+    <span>Mechanism · simplified</span>
+  </div>
+  <ol class="pathway-list">
+    {steps.map((step) => (
+      <li><span class="pathway-detail">{step.detail}</span><strong>{step.title}</strong></li>
+    ))}
+  </ol>
+  <figcaption>
+    Simplified pathway from the UV response in keratinocytes to melanocortin signaling in melanocytes.
+    The pigment response follows damage; this is not a diagram of protection from the initial exposure.
+    Based on the pathway described in the chapter.<Cite id="cui-2007 yardman-frank-2021" />
+  </figcaption>
+</figure>
