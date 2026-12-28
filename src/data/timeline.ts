@@ -32,6 +32,14 @@ export const timeline: TimelineEvent[] = [
     sources: ['lerner-1960'],
   },
   {
+    id: 'epp-described',
+    date: '1961-08-26',
+    label: '26 August 1961',
+    title: 'A disease of light gets its name',
+    text: 'Magnus and colleagues describe erythropoietic protoporphyria (EPP), a disorder in which light causes painful skin reactions.',
+    sources: ['magnus-1961', 'minder-2025'],
+  },
+  {
     id: 'alkali-treatment',
     date: '1971-11-19',
     label: '19 November 1971',
@@ -78,6 +86,14 @@ export const timeline: TimelineEvent[] = [
     title: 'The receptor is found',
     text: 'Two groups, in Oregon and in Sweden, separately report the gene for the receptor through which α-MSH acts on pigment cells. It is now called MC1R.',
     sources: ['mountjoy-1992', 'chhajlani-wikberg-1992'],
+  },
+  {
+    id: 'first-epp-study',
+    date: '2006-09',
+    label: 'September 2006',
+    title: 'The first study in EPP',
+    text: 'A small study of the implant begins in Zurich. It has five patients and no placebo group, and its authors say that a large trial is needed to confirm the result.',
+    sources: ['ema-assessment-2014', 'harms-2009'],
   },
   {
     id: 'orphan-designation',
