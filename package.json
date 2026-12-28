@@ -1,0 +1,30 @@
+{
+  "name": "melanotan1",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "guard": "node scripts/guard.ts",
+    "check": "astro check",
+    "build": "node scripts/guard.ts && astro check && astro build && node scripts/check-links.ts",
+    "preview": "astro preview",
+    "test": "node --test tests/guard.test.ts tests/links.test.ts",
+    "test:output": "node --test tests/output.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.2.1",
+    "@fontsource-variable/archivo": "6.0.1",
+    "@fontsource-variable/literata": "6.0.1",
+    "astro": "7.5.3",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}
