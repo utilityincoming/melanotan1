@@ -10,6 +10,7 @@ export const GET: APIRoute = async () => {
       path: chapterPath(c),
       lastmod: c.data.reviewed && isoDate(c.data.reviewed),
     })),
+    { path: '/atlas/' },
     { path: '/timeline/' },
     { path: '/references/' },
     { path: '/about/' },

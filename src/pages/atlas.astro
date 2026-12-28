@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import SequenceFigure from '../components/SequenceFigure.astro';
+import SubstitutionPlate from '../components/SubstitutionPlate.astro';
+import LightPlate from '../components/LightPlate.astro';
+import ReferenceItem from '../components/ReferenceItem.astro';
+import { getReference } from '../data/references.ts';
+import { allChapters, chapterPath } from '../lib/chapters.ts';
+
+const sourceIds = ['todorovic-2016', 'fda-label-2019', 'sawyer-1980', 'langendonk-2015', 'cui-2007', 'yardman-frank-2021'];
+const sources = sourceIds.map(getReference);
+if (sources.some((r) => !r.verified)) throw new Error('The molecular atlas requires verified sources');
+Astro.locals.citations = sourceIds;
+const chapters = (await allChapters()).filter((c) => !c.data.draft);
+const sequenceChapter = chapters.find((c) => c.id === 'two-substitutions');
+const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes(c.id));
+---
+<Base title="Molecular atlas · melanotan-1" description="An illustrated reference to the afamelanotide sequence, its two substitutions and the light biology of erythropoietic protoporphyria.">
+  <div class="atlas">
+    <header class="atlas-head">
+      <h1>Molecular atlas</h1>
+      <p>Thirteen residues, two substitutions. A visual reference to the molecule and the distinct ways in which skin responds to light.</p>
+      <nav class="index-links" aria-label="Atlas plates">
+        <a href="#sequence-comparison">Sequence</a>
+        <a href="#substitution-detail">Substitutions</a>
+        <a href="#light-mechanisms">Light biology</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </header>
+    <section aria-labelledby="atlas-molecule" class="atlas-section">
+      <div class="atlas-section-head">
+        <h2 id="atlas-molecule">Molecular identity</h2>
+        {sequenceChapter && <a href={chapterPath(sequenceChapter)}>Read: {sequenceChapter.data.title}</a>}
+      </div>
+      <div class="atlas-molecular-grid">
+        <SequenceFigure />
+        <SubstitutionPlate />
+      </div>
+    </section>
+    <section aria-labelledby="atlas-photobiology" class="atlas-section">
+      <div class="atlas-section-head">
+        <h2 id="atlas-photobiology">Light and the skin</h2>
+        <div class="atlas-related">{lightChapters.map((c) => <a href={chapterPath(c)}>{c.data.title}</a>)}</div>
+      </div>
+      <LightPlate />
+    </section>
+    <section class="sources atlas-sources" aria-labelledby="sources">
+      <div class="source-heading"><h2 id="sources">Sources</h2><a href="/references/">Reference index</a></div>
+      <ol>{sources.map((r) => <ReferenceItem reference={r} showType />)}</ol>
+    </section>
+  </div>
+</Base>

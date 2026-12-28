@@ -1,0 +1,32 @@
+---
+import Cite from './Cite.astro';
+// Wavelength window, in nanometres. The highlighted band is reported in Langendonk et al.
+const min = 300;
+const max = 500;
+const x = (nm: number) => 26 + (nm - min) * 428 / (max - min);
+const ticks = [300, 350, 400, 450, 500];
+---
+<figure class="evidence-figure atlas-light" id="light-mechanisms">
+  <div class="figure-heading"><strong>Two light responses</strong><span>Photobiology · selected wavelength window</span></div>
+  <div class="optical-layout">
+    <div class="optical-scale">
+      <p class="optical-label">EPP-relevant band <strong>400–410 nm</strong><Cite id="langendonk-2015" /></p>
+      <svg viewBox="0 0 480 120" role="img" aria-label="Linear wavelength axis from 300 to 500 nanometres, with the ultraviolet region below 400 and a highlighted band from 400 to 410 nanometres.">
+        <rect x={x(300)} y="35" width={x(400)-x(300)} height="34" class="spectrum-uv" />
+        <rect x={x(400)} y="35" width={x(500)-x(400)} height="34" class="spectrum-visible" />
+        <rect x={x(400)} y="33" width={x(410)-x(400)} height="38" class="spectrum-focus" />
+        {ticks.map((nm) => (
+          <g><path d={`M${x(nm)} 74V80`} class="spectrum-tick" /><text x={x(nm)} y="98">{nm}</text></g>
+        ))}
+        <text x="240" y="116">Wavelength (nm)</text>
+      </svg>
+      <div class="spectrum-key"><span><i class="key-uv"></i> Ultraviolet</span><span><i class="key-visible"></i> Visible light</span><span><i class="key-focus"></i> Reported EPP band</span></div>
+      <p class="optical-note">Selected window only, not an absorption or action spectrum; no intensity or safe-exposure threshold is shown.</p>
+    </div>
+    <div class="light-pathways">
+      <section><h3>UV-induced pigmentation</h3><ol><li>UV-associated DNA damage</li><li>p53 / POMC signaling</li><li>α-MSH → MC1R → eumelanin</li></ol><p>The pigment response follows injury.<Cite id="cui-2007 yardman-frank-2021" /></p></section>
+      <section><h3>EPP phototoxicity</h3><ol><li>Protoporphyrin accumulates</li><li>Light activates the pigment</li><li>Photochemical injury and severe pain</li></ol><p>Visible light can trigger reactions in EPP.<Cite id="langendonk-2015" /></p></section>
+    </div>
+  </div>
+  <figcaption>These are different processes, not alternative names for sunburn. The band highlighted above is described in the 2015 EPP trial paper; it is not the only possible triggering wavelength, and the illustration does not establish protection or treatment efficacy.</figcaption>
+</figure>

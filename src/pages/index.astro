@@ -6,7 +6,6 @@ import { allChapters, chapterPath, visibleChapters } from '../lib/chapters.ts';
 
 const chapters = await allChapters();
 const open = new Set((await visibleChapters()).map((c) => c.id));
-const comparison = chapters.find((c) => c.id === 'two-substitutions' && open.has(c.id));
 const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residue !== afamelanotide[i] }));
 ---
 
@@ -24,9 +23,7 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
       <div class="residue-index">
         <div class="residue-heading">
           <p>13 residues. Two substitutions.</p>
-          {comparison && (
-            <a href={chapterPath(comparison)}>Compare sequences <svg class="link-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h9m-4-4 4 4-4 4"/></svg></a>
-          )}
+          <a href="/atlas/">Explore molecular atlas <svg class="link-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h9m-4-4 4 4-4 4"/></svg></a>
         </div>
         <ol class="residue-track" aria-label="Peptide residue positions. Substitutions at positions 4 and 7.">
           {positions.map((position) => (
