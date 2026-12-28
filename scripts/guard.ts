@@ -7,6 +7,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { registryProblems } from '../src/lib/provenance.ts';
 import type { Reference } from '../src/data/references.ts';
+import { chapterMetadataProblems, duplicateObjectProperties, timelineProblems, launchProblems } from '../src/lib/release-integrity.ts';
+import type { TimelineEvent } from '../src/data/timeline.ts';
 import {
   formatProblem,
   guardChapter,
@@ -31,6 +33,11 @@ const { references } = (await import(pathToFileURL(referencesFile).href)) as {
 };
 
 const chapters = glob('src/content/chapters/**/*.{md,mdx}');
+const timelineFile = 'src/data/timeline.ts';
+const configurationFile = 'src/config.ts';
+const { timeline } = await import(pathToFileURL(resolve(root, timelineFile)).href) as { timeline: TimelineEvent[] };
+const { site } = await import(pathToFileURL(resolve(root, configurationFile)).href) as { site: { launched: boolean; byline: string; correctionsEmail: string } };
+
 const pages = glob('src/pages/**/*.astro');
 const others = [...glob('src/{components,layouts}/**/*.astro'), ...glob('src/data/*.ts'), 'src/config.ts'].filter(
   (f) => existsSync(resolve(root, f)),
@@ -56,10 +63,17 @@ const ctx: GuardContext = {
 };
 
 const problems: Problem[] = registryProblems(references).map((message) => ({ check: 'citation', file: 'src/data/references.ts', line: 1, message }));
+for (const file of ['src/data/references.ts', timelineFile, configurationFile]) problems.push(...duplicateObjectProperties(file, read(file)));
+for (const message of timelineProblems(timeline)) problems.push({ check: 'integrity', file: timelineFile, line: 1, message });
+for (const message of launchProblems(site, chapters.map(file => ({ draft: readFrontmatter(read(file)).data.draft })))) {
+  problems.push({ check: 'integrity', file: configurationFile, line: 1, message });
+}
 const used: UsedWaiver[] = [];
 const unused: UsedWaiver[] = [];
 for (const f of chapters) {
-  const result = guardChapter(f, read(f), ctx);
+  const source = read(f);
+  problems.push(...chapterMetadataProblems(f, source));
+  const result = guardChapter(f, source, ctx);
   problems.push(...result.problems);
   used.push(...result.waiversUsed);
   unused.push(...result.waiversUnused);
