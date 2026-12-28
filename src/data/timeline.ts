@@ -70,6 +70,13 @@ export const timeline: TimelineEvent[] = [
     sources: ['ema-scenesse'],
   },
   {
+    date: '2015-01',
+    label: 'January 2015',
+    title: 'An early success in vitiligo',
+    text: 'A randomized, unblinded trial in 55 people reports more return of skin color when afamelanotide is added to narrowband UVB light: 49 percent on average, against 33 percent with light alone.',
+    sources: ['lim-2015', 'nct01430195'],
+  },
+  {
     date: '2015-07-02',
     label: '2 July 2015',
     title: 'The two trials are published',
@@ -89,6 +96,14 @@ export const timeline: TimelineEvent[] = [
     title: 'Approved in the United States',
     text: 'The FDA approves Scenesse to increase pain-free light exposure in adults with a history of phototoxic reactions from EPP.',
     sources: ['fda-approval-letter-2019'],
+  },
+  {
+    date: '2024-11-18',
+    label: '18 November 2024',
+    title: 'Stroke and XP research suspended',
+    text: 'Clinuvel suspends its programs in stroke and xeroderma pigmentosum, an inherited failure to repair sun damage to DNA. It says the pause is temporary.',
+    companyStatement: true,
+    sources: ['clinuvel-priorities-2024'],
   },
   {
     date: '2026-07-09',
