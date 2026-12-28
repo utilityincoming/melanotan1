@@ -102,6 +102,7 @@ guardWaivers:
 
 - [x] Scaffold the Astro site
 - [ ] Draft chapters 1–9, each with primary citations (done: 1, 2, 3, 4, 5, 7, 8)
+- [ ] Draft chapters 1–9, each with primary citations (done: 1–5, 7, 8)
 - [x] Timeline page
 - [x] References page
 - [x] About and editorial policy page
