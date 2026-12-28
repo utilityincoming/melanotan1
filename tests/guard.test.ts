@@ -271,3 +271,27 @@ describe('the guard command', () => {
     assert.ok(output.includes(text) && output.includes('reason: Trial design.'));
   });
 });
+
+describe('source registry integrity', () => {
+  it('has unique stable identifiers and verification dates', async () => {
+    const { registryProblems } = await import('../src/lib/provenance.ts');
+    const { references } = await import('../src/data/references.ts');
+    assert.deepEqual(registryProblems(references), []);
+    assert.ok(registryProblems([references[0]!, references[0]!]).some((p) => p.includes('duplicate reference ID')));
+    assert.ok(registryProblems([{ ...references[0]!, verifiedOn: '2026-02-30' }]).some((p) => p.includes('Invalid verification date')));
+    assert.ok(registryProblems([{ ...references[0]!, verifiedOn: undefined }]).some((p) => p.includes('Missing verification date')));
+    assert.ok(registryProblems([{ ...references[0]!, doi: 'not-a-doi' }]).some((p) => p.includes('Invalid DOI')));
+  });
+  it('rejects unavailable sources and deduplicates source backlinks', async () => {
+    const { usageIndex } = await import('../src/lib/provenance.ts');
+    const { references } = await import('../src/data/references.ts');
+    const good = references.find((r) => r.verified)!;
+    const bad = references.find((r) => !r.verified)!;
+    const page = { path: '/atlas/#sources', title: 'Atlas', sources: [good.id, good.id] };
+    assert.deepEqual(usageIndex(references, [page, page]).get(good.id), [
+      { path: '/atlas/#ref-' + good.id, title: 'Atlas' },
+    ]);
+    assert.throws(() => usageIndex(references, [{ ...page, sources: [bad.id] }]), /Unverified/);
+    assert.throws(() => usageIndex(references, [{ ...page, sources: ['unknown-source'] }]), /unknown/);
+  });
+});

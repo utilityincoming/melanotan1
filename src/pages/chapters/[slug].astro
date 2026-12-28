@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Cite from '../../components/Cite.astro';
 import ReferenceItem from '../../components/ReferenceItem.astro';
+import { citationMetadata } from '../../lib/provenance.ts';
 import { site } from '../../config.ts';
 import { getReference } from '../../data/references.ts';
 import {
@@ -45,7 +46,9 @@ const jsonLd = {
   inLanguage: 'en',
   datePublished: published,
   dateModified: reviewed,
-  isPartOf: { '@type': 'WebSite', name: site.name, url: `${site.url}/` },
+  isPartOf: { '@type': 'WebSite', '@id': `${site.url}/#website`, name: site.name, url: `${site.url}/` },
+  '@id': url + '#article',
+  citation: data.sources.map((id) => citationMetadata(getReference(id), site.url)),
   ...(site.byline && { author: { '@type': 'Person', name: site.byline } }),
 };
 const neighbors = [
@@ -62,7 +65,7 @@ const neighbors = [
   published={published}
   modified={reviewed}
 >
-  <article class="chapter-article">
+  <article class="chapter-article" id="article">
     <header class="chapter-head">
       <p class="chapter-num">Chapter {data.number} of 9</p>
       <h1>{data.title}</h1>

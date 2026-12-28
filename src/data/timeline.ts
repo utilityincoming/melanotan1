@@ -1,4 +1,6 @@
 export interface TimelineEvent {
+  /** Permanent fragment identifier; retain when a title or date is corrected. */
+  id: string;
   /** ISO date, as precise as the source allows: YYYY, YYYY-MM or YYYY-MM-DD. */
   date: string;
   label: string;
@@ -14,6 +16,7 @@ export const statusAsOf = '2026-12-28';
 
 export const timeline: TimelineEvent[] = [
   {
+    id: 'tadpoles',
     date: '1916-08',
     label: 'August 1916',
     title: 'Tadpoles turn silver',
@@ -21,6 +24,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['magner-2014'],
   },
   {
+    id: 'alpha-msh-structure',
     date: '1957',
     label: '1957',
     title: 'The structure of α-MSH',
@@ -28,6 +32,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['lerner-1960'],
   },
   {
+    id: 'alkali-treatment',
     date: '1971-11-19',
     label: '19 November 1971',
     title: 'A treated hormone, and no single cause',
@@ -35,6 +40,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['lande-lerner-1971'],
   },
   {
+    id: 'two-substitutions',
     date: '1980-10',
     label: 'October 1980',
     title: 'Two substitutions',
@@ -42,6 +48,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['sawyer-1980'],
   },
   {
+    id: 'receptor-discovery',
     date: '1992-08',
     label: 'August and September 1992',
     title: 'The receptor is found',
@@ -49,6 +56,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['mountjoy-1992', 'chhajlani-wikberg-1992'],
   },
   {
+    id: 'orphan-designation',
     date: '2008-05-08',
     label: '8 May 2008',
     title: 'Orphan designation in Europe',
@@ -56,6 +64,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['ema-scenesse'],
   },
   {
+    id: 'european-epp-trial',
     date: '2010-01',
     label: 'January 2010 to May 2011',
     title: 'The European trial in EPP',
@@ -63,6 +72,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['langendonk-2015', 'nct00979745', 'ema-assessment-2014'],
   },
   {
+    id: 'us-epp-trial',
     date: '2012-05',
     label: 'May 2012 to July 2013',
     title: 'The US trial in EPP',
@@ -70,6 +80,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['langendonk-2015', 'nct01605136'],
   },
   {
+    id: 'trial-inspection',
     date: '2013-05',
     label: 'May 2013',
     title: 'An inspection faults two trials',
@@ -77,6 +88,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['ema-assessment-2014'],
   },
   {
+    id: 'divided-recommendation',
     date: '2014-10-23',
     label: '23 October 2014',
     title: 'A divided recommendation',
@@ -84,6 +96,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['ema-assessment-2014'],
   },
   {
+    id: 'eu-authorization',
     date: '2014-12-22',
     label: '22 December 2014',
     title: 'Authorized in the European Union',
@@ -91,6 +104,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['ema-scenesse'],
   },
   {
+    id: 'early-vitiligo-trial',
     date: '2015-01',
     label: 'January 2015',
     title: 'An early success in vitiligo',
@@ -98,6 +112,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['lim-2015', 'nct01430195'],
   },
   {
+    id: 'epp-trials-published',
     date: '2015-07-02',
     label: '2 July 2015',
     title: 'The two trials are published',
@@ -105,6 +120,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['langendonk-2015'],
   },
   {
+    id: 'eu-marketing',
     date: '2016-06-22',
     label: '22 June 2016',
     title: 'On sale in Europe',
@@ -112,6 +128,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['fda-review-2019'],
   },
   {
+    id: 'us-approval',
     date: '2019-10-08',
     label: '8 October 2019',
     title: 'Approved in the United States',
@@ -119,6 +136,15 @@ export const timeline: TimelineEvent[] = [
     sources: ['fda-approval-letter-2019'],
   },
   {
+    id: 'australia-approval',
+    date: '2020-10-22',
+    label: '22 October 2020',
+    title: 'Approved in Australia',
+    text: 'The Therapeutic Goods Administration approves Scenesse to prevent phototoxicity in adults with EPP. Registration follows on 18 November 2020.',
+    sources: ['tga-decision-2020'],
+  },
+  {
+    id: 'programs-suspended',
     date: '2024-11-18',
     label: '18 November 2024',
     title: 'Stroke and XP research suspended',
@@ -127,6 +153,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['clinuvel-priorities-2024'],
   },
   {
+    id: 'canada-approval',
     date: '2026-07-09',
     label: '9 July 2026',
     title: 'Approved in Canada',
@@ -135,6 +162,7 @@ export const timeline: TimelineEvent[] = [
     sources: ['health-canada-noc-37875', 'clinuvel-canada-2026'],
   },
   {
+    id: 'cuv105-topline',
     date: '2026-12-16',
     label: '16 December 2026',
     title: 'No significant benefit in vitiligo',

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ReferenceItem from '../components/ReferenceItem.astro';
+import { publicSourceUsage } from '../lib/public-sources.ts';
 import { references, type ReferenceType } from '../data/references.ts';
 
 const groups: { type: ReferenceType; title: string; intro?: string }[] = [
@@ -12,8 +13,11 @@ const groups: { type: ReferenceType; title: string; intro?: string }[] = [
     title: 'Company statements',
     intro: 'Published by the manufacturer, which has an interest in how they read.',
   },
+  { type: 'registry', title: 'Identity and label records', intro: 'These records establish chemical or product identity, not clinical effectiveness.' },
   { type: 'patent', title: 'Patents' },
 ];
+const usages = await publicSourceUsage();
+const checked = references.filter((r) => r.verified).length;
 const sorted = [...references].sort((a, b) => a.year - b.year || a.authors.localeCompare(b.authors));
 ---
 
@@ -24,9 +28,9 @@ const sorted = [...references].sort((a, b) => a.year - b.year || a.authors.local
   <div class="page-head">
     <h1>References</h1>
     <p>
-      Every source on this site, grouped by type. We cite a source only after opening it and checking that
-      it supports the claim. Sources we could not open are listed too, marked, and not cited anywhere.
+      The bibliography, grouped by source type, includes records not yet used. A recorded check is not medical review or a guarantee that a source supports every possible claim. Unverified records are retained but never cited.
     </p>
+    <div class="reference-summary"><strong>{checked} checked</strong><span>{references.length - checked} unverified</span><a href="/about/#editorial">Editorial methodology</a><a href="/references.json">Reference data (JSON)</a></div>
     <nav class="index-links" aria-label="Reference types">
       {groups.map((g) => {
         const count = sorted.filter((r) => r.type === g.type).length;
@@ -44,7 +48,7 @@ const sorted = [...references].sort((a, b) => a.year - b.year || a.authors.local
             {g.intro && <p>{g.intro}</p>}
             <ul>
               {items.map((r) => (
-                <ReferenceItem reference={r} />
+                <ReferenceItem reference={r} index usedOn={usages.get(r.id)} />
               ))}
             </ul>
           </section>

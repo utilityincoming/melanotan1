@@ -35,7 +35,7 @@ const periods = [...new Set(timeline.map((event) => Math.floor(Number(event.date
         <ol class="timeline-events">
           {
             timeline.filter((e) => Math.floor(Number(e.date.slice(0, 4)) / 10) * 10 === decade).map((e) => (
-              <li class="timeline-event">
+              <li class="timeline-event" id={`event-${e.id}`}>
                 <time datetime={e.date}>{e.label}</time>
                 <div>
                   <h3>{e.title}</h3>

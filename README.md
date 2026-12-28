@@ -39,7 +39,7 @@ An approval or trial result for Scenesse is never presented as evidence for an u
 
 ## Editorial rules
 
-- Every substantive claim cites a primary paper, a trial record or a regulator. Company statements are labeled as such.
+- Claims cite primary papers, trial records or regulators where available; reviews and later histories are identified in the bibliography. Identity records are not clinical evidence. Company statements are labeled as such.
 - Regulatory and pipeline status carries an "as of" date.
 - Failed trials, side effects and open questions get the same prominence as successes.
 - No dosing, reconstitution, usage or sourcing guidance.
@@ -68,7 +68,9 @@ npm run test:output  # tests of the built site; run after a build
 | ---- | ----- |
 | `src/content/chapters/` | One file per chapter. Drafts are listed by title and get no page |
 | `src/data/references.ts` | Every citation. The only place they are defined |
-| `src/data/timeline.ts` | Timeline events and their "as of" date |
+| `src/data/timeline.ts` | Timeline events, stable event IDs and their "as of" date |
+| `src/lib/provenance.ts` | Source identifiers, citation metadata and record validation |
+| `src/pages/references.json.ts` | Versioned machine-readable bibliography and public usage links |
 | `src/config.ts` | Owner settings: launch flag, byline, corrections address |
 | `src/lib/guard.ts` | The editorial checks |
 
@@ -104,7 +106,9 @@ guardWaivers:
 - [x] References page
 - [x] About and editorial policy page
 - [x] Sitemap, metadata and social card
-- [ ] Verify an Australian regulator source and add the 2020 approval to the timeline
+- [x] Molecular atlas, citation provenance and public source data
+- [ ] Complete the [publication readiness plan](docs/publication-readiness.md)
+- [x] Verify an Australian regulator source and add the 2020 approval to the timeline (2020 TGA decision summary; full assessment report remains unverified)
 - [ ] Set the byline and corrections address in `src/config.ts`
 - [ ] Choose a license
 - [ ] Connect melanotan1.com

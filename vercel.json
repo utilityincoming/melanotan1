@@ -18,6 +18,10 @@
           "value": "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
         }
       ]
+    },
+    {
+      "source": "/references.json",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]
 }

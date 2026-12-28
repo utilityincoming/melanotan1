@@ -5,7 +5,7 @@
  * the site says about it. `note` records what was read, and any limit on it.
  * The build fails if a published page cites an entry with `verified: false`.
  */
-export type ReferenceType = 'paper' | 'trial' | 'regulator' | 'company' | 'patent';
+export type ReferenceType = 'paper' | 'trial' | 'regulator' | 'company' | 'patent' | 'registry';
 
 export interface Reference {
   id: string;
@@ -215,6 +215,54 @@ export const references: Reference[] = [
     url: 'https://www.tga.gov.au/sites/default/files/auspar-afamelanotide-210311.pdf',
     verified: false,
     note: 'The agency’s site refused our request on 28 December 2026. Title and year are as listed in search results.',
+  },
+  {
+    id: 'tga-decision-2020',
+    type: 'regulator',
+    title: 'Scenesse: Australian prescription medicine decision summary',
+    authors: 'Therapeutic Goods Administration',
+    year: 2020,
+    source: 'Australian prescription medicine decision summary',
+    url: 'https://www.tga.gov.au/resources/auspmd/scenesse',
+    verified: true,
+    verifiedOn: '2026-12-27',
+    note: 'Decision summary published 26 November 2020; confirms the decision, registration and indication. The separate assessment report remains unverified.',
+  },
+  {
+    id: 'pubchem-afamelanotide',
+    type: 'registry',
+    title: 'Afamelanotide: PubChem compound 16197727',
+    authors: 'National Center for Biotechnology Information',
+    year: 2007,
+    source: 'PubChem compound record',
+    url: 'https://pubchem.ncbi.nlm.nih.gov/compound/afamelanotide',
+    verified: true,
+    verifiedOn: '2026-12-27',
+    note: 'Identity, condensed sequence and molecular formula checked. Year is record creation; not a source for clinical claims.',
+  },
+  {
+    id: 'dailymed-scenesse-2026',
+    type: 'registry',
+    title: 'Scenesse: structured product label, version 11',
+    authors: 'CLINUVEL Inc. (label submitted to DailyMed)',
+    year: 2026,
+    source: 'National Library of Medicine, DailyMed',
+    url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94f53286-11dd-7fbb-e053-2a95a90a7c48',
+    verified: true,
+    verifiedOn: '2026-12-27',
+    note: 'Ingredient and active-moiety UNII checked against the structured label effective 11 May 2026; no new clinical claims drawn from this record.',
+  },
+  {
+    id: 'fda-unii-afamelanotide-acetate',
+    type: 'registry',
+    title: 'Afamelanotide acetate: UNII 1XCC161YKC',
+    authors: 'US Food and Drug Administration',
+    year: 2026,
+    source: 'FDA UNII Search Service',
+    url: 'https://precision.fda.gov/uniisearch/srs/unii/1XCC161YKC',
+    verified: true,
+    verifiedOn: '2026-12-27',
+    note: 'Salt identity and identifier checked; year is access year, not assignment date. A UNII does not imply regulatory approval.',
   },
   {
     id: 'clinuvel-canada-2026',
