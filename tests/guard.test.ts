@@ -251,6 +251,7 @@ describe('the guard command', () => {
     ['dosing', (t) => `${t}\ninject 1 mg daily\n`],
     ['vendor', (t) => `${t}\n[shop](https://peptides.example/)\n`],
     ['link', (t) => `${t}\n[gone](/chapters/no-such-chapter/)\n`],
+    ['link', (t) => `${t}\n[gone](/chapters/nonexistent-chapter/)\n`],
     ['description', (t) => t.replace(/^description: .*$/m, `description: ${'x'.repeat(161)}`)],
   ];
   for (const [check, edit] of breaks) {

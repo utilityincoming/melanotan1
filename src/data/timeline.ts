@@ -109,6 +109,11 @@ export const timeline: TimelineEvent[] = [
     label: 'November 2003',
     title: 'The first implant study in people',
     text: 'Thirty volunteers join the first study of a slow-release implant. The design changes several times before the approved version.',
+    id: 'implant-development',
+    date: '2003-11',
+    label: 'November 2003 to November 2004',
+    title: 'The implant is studied',
+    text: 'The development study EP004 evaluates biodegradable implant formulations, measuring circulating peptide and skin reflectance.',
     sources: ['ema-assessment-2014'],
   },
   {
@@ -225,6 +230,14 @@ export const timeline: TimelineEvent[] = [
     sources: ['clinuvel-priorities-2024'],
   },
   {
+    id: 'tga-tanning-warning',
+    date: '2025-01-24',
+    label: '24 January 2025',
+    title: 'Australia warns about tanning products',
+    text: 'The Therapeutic Goods Administration warns about unapproved tanning products labeled melanotan I or II. This is distinct from the approved EPP implant.',
+    sources: ['tga-melanotan-2025'],
+  },
+  {
     id: 'canada-approval',
     date: '2026-07-09',
     label: '9 July 2026',
@@ -232,6 +245,14 @@ export const timeline: TimelineEvent[] = [
     text: 'Health Canada issues a Notice of Compliance for Scenesse. The approved use, preventing phototoxicity in adults with EPP, is given here as the company stated it.',
     companyStatement: true,
     sources: ['health-canada-noc-37875', 'clinuvel-canada-2026'],
+  },
+  {
+    id: 'tga-mt2-testing',
+    date: '2026-08-17',
+    label: '17 August 2026',
+    title: 'Quality concerns in tested melanotan-II products',
+    text: 'Australian regulator testing finds variable peptide content in samples of melanotan-II tanning products. The findings do not establish the composition of products labeled melanotan-I.',
+    sources: ['tga-mt2-alert-2026'],
   },
   {
     id: 'cuv105-topline',
