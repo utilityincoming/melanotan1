@@ -1,10 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../config.ts';
+import { alphaMsh, afamelanotide } from '../data/sequences.ts';
 import { allChapters, chapterPath, visibleChapters } from '../lib/chapters.ts';
 
 const chapters = await allChapters();
 const open = new Set((await visibleChapters()).map((c) => c.id));
+const comparison = chapters.find((c) => c.id === 'two-substitutions' && open.has(c.id));
+const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residue !== afamelanotide[i] }));
 ---
 
 <Base title={site.title} description={site.description}>
@@ -13,6 +16,30 @@ const open = new Set((await visibleChapters()).map((c) => c.id));
       <span>It began as an idea for a safer tan.</span>{' '}
       <span>It became a medicine for people who cannot tolerate light.</span>
     </h1>
+    <div class="opening-visual">
+      <figure class="horizon">
+        <img src="/brand/horizon.svg" width="600" height="454" alt="" />
+        <figcaption>Light and shade — conceptual illustration.</figcaption>
+      </figure>
+      <div class="residue-index">
+        <div class="residue-heading">
+          <p>13 residues. Two substitutions.</p>
+          {comparison && (
+            <a href={chapterPath(comparison)}>Compare sequences <svg class="link-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h9m-4-4 4 4-4 4"/></svg></a>
+          )}
+        </div>
+        <ol class="residue-track" aria-label="Peptide residue positions. Substitutions at positions 4 and 7.">
+          {positions.map((position) => (
+            <li
+              class:list={['residue', { changed: position.changed }]}
+              aria-label={`Position ${position.number}${position.changed ? ', substituted' : ''}`}
+            >
+              <span aria-hidden="true">{position.number}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
     <div class="prose">
       <p>
         In 1980, a group of researchers <a href="/references/#ref-sawyer-1980">published</a> a small change to α-MSH, the body’s own pigment signal.
@@ -28,16 +55,19 @@ const open = new Set((await visibleChapters()).map((c) => c.id));
   </div>
 
   <section class="blind" aria-labelledby="chapters">
-    <h2 id="chapters">Chapters</h2>
+    <div class="archive-heading">
+      <h2 id="chapters">Chapters</h2>
+      <p>{open.size} of {chapters.length} published</p>
+    </div>
     <ol>
       {
         chapters.map((c) => (
           <li class:list={['slat', { open: open.has(c.id) }]}>
-            <span class="num" aria-hidden="true">{c.data.number}</span>
+            <span class="num" aria-hidden="true">{String(c.data.number).padStart(2, '0')}</span>
             {open.has(c.id) ? (
               <div>
                 <h3>
-                  <a href={chapterPath(c)}>{c.data.title}</a>
+                  <a href={chapterPath(c)}>{c.data.title} <svg class="chapter-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a>
                 </h3>
                 <p>{c.data.description}</p>
               </div>
