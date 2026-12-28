@@ -4,18 +4,20 @@ import type { Reference } from '../data/references.ts';
 interface Props {
   reference: Reference;
   anchor?: boolean;
+  showType?: boolean;
 }
 
-const { reference: r, anchor = true } = Astro.props;
+const { reference: r, anchor = true, showType = false } = Astro.props;
+const referenceTypes = { paper: 'Paper', trial: 'Trial record', regulator: 'Regulator', company: 'Company statement', patent: 'Patent' };
 ---
 
 <li id={anchor ? `ref-${r.id}` : undefined}>
+  {(showType || r.type === 'company') && <span class="source-kind">{referenceTypes[r.type]}</span>}
   <span class="ref-authors">{r.authors.replace(/\.$/, '')}. {r.year}.</span>{' '}
   <a href={r.url}>{r.title}</a>.{' '}
   <span>{r.source}.</span>
   {r.doi && <span> DOI {r.doi}.</span>}
   {r.pmid && <span> PMID {r.pmid}.</span>}
-  {r.type === 'company' && <strong class="tag"> Company statement</strong>}
   {!r.verified && <strong class="tag"> Not verified, not cited</strong>}
   {r.note && <span class="ref-note">{r.note}</span>}
 </li>

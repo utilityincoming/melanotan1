@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { getReference, shortName } from '../data/references.ts';
 import { statusAsOf, timeline } from '../data/timeline.ts';
 import { longDate } from '../lib/chapters.ts';
+const periods = [...new Set(timeline.map((event) => Math.floor(Number(event.date.slice(0, 4)) / 10) * 10))];
 ---
 
 <Base
@@ -23,33 +24,43 @@ import { longDate } from '../lib/chapters.ts';
       Approvals and results for Scenesse apply to that medicine only. They say nothing about unapproved
       products sold as melanotan-1.
     </p>
+    <nav class="index-links" aria-label="Timeline decades">
+      {periods.map((decade) => <a href={`#decade-${decade}`}>{decade}s</a>)}
+    </nav>
   </div>
-  <ol class="timeline">
-    {
-      timeline.map((e) => (
-        <li>
-          <time datetime={e.date}>{e.label}</time>
-          <div>
-            <h2>{e.title}</h2>
-            <p>{e.text}</p>
-            <p class="event-sources">
-              {e.companyStatement && <strong class="tag">Company statement</strong>}
-              {e.sources.length > 1 ? 'Sources: ' : 'Source: '}
-              {e.sources.map((id, i) => {
-                const r = getReference(id);
-                return (
-                  <>
-                    {i > 0 && '; '}
-                    <a href={`/references/#ref-${id}`}>
-                      {shortName(r)}
-                    </a>
-                  </>
-                );
-              })}
-            </p>
-          </div>
-        </li>
-      ))
-    }
-  </ol>
+  <div class="timeline chronology">
+    {periods.map((decade) => (
+      <section class="timeline-period" aria-labelledby={`decade-${decade}`}>
+        <h2 id={`decade-${decade}`}>{decade}s</h2>
+        <ol class="timeline-events">
+          {
+            timeline.filter((e) => Math.floor(Number(e.date.slice(0, 4)) / 10) * 10 === decade).map((e) => (
+              <li class="timeline-event">
+                <time datetime={e.date}>{e.label}</time>
+                <div>
+                  <h3>{e.title}</h3>
+                  <p>{e.text}</p>
+                  <p class="event-sources">
+                    {e.companyStatement && <strong class="tag">Company statement</strong>}
+                    {e.sources.length > 1 ? 'Sources: ' : 'Source: '}
+                    {e.sources.map((id, i) => {
+                      const r = getReference(id);
+                      return (
+                        <>
+                          {i > 0 && '; '}
+                          <a href={`/references/#ref-${id}`}>
+                            {shortName(r)}
+                          </a>
+                        </>
+                      );
+                    })}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    ))}
+  </div>
 </Base>
