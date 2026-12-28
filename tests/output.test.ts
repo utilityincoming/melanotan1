@@ -6,6 +6,7 @@ import { it } from 'node:test';
 import { site } from '../src/config.ts';
 import { afamelanotide, alphaMsh } from '../src/data/sequences.ts';
 import { readFrontmatter } from '../src/lib/guard.ts';
+import { timeline } from '../src/data/timeline.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
@@ -134,12 +135,26 @@ it('renders source-linked evidence figures', () => {
   }
 });
 
-it('publishes the foundational chapters while preserving two draft slots', () => {
-  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 7, 8]);
+it('completes all nine chapter pages', () => {
+  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.ok(read('index.html').includes('9 of 9 published'));
   const timeline = read('timeline/index.html');
-  const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'epp-pilot'];
+  const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'implant-development', 'first-epp-study', 'epp-pilot', 'tga-tanning-warning', 'tga-mt2-testing'];
   const positions = events.map(id => timeline.indexOf(`id="event-${id}"`));
   assert.ok(positions.every((pos, i) => pos >= 0 && (i === 0 || pos > positions[i - 1]!)));
+});
+
+it('rejects repeated chapter metadata and verifies stable, chronological timeline events', () => {
+  for (const { slug } of chapters) {
+    const source = readFileSync(join(root, 'src/content/chapters', slug + '.mdx'), 'utf8');
+    assert.equal((source.match(/^draft: (true|false)$/gm) ?? []).length, 1, slug);
+    assert.equal((source.match(/^sources:$/gm) ?? []).length, 1, slug);
+  }
+  assert.equal(new Set(timeline.map(e => e.id)).size, timeline.length);
+  for (const [index, event] of timeline.entries()) {
+    assert.ok(index === 0 || event.date >= timeline[index - 1]!.date, event.id);
+    assert.ok(read('timeline/index.html').includes(`id="event-${event.id}"`), event.id);
+  }
 });
 
 it('links chapter contents and navigates between published chapters, skipping drafts', () => {
@@ -208,6 +223,7 @@ it('publishes bidirectional source provenance and only public usage paths', () =
   assert.ok(tga.verified);
   assert.deepEqual(tga.referencedIn.map((u) => u.path), [
     site.url + '/chapters/approval/#ref-tga-decision-2020',
+    site.url + '/chapters/one-name-two-worlds/#ref-tga-decision-2020',
     site.url + '/timeline/#event-australia-approval',
   ]);
   assert.ok(read('chapters/approval/index.html').includes('22 October 2020 (decision)'));
