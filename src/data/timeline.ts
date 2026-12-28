@@ -38,8 +38,8 @@ export const timeline: TimelineEvent[] = [
     date: '2010-01',
     label: 'January 2010 to May 2011',
     title: 'The European trial in EPP',
-    text: 'Seventy-four patients enroll in a randomized, placebo-controlled trial. Median pain-free time in direct sunlight over nine months is 6.0 hours with afamelanotide and 0.8 hours with placebo. The afamelanotide group has fewer phototoxic reactions, 77 against 146.',
-    sources: ['langendonk-2015', 'nct00979745'],
+    text: 'Seventy-four patients enroll in a randomized, placebo-controlled trial. Median pain-free time in direct sunlight over nine months is 6.0 hours with afamelanotide and 0.8 hours with placebo. The afamelanotide group has fewer phototoxic reactions, 77 against 146. European inspectors later find the main results unreliable.',
+    sources: ['langendonk-2015', 'nct00979745', 'ema-assessment-2014'],
   },
   {
     date: '2012-05',
@@ -47,6 +47,20 @@ export const timeline: TimelineEvent[] = [
     title: 'The US trial in EPP',
     text: 'Ninety-four patients enroll. Median pain-free time over six months is 69.4 hours with afamelanotide and 40.8 hours with placebo. The number of phototoxic reactions does not differ significantly.',
     sources: ['langendonk-2015', 'nct01605136'],
+  },
+  {
+    date: '2013-05',
+    label: 'May 2013',
+    title: 'An inspection faults two trials',
+    text: 'An inspection for the European Medicines Agency reports four critical findings on the European trial and an earlier US one. The agency’s committee decides that it cannot rely on either.',
+    sources: ['ema-assessment-2014'],
+  },
+  {
+    date: '2014-10-23',
+    label: '23 October 2014',
+    title: 'A divided recommendation',
+    text: 'The committee recommends approval by a majority, relying on one US trial. Seven members sign a dissent.',
+    sources: ['ema-assessment-2014'],
   },
   {
     date: '2014-12-22',
@@ -61,6 +75,13 @@ export const timeline: TimelineEvent[] = [
     title: 'The two trials are published',
     text: 'The New England Journal of Medicine publishes the European and US trials together. The manufacturer was among the funders.',
     sources: ['langendonk-2015'],
+  },
+  {
+    date: '2016-06-22',
+    label: '22 June 2016',
+    title: 'On sale in Europe',
+    text: 'Commercial marketing of Scenesse begins in the European Union, 18 months after authorization.',
+    sources: ['fda-review-2019'],
   },
   {
     date: '2019-10-08',

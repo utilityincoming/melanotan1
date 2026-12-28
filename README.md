@@ -99,7 +99,7 @@ guardWaivers:
 ## Launch checklist
 
 - [x] Scaffold the Astro site
-- [ ] Draft chapters 1–9, each with primary citations (done: 3)
+- [ ] Draft chapters 1–9, each with primary citations (done: 3, 7)
 - [x] Timeline page
 - [x] References page
 - [x] About and editorial policy page

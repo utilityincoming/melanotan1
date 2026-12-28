@@ -235,6 +235,26 @@ figcaption {
   line-height: 1;
 }
 
+.prose table {
+  width: 100%;
+  margin: 0 0 1.15rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.prose th {
+  font-family: var(--display);
+  text-align: left;
+}
+
+.prose th,
+.prose td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
 /* Home */
 
 .opening {
