@@ -135,8 +135,6 @@ it('renders source-linked evidence figures', () => {
   }
 });
 
-it('publishes the foundational chapters while preserving the draft slot', () => {
-  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8]);
 it('completes all nine chapter pages', () => {
   assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.ok(read('index.html').includes('9 of 9 published'));
@@ -254,4 +252,20 @@ it('adds stable citation metadata and distinct substance identity without clinic
       (c.data.sources as string[]).map((id) => site.url + '/references/#ref-' + id));
     assert.equal(article.isPartOf['@id'], site.url + '/#website');
   }
+});
+
+it('records the Canadian monograph and Australian date discrepancy without substituting sponsor claims', () => {
+  const approval = read('chapters/approval/index.html');
+  const timeline = read('timeline/index.html');
+  assert.ok(approval.includes('26 October'));
+  assert.ok(approval.includes('href="#ref-tga-auspar-2021"'));
+  assert.ok(approval.includes('href="#ref-health-canada-monograph-2026"'));
+  assert.ok(approval.includes('The monograph takes precedence here.'));
+  assert.ok(timeline.includes('26 October'));
+  const data = JSON.parse(read('references.json'));
+  for (const id of ['health-canada-monograph-2026', 'tga-auspar-2021', 'mhra-scenesse-list-2026', 'israel-health-basket-2021']) {
+    const record = data.references.find((r: { id: string }) => r.id === id);
+    assert.ok(record.verified && record.referencedIn.some((u: { path: string }) => u.path.includes('/chapters/approval/')), id);
+  }
+  assert.ok(!data.references.find((r: { id: string }) => r.id === 'fda-snapshot').verified);
 });

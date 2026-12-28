@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { chapterMetadataProblems, duplicateObjectProperties, timelineProblems, launchProblems } from '../src/lib/release-integrity.ts';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -247,10 +248,9 @@ describe('the guard command', () => {
 
   const breaks: [Check, (t: string) => string][] = [
     ['citation', (t) => `${t}\nBad.<Cite id="ghost" />\n`],
-    ['citation', (t) => `${t}\nBad.<Cite id="tga-auspar-2021" />\n`],
+    ['citation', (t) => `${t}\nBad.<Cite id="fda-snapshot" />\n`],
     ['dosing', (t) => `${t}\ninject 1 mg daily\n`],
     ['vendor', (t) => `${t}\n[shop](https://peptides.example/)\n`],
-    ['link', (t) => `${t}\n[gone](/chapters/no-such-chapter/)\n`],
     ['link', (t) => `${t}\n[gone](/chapters/nonexistent-chapter/)\n`],
     ['description', (t) => t.replace(/^description: .*$/m, `description: ${'x'.repeat(161)}`)],
   ];
@@ -294,5 +294,36 @@ describe('source registry integrity', () => {
     ]);
     assert.throws(() => usageIndex(references, [{ ...page, sources: [bad.id] }]), /Unverified/);
     assert.throws(() => usageIndex(references, [{ ...page, sources: ['unknown-source'] }]), /unknown/);
+  });
+});
+
+describe('release integrity', () => {
+  it('rejects merged chapter metadata even without an opening delimiter', () => {
+    assert.deepEqual(chapterMetadataProblems(FILE, chapter()), []);
+    const merged = chapter() + '\ndescription: Another draft\ndraft: false\npublished: 2026-12-27\nsources:\n  - good\n---\n';
+    const problems = chapterMetadataProblems(FILE, merged);
+    assert.equal(problems.length, 3);
+    assert.ok(problems.every(p => p.check === 'integrity' && p.line > BODY_LINE));
+  });
+
+  it('detects duplicate properties in a fused data record with the precise line', () => {
+    const data = 'const records = [{\n id: "one",\n "id": "two",\n sources: ["good"]\n}];';
+    assert.deepEqual(duplicateObjectProperties('src/data/timeline.ts', data).map(p => [p.line, p.check]), [[3, 'integrity']]);
+    assert.deepEqual(duplicateObjectProperties('data.ts', 'const entries = [{ id: "one" }, { id: "two" }];'), []);
+  });
+
+  it('rejects invalid, duplicate, unsourced or unordered timeline records', () => {
+    assert.deepEqual(timelineProblems([{ id: 'a', date: '2020', sources: ['good'] }, { id: 'b', date: '2020-10-22', sources: ['good'] }]), []);
+    const errors = timelineProblems([{ id: 'a', date: '2026-12-27', sources: ['good'] }, { id: 'a', date: '2025-02-30', sources: [] }]);
+    assert.equal(errors.length, 4);
+  });
+
+  it('requires owner attribution, corrections contact and all chapters only when launching', () => {
+    const chapters = Array.from({ length: 9 }, () => ({ draft: false }));
+    const pending = { launched: false, byline: '', correctionsEmail: '' };
+    assert.deepEqual(launchProblems(pending, []), []);
+    assert.equal(launchProblems({ ...pending, launched: true }, []).length, 3);
+    assert.deepEqual(launchProblems({ launched: true, byline: 'Editorial team', correctionsEmail: 'editor@example.org' }, chapters), []);
+    assert.equal(launchProblems({ launched: true, byline: 'Editorial team', correctionsEmail: 'editor@example.org' }, [...chapters.slice(1), { draft: true }]).length, 1);
   });
 });

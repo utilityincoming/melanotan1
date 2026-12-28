@@ -101,7 +101,6 @@ guardWaivers:
 ## Launch checklist
 
 - [x] Scaffold the Astro site
-- [ ] Draft chapters 1–9, each with primary citations (done: 1–8)
 - [x] Write all nine chapters with primary and regulatory citations
 - [x] Timeline page
 - [x] References page
@@ -109,8 +108,9 @@ guardWaivers:
 - [x] Sitemap, metadata and social card
 - [x] Molecular atlas, citation provenance and public source data
 - [ ] Complete the [publication readiness plan](docs/publication-readiness.md)
-- [x] Verify an Australian regulator source and add the 2020 approval to the timeline (2020 TGA decision summary; full assessment report remains unverified)
+- [x] Verify an Australian regulator source and add the 2020 approval to the timeline (2020 TGA decision summary and 2021 assessment report; conflicting October dates are documented)
 - [ ] Set the byline and corrections address in `src/config.ts`
 - [ ] Choose a license
-- [ ] Connect melanotan1.com
+- [x] Connect melanotan1.com (Vercel production alias exists)
+- [ ] Verify final production redirects, canonical URLs, headers and indexability
 - [ ] Set `launched: true` in `src/config.ts`

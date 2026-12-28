@@ -4,7 +4,7 @@
  */
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Document } from 'yaml';
 
-export type Check = 'citation' | 'dosing' | 'vendor' | 'link' | 'description';
+export type Check = 'citation' | 'dosing' | 'vendor' | 'link' | 'description' | 'integrity';
 
 export interface Problem {
   check: Check;
