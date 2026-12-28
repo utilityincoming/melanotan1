@@ -1,6 +1,5 @@
 # Publication readiness
 
-PR 10 is an editorial infrastructure milestone, not a launch authorization. Chapters 1, 2, 3, 4, 5, 7 and 8 are written; the two remaining chapters are frontmatter-only stubs. Do not mark them published until the text is written and checked claim by claim.
 PR 10 is an editorial infrastructure milestone, not a launch authorization. Chapters 1–5, 7 and 8 are written; the two remaining chapters are frontmatter-only stubs. Do not mark them published until the text is written and checked claim by claim.
 
 ## Remaining chapters
@@ -14,8 +13,8 @@ These are research leads already in the source registry, not assertions that a s
 
 ## Chapter 5 editorial record
 
-- Disease mechanism checked against the 2023 consensus guideline; the observational cohort against Balwani's abstract; the symptom survey against Raef's methods, results and limitations; and the uncontrolled pilot against Harms's abstract.
-- Four new records document the scope read. Existing approval and trial records remain cited; the earlier trial paper was not newly reviewed in full.
+- Two versions of this chapter were written at the same time, in PRs 13 and 14. The PR 14 text is the one published; each reference records the scope read.
+- The records for the 2023 consensus guideline, the 2017 cohort and the 2023 symptom survey came with the PR 13 text. No chapter cites them now, and they stay in the reference list.
 - The new connectivity plate in chapter 4 uses its existing structure references and is a schematic, not a conformation. No existing chapter prose or review date was changed for the illustration.
 - Editorial checks are not independent medical review.
 

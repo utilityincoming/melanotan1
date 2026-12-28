@@ -1157,6 +1157,8 @@ export const references: Reference[] = [
     verified: true,
     verifiedOn: '2026-12-28',
     note: abstractOnly,
+  },
+  {
     id: "dickey-2023",
     type: "paper",
     title: "Evidence-based consensus guidelines for the diagnosis and management of erythropoietic protoporphyria and X-linked protoporphyria",
@@ -1197,20 +1199,6 @@ export const references: Reference[] = [
     verified: true,
     verifiedOn: '2026-12-27',
     note: "Methods, results, discussion and limitations reviewed; small cross-sectional, self-reported survey.",
-  },
-  {
-    id: "harms-2009",
-    type: "paper",
-    title: "Mitigating photosensitivity of erythropoietic protoporphyria patients by an agonistic analog of alpha-melanocyte stimulating hormone",
-    authors: "Harms JH, Lautenschlager S, Minder CE, Minder EI",
-    year: 2009,
-    source: "Photochemistry and Photobiology 85(6):1434–1439",
-    url: "https://onlinelibrary.wiley.com/doi/10.1111/j.1751-1097.2009.00595.x",
-    doi: "10.1111/j.1751-1097.2009.00595.x",
-    pmid: "19656325",
-    verified: true,
-    verifiedOn: '2026-12-27',
-    note: "Publisher abstract; five-person uncontrolled study and its limitations checked.",
   },
 ];
 
