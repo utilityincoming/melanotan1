@@ -1,0 +1,88 @@
+export interface TimelineEvent {
+  /** ISO date, as precise as the source allows: YYYY, YYYY-MM or YYYY-MM-DD. */
+  date: string;
+  label: string;
+  title: string;
+  text: string;
+  /** Set when the statement rests on the company's word. */
+  companyStatement?: boolean;
+  sources: string[];
+}
+
+/** Date on which regulatory statements below were last checked. */
+export const statusAsOf = '2026-12-28';
+
+export const timeline: TimelineEvent[] = [
+  {
+    date: '1971-11-19',
+    label: '19 November 1971',
+    title: 'A treated hormone, and no single cause',
+    text: 'Lande and Lerner report that alkali turns α-MSH into a longer-acting hormone. They cannot tie the effect to any one of its amino acids.',
+    sources: ['lande-lerner-1971'],
+  },
+  {
+    date: '1980-10',
+    label: 'October 1980',
+    title: 'Two substitutions',
+    text: 'Sawyer and colleagues publish [Nle⁴, D-Phe⁷]-α-MSH, the molecule later named afamelanotide. The tests use frog skin, mouse melanoma cells and serum enzymes, not people.',
+    sources: ['sawyer-1980'],
+  },
+  {
+    date: '2008-05-08',
+    label: '8 May 2008',
+    title: 'Orphan designation in Europe',
+    text: 'The medicine is designated an orphan medicine in the European Union, a status for treatments of rare diseases.',
+    sources: ['ema-scenesse'],
+  },
+  {
+    date: '2010-01',
+    label: 'January 2010 to May 2011',
+    title: 'The European trial in EPP',
+    text: 'Seventy-four patients enroll in a randomized, placebo-controlled trial. Median pain-free time in direct sunlight over nine months is 6.0 hours with afamelanotide and 0.8 hours with placebo. The afamelanotide group has fewer phototoxic reactions, 77 against 146.',
+    sources: ['langendonk-2015', 'nct00979745'],
+  },
+  {
+    date: '2012-05',
+    label: 'May 2012 to July 2013',
+    title: 'The US trial in EPP',
+    text: 'Ninety-four patients enroll. Median pain-free time over six months is 69.4 hours with afamelanotide and 40.8 hours with placebo. The number of phototoxic reactions does not differ significantly.',
+    sources: ['langendonk-2015', 'nct01605136'],
+  },
+  {
+    date: '2014-12-22',
+    label: '22 December 2014',
+    title: 'Authorized in the European Union',
+    text: 'The European Commission authorizes Scenesse for EPP under exceptional circumstances, because complete information on its benefits could not be obtained, in part because the disease is rare.',
+    sources: ['ema-scenesse'],
+  },
+  {
+    date: '2015-07-02',
+    label: '2 July 2015',
+    title: 'The two trials are published',
+    text: 'The New England Journal of Medicine publishes the European and US trials together. The manufacturer was among the funders.',
+    sources: ['langendonk-2015'],
+  },
+  {
+    date: '2019-10-08',
+    label: '8 October 2019',
+    title: 'Approved in the United States',
+    text: 'The FDA approves Scenesse to increase pain-free light exposure in adults with a history of phototoxic reactions from EPP.',
+    sources: ['fda-approval-letter-2019'],
+  },
+  {
+    date: '2026-07-09',
+    label: '9 July 2026',
+    title: 'Approved in Canada',
+    text: 'Health Canada issues a Notice of Compliance for Scenesse. The approved use, preventing phototoxicity in adults with EPP, is given here as the company stated it.',
+    companyStatement: true,
+    sources: ['health-canada-noc-37875', 'clinuvel-canada-2026'],
+  },
+  {
+    date: '2026-12-16',
+    label: '16 December 2026',
+    title: 'No significant benefit in vitiligo',
+    text: 'In sponsor-reported topline data from the CUV105 study, adding afamelanotide to narrowband UVB light shows no statistically significant benefit over the light alone. Afamelanotide is not approved for vitiligo.',
+    companyStatement: true,
+    sources: ['clinuvel-cuv105-2026'],
+  },
+];

@@ -1,0 +1,113 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cite from '../../components/Cite.astro';
+import ReferenceItem from '../../components/ReferenceItem.astro';
+import { site } from '../../config.ts';
+import { getReference } from '../../data/references.ts';
+import {
+  allChapters,
+  chapterPath,
+  isoDate,
+  longDate,
+  visibleChapters,
+  type Chapter,
+} from '../../lib/chapters.ts';
+
+export async function getStaticPaths() {
+  const all = await allChapters();
+  const visible = await visibleChapters();
+  const isVisible = (c?: Chapter) => visible.some((v) => v.id === c?.id);
+  return visible.map((chapter) => {
+    const i = all.findIndex((c) => c.id === chapter.id);
+    const neighbor = (c?: Chapter) => c && { chapter: c, linked: isVisible(c) };
+    return {
+      params: { slug: chapter.id },
+      props: { chapter, previous: neighbor(all[i - 1]), next: neighbor(all[i + 1]) },
+    };
+  });
+}
+
+const { chapter, previous, next } = Astro.props;
+const { data } = chapter;
+const { Content } = await render(chapter);
+Astro.locals.citations = data.sources;
+
+const url = new URL(chapterPath(chapter), Astro.site).href;
+const published = data.published && isoDate(data.published);
+const reviewed = data.reviewed && isoDate(data.reviewed);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.title,
+  description: data.description,
+  url,
+  mainEntityOfPage: url,
+  image: new URL('/social.png', Astro.site).href,
+  inLanguage: 'en',
+  datePublished: published,
+  dateModified: reviewed,
+  isPartOf: { '@type': 'WebSite', name: site.name, url: `${site.url}/` },
+  ...(site.byline && { author: { '@type': 'Person', name: site.byline } }),
+};
+const neighbors = [
+  { ...previous, label: 'Previous', rel: 'prev' },
+  { ...next, label: 'Next', rel: 'next' },
+];
+---
+
+<Base
+  title={`${data.title} · melanotan-1`}
+  description={data.description}
+  type="article"
+  jsonLd={jsonLd}
+  published={published}
+  modified={reviewed}
+>
+  <article>
+    <header class="chapter-head">
+      <p class="chapter-num">Chapter {data.number} of 9</p>
+      <h1>{data.title}</h1>
+      {site.byline && <p class="byline">By {site.byline}</p>}
+      {
+        data.reviewed && (
+          <p class="checked">
+            Last checked against its sources on <time datetime={reviewed}>{longDate(data.reviewed)}</time>
+          </p>
+        )
+      }
+    </header>
+    <div class="prose">
+      <Content components={{ Cite }} />
+    </div>
+    <section class="sources" aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <ol>
+        {data.sources.map((id) => <ReferenceItem reference={getReference(id)} />)}
+      </ol>
+    </section>
+  </article>
+  <nav class="neighbors" aria-label="Chapters">
+    {
+      neighbors.map(
+        ({ chapter: c, linked, label, rel }) =>
+          c && (
+            <div class={rel}>
+              <span class="label">
+                {label}: chapter {c.data.number}
+              </span>
+              {linked ? (
+                <a href={chapterPath(c)} rel={rel}>
+                  {c.data.title}
+                </a>
+              ) : (
+                <span>
+                  {c.data.title} <span class="status">In progress</span>
+                </span>
+              )}
+            </div>
+          ),
+      )
+    }
+  </nav>
+</Base>

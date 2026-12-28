@@ -1,0 +1,59 @@
+---
+/** Original figure. Two peptide chains side by side, read from top to bottom. */
+import { afamelanotide, alphaMsh } from '../data/sequences.ts';
+
+const row = 40;
+const top = 92;
+const rows = alphaMsh.map((natural, i) => ({
+  n: i + 1,
+  y: top + i * row,
+  natural,
+  altered: afamelanotide[i]!,
+  changed: natural !== afamelanotide[i],
+}));
+const bottom = top + rows.length * row;
+---
+
+<figure class="sequence">
+  <svg viewBox={`0 0 400 ${bottom + 34}`} role="img" aria-labelledby="seq-title seq-desc">
+    <title id="seq-title">α-MSH and [Nle⁴, D-Phe⁷]-α-MSH compared</title>
+    <desc id="seq-desc">
+      Two chains of thirteen amino acids, side by side. α-MSH reads {alphaMsh.join(', ')}. The altered
+      peptide reads {afamelanotide.join(', ')}. They differ at two positions only: at position 4,
+      methionine (Met) becomes norleucine (Nle); at position 7, phenylalanine (Phe) becomes its mirror
+      image (D-Phe). Both chains start with an acetyl group and end with an amide.
+    </desc>
+    <text class="head" x="90" y="24">α-MSH</text>
+    <text class="sub" x="90" y="44">natural hormone</text>
+    <text class="head" x="310" y="24">NDP-MSH</text>
+    <text class="sub" x="310" y="44">altered peptide</text>
+    <text class="cap" x="90" y="74">Ac</text>
+    <text class="cap" x="310" y="74">Ac</text>
+    <path class="chain" d={`M90 80V${bottom + 4}M310 80V${bottom + 4}`}></path>
+    {
+      rows.map((r) => (
+        <g class={r.changed ? 'changed' : 'same'}>
+          {r.changed && <rect class="band" x="4" y={r.y - 1} width="392" height={row - 2} />}
+          <rect class="unit" x="50" y={r.y + 4} width="80" height="28" rx="14" />
+          {r.changed ? (
+            <path
+              class="unit new"
+              d={`M262 ${r.y + 3}H358L372 ${r.y + 18}L358 ${r.y + 33}H262L248 ${r.y + 18}Z`}
+            />
+          ) : (
+            <rect class="unit" x="270" y={r.y + 4} width="80" height="28" rx="14" />
+          )}
+          <text class="aa" x="90" y={r.y + 24}>{r.natural}</text>
+          <text class="aa" x="310" y={r.y + 24}>{r.altered}</text>
+          <text class="n" x="200" y={r.y + 24}>{r.changed ? `${r.n} →` : r.n}</text>
+        </g>
+      ))
+    }
+    <text class="cap" x="90" y={bottom + 20}>NH₂</text>
+    <text class="cap" x="310" y={bottom + 20}>NH₂</text>
+  </svg>
+  <figcaption>
+    The two chains, read from top to bottom. An arrow, a band and a pointed outline mark the changes, at
+    positions 4 and 7. D-Phe is the mirror image of Phe. Ac is an acetyl group and NH₂ an amide; these caps are the same on both.
+  </figcaption>
+</figure>

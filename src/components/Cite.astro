@@ -1,0 +1,18 @@
+---
+/** Numbered citation. Numbers follow the chapter's `sources` list. */
+import { getReference, shortName } from '../data/references.ts';
+
+interface Props {
+  /** One or more reference ids, separated by spaces. */
+  id: string;
+}
+
+const order = Astro.locals.citations ?? [];
+const cites = Astro.props.id.split(/\s+/).map((id) => {
+  const ref = getReference(id);
+  const n = order.indexOf(id) + 1;
+  if (n === 0) throw new Error(`Citation "${id}" is not in the page's sources`);
+  return { id, n, label: `Source ${n}: ${shortName(ref)}` };
+});
+---
+<sup class="cite">{cites.map((c) => <a href={`#ref-${c.id}`} aria-label={c.label}>{c.n}</a>)}</sup>

@@ -1,0 +1,87 @@
+/** Checks the built site. Run `npm run build` first. */
+import assert from 'node:assert/strict';
+import { existsSync, globSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { it } from 'node:test';
+import { site } from '../src/config.ts';
+import { afamelanotide, alphaMsh } from '../src/data/sequences.ts';
+import { readFrontmatter } from '../src/lib/guard.ts';
+
+const root = resolve(import.meta.dirname, '..');
+const dist = join(root, 'dist');
+assert.ok(existsSync(dist), 'dist is missing: run npm run build first');
+const read = (f: string) => readFileSync(join(dist, f), 'utf8');
+const pages = globSync('**/*.html', { cwd: dist });
+const chapters = globSync('src/content/chapters/*.mdx', { cwd: root }).map((f) => ({
+  slug: f.split('/').pop()!.replace('.mdx', ''),
+  data: readFrontmatter(readFileSync(join(root, f), 'utf8')).data,
+}));
+
+it('has nine chapters, and builds pages and sitemap entries only for published ones', () => {
+  assert.deepEqual(chapters.map((c) => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const sitemap = read('sitemap.xml');
+  const home = read('index.html');
+  for (const { slug, data } of chapters) {
+    const live = data.draft === false;
+    assert.equal(existsSync(join(dist, 'chapters', slug, 'index.html')), live, slug);
+    assert.equal(sitemap.includes(`/chapters/${slug}/`), live, slug);
+    assert.equal(home.includes(`href="/chapters/${slug}/"`), live, slug);
+    assert.ok(home.includes(String(data.title)), slug);
+  }
+});
+
+it('takes sitemap lastmod from reviewed', () => {
+  for (const { slug, data } of chapters.filter((c) => c.data.draft === false)) {
+    assert.ok(read('sitemap.xml').includes(`/chapters/${slug}/</loc><lastmod>${data.reviewed}</lastmod>`));
+  }
+});
+
+it('follows the launch flag in noindex and robots.txt', () => {
+  for (const f of pages) {
+    const expected = !site.launched || f === '404.html';
+    assert.equal(read(f).includes('<meta name="robots" content="noindex">'), expected, f);
+  }
+  assert.equal(read('robots.txt').includes('Sitemap:'), site.launched);
+});
+
+it('gives every page a title, a description, a social image and one h1', () => {
+  for (const f of pages) {
+    const html = read(f);
+    assert.match(html, /<title>[^<]+<\/title>/, f);
+    assert.match(html, /<meta name="description" content="[^"]{1,160}"/, f);
+    assert.ok(html.includes(`content="${site.url}/social.png"`), f);
+    assert.equal(html.match(/<h1\b/g)?.length, 1, f);
+    if (f !== '404.html') {
+      const path = f.replace(/index\.html$/, '');
+      assert.ok(html.includes(`<link rel="canonical" href="${site.url}/${path}">`), f);
+    }
+  }
+});
+
+it('ships no script, inline style or third-party file, as the CSP requires', () => {
+  assert.deepEqual(globSync('**/*.js', { cwd: dist }), []);
+  for (const f of pages) {
+    const html = read(f);
+    assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")/, f);
+    assert.doesNotMatch(html, /<style|\sstyle="/, f);
+    assert.doesNotMatch(html, /<(?:link rel="stylesheet"|img|script)[^>]*(?:href|src)="https?:/, f);
+  }
+  for (const f of globSync('**/*.css', { cwd: dist })) assert.doesNotMatch(read(f), /url\(["']?(?:data:|https?:)/, f);
+});
+
+it('marks chapters up as Article, with no medical schema and no invented author', () => {
+  const html = read('chapters/two-substitutions/index.html');
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]!);
+  assert.equal(data['@type'], 'Article');
+  assert.equal('author' in data, Boolean(site.byline));
+  for (const f of pages) assert.doesNotMatch(read(f), /"(?:Drug|MedicalWebPage)"/, f);
+});
+
+it('draws both sequences correctly, differing at positions 4 and 7 only', () => {
+  const split = (s: string) => s.split(' ');
+  assert.deepEqual([...alphaMsh], split('Ser Tyr Ser Met Glu His Phe Arg Trp Gly Lys Pro Val'));
+  assert.deepEqual([...afamelanotide], split('Ser Tyr Ser Nle Glu His D-Phe Arg Trp Gly Lys Pro Val'));
+  const html = read('chapters/two-substitutions/index.html');
+  const drawn = [...html.matchAll(/<text class="aa"[^>]*>([^<]+)</g)].map((m) => m[1]);
+  assert.deepEqual(drawn, alphaMsh.flatMap((r, i) => [r, afamelanotide[i]]));
+});

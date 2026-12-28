@@ -1,0 +1,21 @@
+---
+import type { Reference } from '../data/references.ts';
+
+interface Props {
+  reference: Reference;
+  anchor?: boolean;
+}
+
+const { reference: r, anchor = true } = Astro.props;
+---
+
+<li id={anchor ? `ref-${r.id}` : undefined}>
+  <span class="ref-authors">{r.authors.replace(/\.$/, '')}. {r.year}.</span>{' '}
+  <a href={r.url}>{r.title}</a>.{' '}
+  <span>{r.source}.</span>
+  {r.doi && <span> DOI {r.doi}.</span>}
+  {r.pmid && <span> PMID {r.pmid}.</span>}
+  {r.type === 'company' && <strong class="tag"> Company statement</strong>}
+  {!r.verified && <strong class="tag"> Not verified, not cited</strong>}
+  {r.note && <span class="ref-note">{r.note}</span>}
+</li>

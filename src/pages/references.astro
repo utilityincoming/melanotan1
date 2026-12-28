@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import ReferenceItem from '../components/ReferenceItem.astro';
+import { references, type ReferenceType } from '../data/references.ts';
+
+const groups: { type: ReferenceType; title: string; intro?: string }[] = [
+  { type: 'paper', title: 'Papers' },
+  { type: 'trial', title: 'Trial records' },
+  { type: 'regulator', title: 'Regulators' },
+  {
+    type: 'company',
+    title: 'Company statements',
+    intro: 'Published by the manufacturer, which has an interest in how they read.',
+  },
+  { type: 'patent', title: 'Patents' },
+];
+const sorted = [...references].sort((a, b) => a.year - b.year || a.authors.localeCompare(b.authors));
+---
+
+<Base
+  title="References · melanotan-1"
+  description="Every source used on this site, grouped by type: papers, trial records, regulators and company statements."
+>
+  <div class="page-head">
+    <h1>References</h1>
+    <p>
+      Every source on this site, grouped by type. We cite a source only after opening it and checking that
+      it supports the claim. Sources we could not open are listed too, marked, and not cited anywhere.
+    </p>
+  </div>
+  {
+    groups.map((g) => {
+      const items = sorted.filter((r) => r.type === g.type);
+      return (
+        items.length > 0 && (
+          <section class="sources">
+            <h2>{g.title}</h2>
+            {g.intro && <p>{g.intro}</p>}
+            <ul>
+              {items.map((r) => (
+                <ReferenceItem reference={r} />
+              ))}
+            </ul>
+          </section>
+        )
+      );
+    })
+  }
+</Base>
