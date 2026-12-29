@@ -660,3 +660,21 @@ it('reports receptor neighbours for each peptide and separates shared contacts',
     }
   }
 });
+
+it('distinguishes alpha-carbon coverage from side-chain gaps and alternate positions', () => {
+  const html = read('atlas/index.html');
+  const records = JSON.parse(readFileSync(join(root, 'src/data/structure-provenance.json'), 'utf8'));
+  assert.equal(html.match(/data-coverage="/g)?.length, 6);
+  for (const id of ['7F4D','7F4F','7F53','7F54','7PIV','8INR']) {
+    const block = html.split('data-coverage="' + id + '"')[1].split('</details>')[0];
+    const r = records[id];
+    assert.match(r.sha256, /^[a-f0-9]{64}$/);
+    assert.ok(block.includes(r.revision) && block.includes(r.resolution + ' Å'));
+    assert.ok(block.includes('#ref-pdb-' + id.toLowerCase()));
+    const missing = ['7F4D','7F4F'].includes(id);
+    assert.equal(block.includes('Ser1 has no modelled alpha carbon'), missing);
+    assert.ok(block.includes(missing ? '12 of 13' : '13 of 13'));
+    assert.equal(block.includes('Tyr2 has missing side-chain atoms'), id === '7F4D');
+    assert.equal(block.includes('Glu5 and His6'), id === '7F53');
+  }
+});

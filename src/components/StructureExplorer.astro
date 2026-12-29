@@ -1,4 +1,5 @@
 ---
+import provenance from '../data/structure-provenance.json';
 import contactData from '../data/structure-contacts.json';
 import { getReference, structureViewer } from '../data/references.ts';
 import { alphaMsh, afamelanotide } from '../data/sequences.ts';
@@ -32,6 +33,26 @@ function compareContacts(first: string, second: string, position: 4 | 7) {
     { label: first + ' only', residues: a.filter(r => !b.includes(r)) },
     { label: second + ' only', residues: b.filter(r => !a.includes(r)) },
   ];
+}
+
+interface Coverage {
+  chain: string;
+  resolution: string;
+  revision: string;
+  alphaCarbons: Record<number, string>;
+  partial: number[];
+  alternate: number[];
+}
+const coverage: Record<string, Coverage> = provenance;
+for (const model of models) {
+  const info = coverage[model.id];
+  const start = model.sequence.length - model.points.length + 1;
+  if (!info || info.chain !== model.chain || info.resolution !== model.resolution ||
+      Object.keys(info.alphaCarbons).length !== model.points.length ||
+      model.points.some((_, i) => {
+        const residue = model.sequence[start + i - 1];
+        return info.alphaCarbons[start + i] !== (residue === 'D-Phe' ? 'DPN' : residue.toUpperCase());
+      })) throw new Error('Check deposited peptide coordinates for ' + model.id);
 }
 
 const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
@@ -111,6 +132,7 @@ const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
       <label><input type="radio" name="structure" value={value} checked={value === 'All'} /> {value}</label>)}
     <div class="models">
       {models.map(m => {
+        const info = coverage[m.id];
         const record = getReference('pdb-' + m.id.toLowerCase());
         const start = m.sequence.length - m.points.length + 1;
         const name = m.sequence === alphaMsh ? 'α-MSH' : 'Afamelanotide';
@@ -129,6 +151,21 @@ const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
             <span>Chain {m.chain} · positions {start}–13 · {m.resolution} Å</span>
             <a href={record.url}>PDB {m.id}</a>
             <a href={structureViewer(record)} aria-label={'View ' + m.id + ' in 3D'}>View in 3D</a>
+            <details class="contacts" data-coverage={m.id}>
+              <summary>Coordinate coverage · {m.points.length} of {m.sequence.length}</summary>
+              <dl>
+                <dt>Method</dt><dd>Cryo-EM</dd>
+                <dt>Map resolution</dt><dd>{info.resolution} Å</dd>
+                <dt>Peptide chain</dt><dd>{info.chain}</dd>
+                <dt>Receptor chain</dt><dd>R</dd>
+                <dt>File revision</dt><dd><time datetime={info.revision}>{info.revision}</time></dd>
+                <dt>Source checked</dt><dd>{record.verifiedOn}</dd>
+              </dl>
+              <p>{start === 2 ? 'Ser1 has no modelled alpha carbon.' : 'All 13 alpha carbons are modelled.'} This count covers the peptide backbone only.</p>
+              {info.partial.map(n => <p>{m.sequence[n-1]}{n} has missing side-chain atoms listed in PDB remark 470.</p>)}
+              {info.alternate.length > 0 && <p>Alternate positions occur at {info.alternate.map(n => m.sequence[n-1] + n).join(' and ')}. The atlas uses position A where alternatives are present.</p>}
+              <a href={'#ref-' + record.id}>Source record for {m.id}</a>
+            </details>
             <details class="contacts" data-neighbours={m.id}>
               <summary>Receptor residues within 4 Å</summary>
               <dl>
@@ -143,7 +180,7 @@ const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
     </div>
   </fieldset>
   <p>The rings mark positions 4 and 7. Both MC1R models lack coordinates for the first residue. The traces share a scale and use residues 6, 7 and 9 to orient the view. Distances in this projection can appear shorter than in three dimensions.</p>
-  <p>Resolution describes the experimental map. For measurements of receptor activation, see the <a href="#receptor-activity">mouse receptor assays</a>.</p>
+  <p>Resolution describes the experimental map. It gives no guarantee of equal detail at every residue. For measurements of receptor activation, see the <a href="#receptor-activity">mouse receptor assays</a>.</p>
 </section>
 <style>
   fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 1rem 0; font: .95rem/1.5 var(--display); }
