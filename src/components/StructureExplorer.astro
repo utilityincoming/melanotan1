@@ -1,4 +1,5 @@
 ---
+import contactData from '../data/structure-contacts.json';
 import { getReference, structureViewer } from '../data/references.ts';
 import { alphaMsh, afamelanotide } from '../data/sequences.ts';
 
@@ -19,6 +20,19 @@ const models = [
   { id: '8INR', receptor: 'MC5R', chain: 'L', resolution: '2.73', sequence: alphaMsh,
     points: [[1.27,-5.01],[1.84,-2.77],[-0.08,-4.07],[-0.58,-1.25],[0.08,-1.74],[0.0,0.0],[2.16,3.1],[5.71,2.19],[8.67,-0.0],[6.88,-3.31],[8.0,-6.31],[11.77,-6.87],[13.72,-4.88]] },
 ];
+
+const positions = [4, 7] as const;
+const contacts: Record<string, Record<4 | 7, string[]>> = contactData;
+
+function compareContacts(first: string, second: string, position: 4 | 7) {
+  const a = contacts[first][position];
+  const b = contacts[second][position];
+  return [
+    { label: 'Both models', residues: a.filter(r => b.includes(r)) },
+    { label: first + ' only', residues: a.filter(r => !b.includes(r)) },
+    { label: second + ' only', residues: b.filter(r => !a.includes(r)) },
+  ];
+}
 
 const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
   const native = models.find(m => m.receptor === analogue.receptor && m.sequence === alphaMsh);
@@ -70,12 +84,27 @@ const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
               <a href={getReference('pdb-' + model.id.toLowerCase()).url}>PDB {model.id}</a>
             </div>
           ))}
+          <details class="contacts" data-comparison={analogue.id}>
+            <summary>Compare nearby receptor residues</summary>
+            {positions.map(n => (
+              <div class="position">
+                <h4>Position {n} · {native.sequence[n-1]} and {analogue.sequence[n-1]}</h4>
+                <dl>
+                  {compareContacts(native.id, analogue.id, n).map(group => (
+                    <><dt>{group.label}</dt><dd>{group.residues.join(', ') || 'None'}</dd></>
+                  ))}
+                </dl>
+              </div>
+            ))}
+            <a href="#contact-method">How distances were measured</a>
+          </details>
         </figcaption>
       </figure>
     ))}
     <p>The solid line follows α-MSH and the dashed line follows afamelanotide. The two MC4R views use the same α-MSH model with different afamelanotide models.</p>
     <p>Each projection starts its axes at His6, with Trp9 to the right and residue 7 below. The overlay compares peptide shapes in two dimensions. It cannot show the orientation of the side chains or the distance between atoms in space.</p>
   </fieldset>
+  <p id="contact-method"><strong>How distances were measured</strong> A receptor residue is listed if one of its heavy atoms lies within 4 Å of a heavy atom at peptide position 4 or 7. The calculation uses the three-dimensional coordinates and residue numbering of receptor chain R in each deposit. Small differences near the cut-off can change the list. Proximity alone establishes neither a bond nor a difference in activity.</p>
   <fieldset>
     <legend>Filter by receptor</legend>
     {['All', 'MC1R', 'MC4R', 'MC5R'].map(value =>
@@ -100,6 +129,14 @@ const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
             <span>Chain {m.chain} · positions {start}–13 · {m.resolution} Å</span>
             <a href={record.url}>PDB {m.id}</a>
             <a href={structureViewer(record)} aria-label={'View ' + m.id + ' in 3D'}>View in 3D</a>
+            <details class="contacts" data-neighbours={m.id}>
+              <summary>Receptor residues within 4 Å</summary>
+              <dl>
+                {positions.map(n => (
+                  <><dt>{n} · {m.sequence[n-1]}</dt><dd>{contacts[m.id][n].join(', ') || 'None'}</dd></>
+                ))}
+              </dl>
+            </details>
           </figcaption>
         </figure>;
       })}
@@ -124,11 +161,19 @@ const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
   .comparison { margin-block: 1.75rem 2rem; }
   .comparison svg { max-height: 22rem; }
   .comparison figcaption { display: flex; flex-wrap: wrap; gap: 1rem; }
-  .comparison figcaption div { flex: 1 1 9rem; border-top: 2px solid currentColor; padding-top: .45rem; }
+  .comparison figcaption > div { flex: 1 1 9rem; border-top: 2px solid currentColor; padding-top: .45rem; }
   .comparison figcaption .analogue { border-top-style: dashed; }
   .analogue { color: var(--violet); }
   .native { color: var(--ink); }
   .comparison p { margin: .85rem 0; font-size: .92rem; }
+  .contacts { flex: 1 0 100%; margin-top: .5rem; border-top: 1px solid var(--rule); color: var(--ink); }
+  .contacts summary { padding: .75rem 0; cursor: pointer; font-weight: 600; }
+  .contacts summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  .contacts h4 { font: 650 .96rem/1.5 var(--display); margin: .5rem 0; }
+  .contacts dl { margin: 0 0 .75rem; display: grid; grid-template-columns: auto 1fr; gap: .4rem .85rem; }
+  .contacts dt { color: var(--muted); }
+  .contacts dd { margin: 0; font-variant-numeric: tabular-nums; }
+  #contact-method { font: .94rem/1.55 var(--display); }
   @media screen {
     .comparison:has([value="7F4F"]:checked) figure:not([data-pair="7F4F"]),
     .comparison:has([value="7F54"]:checked) figure:not([data-pair="7F54"]),
