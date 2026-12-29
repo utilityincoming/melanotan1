@@ -1,4 +1,5 @@
 ---
+import EppStudyComparison from './EppStudyComparison.astro';
 import { getReference } from '../data/references.ts';
 import { referencePath } from '../lib/provenance.ts';
 
@@ -55,6 +56,7 @@ function entry(id: string) {
   {topics.map(({ title, rows }) => (
     <details>
       <summary>{title} <span>({rows.length})</span></summary>
+      {rows.some(([id]) => id === 'nct00979745') && <EppStudyComparison />}
       <ul>
         {rows.map(([id, label]) => {
           const { links, key } = entry(id);

@@ -467,3 +467,19 @@ it('connects each explorer row to a verified record and its published uses', () 
   assert.equal(seen.size, 21);
   for (const r of refs.filter(r => r.type === 'trial' && r.referencedIn.length)) assert.ok(seen.has(r.id));
 });
+
+it('keeps the EPP study designs, published medians and regulatory notes together', () => {
+  const comparison = read('references/index.html').split('id="epp-studies"')[1].split('</fieldset>')[0];
+  assert.equal(comparison.match(/name="epp-view"/g)?.length, 3);
+  assert.match(comparison, /value="both"[^>]*checked/);
+  const studies = comparison.match(/<article\b[^>]*>.*?<\/article>/gs) ?? [];
+  assert.equal(studies.length, 2);
+  for (const [index, terms] of [
+    ['NCT00979745', '74 people', '9 months', '10:00 to 15:00', '6.0 hours', '0.8 hours', 'unreliable', '#ref-ema-assessment-2014'],
+    ['NCT01605136', '94 people', '6 months', '10:00 to 18:00', '69.4 hours', '40.8 hours', '64.1 and 40.5', '#ref-fda-label-2019'],
+  ].entries()) {
+    for (const term of terms) assert.ok(studies[index].includes(term), term);
+  }
+  assert.ok(comparison.includes('#ref-langendonk-2015'));
+  assert.ok(comparison.includes('/chapters/approval/#epp-trial-comparison'));
+});
