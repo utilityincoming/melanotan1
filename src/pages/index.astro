@@ -13,10 +13,13 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
 
 <Base title={site.title} description={site.description} jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", "@id": site.url + "/#website", name: site.name, url: site.url + "/", description: site.description, inLanguage: "en" }}>
   <div class="opening">
+    <div class="opening-title">
     <h1>
       <span>It was once a plan for a safer tan.</span>{' '}
       <span>It became a medicine for people who cannot tolerate light.</span>
     </h1>
+    <p class="positioning">An independent history that sells nothing.</p>
+    </div>
     <div class="opening-visual">
       <figure class="horizon">
         <img src="/brand/horizon.svg" width="600" height="454" alt="" />

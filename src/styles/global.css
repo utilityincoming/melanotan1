@@ -1006,3 +1006,6 @@ article .sources {
 }
 
 .neighbors .next { margin-inline-start: auto; text-align: right; }
+
+.opening-title { grid-area: title; min-width: 0; }
+.positioning { margin: 0.85rem 0 0; color: var(--muted); font-size: .85rem; }
