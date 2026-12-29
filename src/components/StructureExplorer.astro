@@ -19,6 +19,12 @@ const models = [
   { id: '8INR', receptor: 'MC5R', chain: 'L', resolution: '2.73', sequence: alphaMsh,
     points: [[1.27,-5.01],[1.84,-2.77],[-0.08,-4.07],[-0.58,-1.25],[0.08,-1.74],[0.0,0.0],[2.16,3.1],[5.71,2.19],[8.67,-0.0],[6.88,-3.31],[8.0,-6.31],[11.77,-6.87],[13.72,-4.88]] },
 ];
+
+const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
+  const native = models.find(m => m.receptor === analogue.receptor && m.sequence === alphaMsh);
+  if (!native) throw new Error('Missing reference peptide for ' + analogue.id);
+  return { native, analogue };
+});
 ---
 <section class="atlas-section" aria-labelledby="structures">
   <div class="atlas-section-head">
@@ -26,6 +32,50 @@ const models = [
     <a href="#compare-peptides">Compare sequences</a>
   </div>
   <p>Six cryo-electron microscopy models show how the peptide folds within a receptor. Each trace joins the peptide’s alpha carbons. The receptor is omitted.</p>
+  <fieldset class="comparison" id="structure-overlay">
+    <legend>Compare bound peptides</legend>
+    {pairs.map(({ analogue }, index) => (
+      <label><input type="radio" name="pair" value={analogue.id} checked={index === 0} />
+        {analogue.receptor} · {analogue.id}
+      </label>
+    ))}
+    {pairs.map(({ native, analogue }) => (
+      <figure data-pair={analogue.id}>
+        <h3>{native.receptor} · positions {14 - native.points.length}–13</h3>
+        <svg viewBox="-5 -12 21 18" role="img" aria-label={native.receptor + ': α-MSH ' + native.id + ' and afamelanotide ' + analogue.id + ', projected alpha-carbon traces with positions 4 and 7 marked'}>
+          {[native, analogue].map((model, i) => (
+            <g class={i ? 'analogue' : 'native'}>
+              <polyline points={model.points.map(p => p.join(',')).join(' ')} fill="none"
+                stroke="currentColor" stroke-width=".14" stroke-dasharray={i ? '.43 .22' : undefined} />
+              {[4, 7].map(n => {
+                const [x, y] = model.points[n - (14 - model.points.length)];
+                return <g transform={`translate(${x} ${y})`}>
+                  {i ? <rect x="-.26" y="-.26" width=".52" height=".52" fill="currentColor" />
+                     : <circle r=".34" fill="var(--band)" stroke="currentColor" stroke-width=".12" />}
+                </g>;
+              })}
+            </g>
+          ))}
+          <g fill="currentColor" font-size=".94" font-weight="650">
+            <text x="-4" y="-2.1">4</text>
+            <text x="2.25" y="5.35">7</text>
+          </g>
+          <path d="M-3 -2.45H-1.45 M2.5 4.35V3.85" stroke="currentColor" stroke-width=".065" />
+        </svg>
+        <figcaption>
+          {[native, analogue].map((model, i) => (
+            <div class={i ? 'analogue' : 'native'}>
+              <strong>{i ? 'Afamelanotide' : 'α-MSH'}</strong>
+              <span>4 {model.sequence[3]} · 7 {model.sequence[6]}</span>
+              <a href={getReference('pdb-' + model.id.toLowerCase()).url}>PDB {model.id}</a>
+            </div>
+          ))}
+        </figcaption>
+      </figure>
+    ))}
+    <p>The solid line follows α-MSH and the dashed line follows afamelanotide. The two MC4R views use the same α-MSH model with different afamelanotide models.</p>
+    <p>Each projection starts its axes at His6, with Trp9 to the right and residue 7 below. The overlay compares peptide shapes in two dimensions. It cannot show the orientation of the side chains or the distance between atoms in space.</p>
+  </fieldset>
   <fieldset>
     <legend>Filter by receptor</legend>
     {['All', 'MC1R', 'MC4R', 'MC5R'].map(value =>
@@ -71,7 +121,18 @@ const models = [
   figcaption { font: .88rem/1.6 var(--display); }
   strong, span { display: block; }
   a + a { margin-left: 1rem; }
+  .comparison { margin-block: 1.75rem 2rem; }
+  .comparison svg { max-height: 22rem; }
+  .comparison figcaption { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .comparison figcaption div { flex: 1 1 9rem; border-top: 2px solid currentColor; padding-top: .45rem; }
+  .comparison figcaption .analogue { border-top-style: dashed; }
+  .analogue { color: var(--violet); }
+  .native { color: var(--ink); }
+  .comparison p { margin: .85rem 0; font-size: .92rem; }
   @media screen {
+    .comparison:has([value="7F4F"]:checked) figure:not([data-pair="7F4F"]),
+    .comparison:has([value="7F54"]:checked) figure:not([data-pair="7F54"]),
+    .comparison:has([value="7PIV"]:checked) figure:not([data-pair="7PIV"]) { display: none; }
     fieldset:has([value="MC1R"]:checked) figure:not([data-target="MC1R"]),
     fieldset:has([value="MC4R"]:checked) figure:not([data-target="MC4R"]),
     fieldset:has([value="MC5R"]:checked) figure:not([data-target="MC5R"]) { display: none; }
