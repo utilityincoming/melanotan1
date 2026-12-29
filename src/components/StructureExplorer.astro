@@ -1,0 +1,77 @@
+---
+import { alphaMsh, afamelanotide } from '../data/sequences.ts';
+
+// PDB ATOM/HETATM CA, author chains, blank or A alternate location.
+// Orthographic projection in Å. Origin CA6, x towards CA9, y towards
+// the component of CA7 perpendicular to x. Screen y increases downwards.
+const models = [
+  { id: '7F4D', receptor: 'MC1R', chain: 'M', resolution: '3.00', sequence: alphaMsh,
+    points: [[0.99,-5.43],[0.45,-4.72],[-0.69,-1.85],[1.82,-1.13],[0.0,0.0],[2.86,2.47],[6.37,2.34],[9.03,0.0],[6.44,-2.27],[8.91,-5.03],[12.63,-4.93],[13.11,-3.64]] },
+  { id: '7F4F', receptor: 'MC1R', chain: 'F', resolution: '2.90', sequence: afamelanotide,
+    points: [[1.76,-5.88],[1.16,-6.71],[0.19,-3.18],[0.78,-2.77],[0.0,0.0],[2.66,2.84],[6.09,1.85],[9.24,0.0],[6.89,-2.1],[8.99,-5.19],[12.71,-5.45],[14.25,-5.33]] },
+  { id: '7F53', receptor: 'MC4R', chain: 'L', resolution: '3.00', sequence: alphaMsh,
+    points: [[2.24,-5.91],[2.55,-3.1],[0.83,-3.97],[-0.66,-1.46],[0.43,-1.76],[0.0,0.0],[2.15,3.16],[5.69,2.05],[8.76,0.0],[6.5,-2.88],[8.89,-5.36],[12.64,-4.91],[14.2,-4.84]] },
+  { id: '7F54', receptor: 'MC4R', chain: 'L', resolution: '3.00', sequence: afamelanotide,
+    points: [[3.79,-10.81],[4.13,-7.22],[1.59,-6.22],[0.3,-3.11],[0.71,-2.69],[0.0,0.0],[2.54,2.8],[5.99,1.81],[9.15,0.0],[6.9,-2.54],[9.29,-5.45],[13.08,-5.15],[14.43,-6.32]] },
+  { id: '7PIV', receptor: 'MC4R', chain: 'P', resolution: '2.86', sequence: afamelanotide,
+    points: [[4.75,-3.05],[2.96,-6.33],[0.88,-6.49],[0.78,-3.0],[0.33,-2.72],[0.0,0.0],[2.77,2.7],[6.3,1.91],[9.37,0.0],[6.91,-2.21],[8.19,-5.51],[11.98,-5.94],[12.52,-6.49]] },
+  { id: '8INR', receptor: 'MC5R', chain: 'L', resolution: '2.73', sequence: alphaMsh,
+    points: [[1.27,-5.01],[1.84,-2.77],[-0.08,-4.07],[-0.58,-1.25],[0.08,-1.74],[0.0,0.0],[2.16,3.1],[5.71,2.19],[8.67,-0.0],[6.88,-3.31],[8.0,-6.31],[11.77,-6.87],[13.72,-4.88]] },
+];
+---
+<section class="atlas-section" aria-labelledby="structures">
+  <div class="atlas-section-head">
+    <h2 id="structures">Bound peptides</h2>
+    <a href="#compare-peptides">Compare sequences</a>
+  </div>
+  <p>Six cryo-electron microscopy models show how the peptide folds within a receptor. Each trace joins the peptide’s alpha carbons. The receptor is omitted.</p>
+  <fieldset>
+    <legend>Filter by receptor</legend>
+    {['All', 'MC1R', 'MC4R', 'MC5R'].map(value =>
+      <label><input type="radio" name="structure" value={value} checked={value === 'All'} /> {value}</label>)}
+    <div class="models">
+      {models.map(m => {
+        const start = m.sequence.length - m.points.length + 1;
+        const name = m.sequence === alphaMsh ? 'α-MSH' : 'Afamelanotide';
+        return <figure data-model={m.id} data-target={m.receptor}>
+          <h3>{name} · {m.receptor}</h3>
+          <svg viewBox="-2 -12 18 17" role="img" aria-label={name + ' bound to ' + m.receptor + ', residues ' + start + ' to 13'}>
+            <polyline points={m.points.map(p => p.join(',')).join(' ')} fill="none" stroke="currentColor" stroke-width=".13" />
+            {m.points.map(([x,y],i) => <circle cx={x} cy={y} r=".21"
+              fill={i + start === 4 || i + start === 7 ? 'var(--violet)' : 'currentColor'}>
+              <title>{m.sequence[i + start - 1]} {i + start}</title>
+            </circle>)}
+            {[4,7].map(n => <circle cx={m.points[n-start][0]} cy={m.points[n-start][1]} r=".48" stroke="var(--violet)" stroke-width=".12" fill="none" />)}
+          </svg>
+          <figcaption>
+            <strong>4 {m.sequence[3]} · 7 {m.sequence[6]}</strong>
+            <span>Chain {m.chain} · positions {start}–13 · {m.resolution} Å</span>
+            <a href={'https://www.rcsb.org/structure/' + m.id}>PDB {m.id}</a>
+            <a href={'https://www.rcsb.org/3d-view/' + m.id} aria-label={'View ' + m.id + ' in 3D'}>View in 3D</a>
+          </figcaption>
+        </figure>;
+      })}
+    </div>
+  </fieldset>
+  <p>The rings mark positions 4 and 7. Both MC1R models lack coordinates for the first residue. The traces share a scale and use residues 6, 7 and 9 to orient the view. Distances in this projection can appear shorter than in three dimensions.</p>
+  <p>Resolution describes the experimental map. For measurements of receptor activation, see the <a href="#receptor-activity">mouse receptor assays</a>.</p>
+</section>
+<style>
+  fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 1rem 0; font: .95rem/1.5 var(--display); }
+  legend { font-weight: 650; padding: 0; }
+  label { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1rem; gap: .4rem; cursor: pointer; }
+  input { margin: 0; accent-color: var(--violet); }
+  input:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  .models { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: 1.5rem 1rem; }
+  figure { margin: 0; border-top: 2px solid var(--ink); padding-top: .7rem; }
+  h3 { margin: 0; font: 650 1rem/1.5 var(--display); }
+  svg { display: block; width: 100%; max-height: 14rem; margin: .5rem auto; background: var(--band); }
+  figcaption { font: .88rem/1.6 var(--display); }
+  strong, span { display: block; }
+  a + a { margin-left: 1rem; }
+  @media screen {
+    fieldset:has([value="MC1R"]:checked) figure:not([data-target="MC1R"]),
+    fieldset:has([value="MC4R"]:checked) figure:not([data-target="MC4R"]),
+    fieldset:has([value="MC5R"]:checked) figure:not([data-target="MC5R"]) { display: none; }
+  }
+</style>
