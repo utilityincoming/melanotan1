@@ -150,3 +150,16 @@ it('alternate responses never clear missing originals or trigger archive request
   assert.equal(issues[1].archiveLookup, 'https://web.archive.org/web/*/https://doi.org/10.1234/example');
   assert.deepEqual(continuity, { eligible: 1, attempted: 1, responded: 1, withoutAlternative: 1 });
 });
+
+it('uses exact registry, patent and Federal Register document identifiers', () => {
+  const trial = { type: 'trial', id: 'nct00979745', url: 'https://clinicaltrials.gov/study/NCT00979745' };
+  assert.equal(alternateRecord(trial), 'https://clinicaltrials.gov/api/v2/studies/NCT00979745');
+  assert.equal(alternateRecord({ ...trial, id: 'nct01605136' }), undefined);
+  const patent = { type: 'patent', id: 'patent-4457864',
+    url: 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4457864' };
+  assert.equal(alternateRecord(patent), 'https://patents.google.com/patent/US4457864A/en');
+  assert.equal(alternateRecord({ ...patent, id: 'patent-4866038' }), undefined);
+  const url = 'https://www.govinfo.gov/content/pkg/FR-2016-11-14/html/2016-27244.htm';
+  assert.equal(alternateRecord({ url }), 'https://www.federalregister.gov/d/2016-27244');
+  assert.equal(alternateRecord({ url: url.replace('govinfo.gov', 'example.org') }), undefined);
+});
