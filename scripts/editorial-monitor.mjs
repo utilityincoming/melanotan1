@@ -80,8 +80,22 @@ export function pageIssues(url, expected, live) {
   return issues;
 }
 
-// Bibliographic alternatives only. Never substitute a result for the cited URL.
-export function alternateRecord({ url, pmid }) {
+// Never substitute an alternate record for the cited URL.
+export function alternateRecord({ url, pmid, type, id }) {
+  if (type === 'trial' && /^nct\d{8}$/.test(id) &&
+      url === 'https://clinicaltrials.gov/study/' + id.toUpperCase())
+    return 'https://clinicaltrials.gov/api/v2/studies/' + id.toUpperCase();
+
+  // These two US grants have kind code A. Do not infer it for later grants.
+  if (type === 'patent' && /^patent-(4457864|4866038)$/.test(id)) {
+    const number = id.slice(7);
+    if (url === 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/' + number)
+      return 'https://patents.google.com/patent/US' + number + 'A/en';
+  }
+
+  const notice = /^https:\/\/www\.govinfo\.gov\/content\/pkg\/FR-\d{4}-\d\d-\d\d\/html\/(\d{4}-\d{5})\.htm$/.exec(url);
+  if (notice) return 'https://www.federalregister.gov/d/' + notice[1];
+
   if (!/^[1-9]\d{0,8}$/.test(String(pmid))) return;
   return new URL(url).hostname === 'pubmed.ncbi.nlm.nih.gov'
     ? 'https://europepmc.org/article/MED/' + pmid

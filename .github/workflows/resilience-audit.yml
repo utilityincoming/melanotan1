@@ -1,0 +1,36 @@
+name: Live resilience audit
+on:
+  push:
+    branches: [codex/live-resilience-28]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { checkSources, alternateRecord } from './scripts/editorial-monitor.mjs';
+          const records = JSON.parse(readFileSync('dist/references.json')).references.filter(r => r.referencedIn.length);
+          const counts = {};
+          let added = 0, responded = 0;
+          const {continuity} = await checkSources(records, false, (id, issue) => {
+            if (!issue.state) return;
+            counts[issue.state] = (counts[issue.state] || 0) + 1;
+            if (issue.alternative && !records.find(r => r.id === id).pmid) {
+              added++;
+              if (issue.alternative.state === 'reachable') responded++;
+            }
+          });
+          console.log({continuity, counts, added, responded});
+          JS
