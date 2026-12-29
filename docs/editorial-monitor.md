@@ -15,3 +15,9 @@ Run npm ci and npm run build with Node 24 and Python 3 available as python. Run 
 ## Local queue
 
 Each local finding includes its source ID, URL and affected pages where available. Review editorial-report.json privately before making changes. Local scans have a separate trial-status.json baseline and can differ from the hosted run. Archive any needed local findings before running again. No private queue is retained on GitHub.
+
+## Reviewing published corrections
+
+The public bibliographic decisions in scripts/correction-reviews.mjs cite both PubMed and DOI identifiers for each published erratum. reviewedSignals counts exact matches separately from outstanding notices. Only an ErratumIn or correction for the same paper, notice and unchanged citation scope can match. Retractions, concerns and unknown relationships always stay open.
+
+Read the notice and each cited passage before adding or revising a decision. Record the date and rationale, verify both identifiers, then obtain scopeOf(record) from the built references.json entry. The digest covers the chapter body and timeline event for every listed use. New locations, unsupported uses and changed chapter prose reopen the alert on the next matching live lookup. Never regenerate digests automatically. No decision changes a chapter or reference verification date.

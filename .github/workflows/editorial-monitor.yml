@@ -8,7 +8,7 @@ on:
       - 'scripts/editorial-monitor.mjs'
       - 'scripts/evidence.mjs'
       - 'scripts/registry-snapshot.json'
-      - 'scripts/editorial-recipient.pem'
+      - 'scripts/correction-reviews.mjs'
       - 'tests/editorial-monitor.test.mjs'
       - '.github/workflows/editorial-monitor.yml'
 permissions:
