@@ -4,6 +4,7 @@ import type { ImageMetadata } from 'astro';
 
 interface Props {
   src: ImageMetadata;
+  night?: ImageMetadata;
   alt: string;
   caption: string;
   credit: string;
@@ -13,20 +14,27 @@ interface Props {
   hero?: boolean;
 }
 
-const { src, alt, caption, credit, licence, sourceUrl, licenceUrl, hero = false } = Astro.props;
+const { src, night, alt, caption, credit, licence, sourceUrl, licenceUrl, hero = false } = Astro.props;
 if (!alt?.trim()) throw new Error('Figure requires non-empty alt text');
 if (!credit?.trim() || !licence?.trim()) throw new Error('Figure requires a credit and licence');
 
 const formats = ['avif', 'webp', 'jpeg'] as const;
-const [avif, webp, jpeg] = await Promise.all(formats.map(format =>
-  getImage({ src, format, quality: 80 })
-));
+if (night && (src.width !== night.width || src.height !== night.height)) {
+  throw new Error('Night photographs must match the day dimensions');
+}
+const variants = (image: ImageMetadata) => Promise.all(formats.map(async format => ({
+  type: 'image/' + format,
+  src: (await getImage({ src: image, format, quality: 80 })).src,
+})));
+const [day, dark] = await Promise.all([variants(src), night ? variants(night) : []]);
 ---
 <figure class="photograph">
   <picture>
-    <source type="image/avif" srcset={avif!.src} />
-    <source type="image/webp" srcset={webp!.src} />
-    <img src={jpeg!.src} width={src.width} height={src.height} alt={alt}
+    {dark.map(file => (
+      <source media="(prefers-color-scheme: dark)" type={file.type} srcset={file.src} />
+    ))}
+    {day.slice(0, -1).map(file => <source type={file.type} srcset={file.src} />)}
+    <img src={day.at(-1)!.src} width={src.width} height={src.height} alt={alt}
       loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : undefined} />
   </picture>
   <figcaption>

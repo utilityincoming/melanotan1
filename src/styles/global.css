@@ -58,7 +58,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #1c1b21;
+    --ground: #17161b;
+    --shade: #22202a;
+    --plate-rule: color-mix(in srgb, var(--violet) 40%, transparent);
     --hero-shade: color-mix(in srgb, var(--shade) 8%, transparent);
     --ink: #f0ebe2;
     --muted: #b6afb9;
@@ -99,6 +101,10 @@ body {
   font-optical-sizing: auto;
   line-height: 1.65;
   overflow-wrap: break-word;
+}
+
+@media (prefers-color-scheme: dark) {
+  body { line-height: 1.72; }
 }
 
 a {

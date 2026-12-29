@@ -1,5 +1,6 @@
 ---
 import Figure from '../components/Figure.astro';
+import night from '../assets/photos/reaching-hand-night.jpg';
 import hand from '../assets/photos/reaching-hand.jpg';
 import Base from '../layouts/Base.astro';
 import { site } from '../config.ts';
@@ -32,7 +33,7 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
     <p class="positioning">An independent history that sells nothing.</p>
     </div>
     <div class="opening-visual">
-      <Figure src={hand} {...photograph} hero />
+      <Figure src={hand} night={night} {...photograph} hero />
       <div class="residue-index">
         <div class="residue-heading">
           <p>13 residues. Two substitutions.</p>

@@ -121,6 +121,7 @@ it('uses the Horizon identity and a residue index derived from the two sequences
   assert.ok(!home.includes('/brand/horizon.svg'));
   const photo = home.match(/<figure class="photograph">[^]*?<\/figure>/)?.[0];
   assert.ok(photo);
+  assert.equal(photo.match(/media="\(prefers-color-scheme: dark\)"/g)?.length, 3);
   assert.match(photo, /<picture>.*image\/avif.*image\/webp.*<img [^>]*alt="[^"]+"[^>]*fetchpriority="high"/s);
   assert.ok(photo.includes('Mika Wegelius') && photo.includes('Unsplash License'));
   for (const [, file] of photo.matchAll(/(?:src|srcset)="\/([^"]+)"/g)) {
