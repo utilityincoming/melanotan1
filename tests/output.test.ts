@@ -145,10 +145,22 @@ it('uses the Eclipse identity and a residue index derived from the two sequences
   const home = read('index.html');
   assert.ok(read('atlas/index.html').includes('/brand/horizon.svg'));
   assert.ok(!home.includes('/brand/horizon.svg'));
-  const photo = home.match(/<figure class="photograph">[^]*?<\/figure>/)?.[0];
+  const front = home.match(/<figure class="frontispiece">[^]*?<\/figure>/)?.[0];
+  assert.ok(front && front.includes('fetchpriority="high"') && front.includes('srcset='));
+  const variants = [...front.matchAll(/\/_astro\/[^\s",]+\.webp/g)];
+  assert.ok(variants.length >= 3);
+  for (const [file] of variants) assert.ok(readFileSync(join(dist, file)).length <= 120_000, file);
+  for (const { slug, data } of chapters) {
+    if (data.status !== 'published') continue;
+    const thumbnail = 'art/' + slug + '.webp';
+    assert.ok(home.includes('src="/' + thumbnail + '"'));
+    assert.ok(readFileSync(join(dist, thumbnail)).length < 40_000);
+  }
+  assert.ok(read('chapters/the-arizona-idea/index.html').includes('class="desert-print"'));
+  const photo = read('chapters/a-different-patient/index.html').match(/<figure class="photograph">[^]*?<\/figure>/)?.[0];
   assert.ok(photo);
   assert.equal(photo.match(/media="\(prefers-color-scheme: dark\)"/g)?.length, 3);
-  assert.match(photo, /<picture>.*image\/avif.*image\/webp.*<img [^>]*alt="[^"]+"[^>]*fetchpriority="high"/s);
+  assert.match(photo, /<picture>.*image\/avif.*image\/webp.*<img [^>]*alt="[^"]+"[^>]*loading="lazy"/s);
   assert.ok(photo.includes('Mika Wegelius') && photo.includes('Unsplash License'));
   for (const [, file] of photo.matchAll(/(?:src|srcset)="\/([^"]+)"/g)) {
     assert.ok(readFileSync(join(dist, file!)).length <= 120_000, file);

@@ -1,20 +1,10 @@
 ---
-import Figure from '../components/Figure.astro';
-import night from '../assets/photos/reaching-hand-night.jpg';
-import hand from '../assets/photos/reaching-hand.jpg';
+import { Image } from 'astro:assets';
+import hand from '../assets/light-and-skin.png';
 import Base from '../layouts/Base.astro';
 import { site } from '../config.ts';
 import { alphaMsh, afamelanotide } from '../data/sequences.ts';
 import { allChapters, chapterPath, visibleChapters } from '../lib/chapters.ts';
-
-const photograph = {
-  alt: 'Narrow bands of sunlight cross an open palm and forearm, casting a shadow on the wall.',
-  caption: 'Reaching hand',
-  credit: 'Mika Wegelius',
-  sourceUrl: 'https://unsplash.com/photos/Xodzxosar18',
-  licence: 'Unsplash License',
-  licenceUrl: 'https://unsplash.com/license',
-};
 
 const chapters = await allChapters();
 const visible = new Set((await visibleChapters()).map(c => c.id));
@@ -28,45 +18,22 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
     <div class="opening-title">
     <h1>
       <span>It was once a plan for a safer tan.</span>{' '}
-      <span>It became a medicine for people who cannot tolerate light.</span>
+      <span>It became a medicine for people who <em>cannot tolerate light.</em></span>
     </h1>
     <p class="positioning">An independent history that sells nothing.</p>
+    {published[0] && <a class="begin" href={chapterPath(published[0])}>Begin with chapter {String(published[0].data.number).padStart(2, '0')} <span aria-hidden="true">→</span></a>}
     </div>
     <div class="opening-visual">
-      <Figure src={hand} night={night} {...photograph} hero />
-      <div class="residue-index">
-        <div class="residue-heading">
-          <p>13 residues. Two substitutions.</p>
-          <a href="/atlas/">Explore molecular atlas <svg class="link-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h9m-4-4 4 4-4 4"/></svg></a>
-        </div>
-        <ol class="residue-track" aria-label="Peptide residue positions. Substitutions at positions 4 and 7.">
-          {positions.map((position) => (
-            <li
-              class:list={['residue', { changed: position.changed }]}
-              aria-label={`Position ${position.number}${position.changed ? ', substituted' : ''}`}
-            >
-              <span aria-hidden="true">{position.number}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-    <div class="prose">
-      <p>
-        In 1980, a group of researchers <a href="/references/#ref-sawyer-1980">published</a> a small change to α-MSH, the body’s own pigment signal.
-        They had swapped two of its thirteen amino acids and made a molecule that lasted. It came to be
-        known as melanotan-1.
-      </p>
-      <p>
-        It never became a tanning product. Decades later, under the name afamelanotide, it was <a href="/timeline/">approved</a> for
-        erythropoietic protoporphyria, or EPP, a rare inherited disorder in which light causes severe pain.
-      </p>
-      <p>This is that story in nine chapters, including the parts that did not work.</p>
-      <p><a href="/melanotan-1-vs-afamelanotide/">Melanotan-1 and afamelanotide</a></p>
+      <figure class="frontispiece">
+        <Image src={hand} width={960} widths={[480, 720, 960]} sizes="(min-width: 60rem) 47vw, 92vw"
+          alt="An engraved hand reaching through bands of light and shade."
+          format="webp" quality={52} loading="eager" fetchpriority="high" />
+        <figcaption>Fig. 01 &nbsp; Light and skin</figcaption>
+      </figure>
     </div>
   </div>
 
-  <section class="blind" aria-labelledby="chapters">
+  <section class="blind illustrated" aria-labelledby="chapters">
     <div class="archive-heading">
       <h2 id="chapters">Chapters</h2>
       <p>{published.length} published</p>
@@ -75,6 +42,9 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
       {
         chapters.map((c) => (
           <li class:list={['slat', { open: open.has(c.id) }]}>
+            {c.data.status === 'published' && (
+              <img class="chapter-print" src={`/art/${c.id}.webp`} width="360" height="160" alt="" loading="lazy" />
+            )}
             <span class="num" aria-hidden="true">{String(c.data.number).padStart(2, '0')}</span>
             {visible.has(c.id) ? (
               <div>
@@ -99,4 +69,35 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
       }
     </ol>
   </section>
+  <div class="story-note">
+    <div class="prose">
+      <p>
+        In 1980, a group of researchers <a href="/references/#ref-sawyer-1980">published</a> a small change to α-MSH, the body’s own pigment signal.
+        They had swapped two of its thirteen amino acids and made a molecule that lasted. It came to be
+        known as melanotan-1.
+      </p>
+      <p>
+        It never became a tanning product. Decades later, under the name afamelanotide, it was <a href="/timeline/">approved</a> for
+        erythropoietic protoporphyria, or EPP, a rare inherited disorder in which light causes severe pain.
+      </p>
+      <p>This is that story in nine chapters, including the parts that did not work.</p>
+      <p><a href="/melanotan-1-vs-afamelanotide/">Melanotan-1 and afamelanotide</a></p>
+    </div>
+      <div class="residue-index">
+        <div class="residue-heading">
+          <p>13 residues. Two substitutions.</p>
+          <a href="/atlas/">Explore molecular atlas <svg class="link-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h9m-4-4 4 4-4 4"/></svg></a>
+        </div>
+        <ol class="residue-track" aria-label="Peptide residue positions. Substitutions at positions 4 and 7.">
+          {positions.map((position) => (
+            <li
+              class:list={['residue', { changed: position.changed }]}
+              aria-label={`Position ${position.number}${position.changed ? ', substituted' : ''}`}
+            >
+              <span aria-hidden="true">{position.number}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+  </div>
 </Base>

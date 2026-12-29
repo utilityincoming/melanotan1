@@ -31,11 +31,11 @@
  */
 :root {
   color-scheme: light dark;
-  --ground: #f3f0e9;
-  --ink: #18181c;
+  --ground: #f7f3eb;
+  --ink: #19181c;
   --muted: #625d66;
   --rule: #c9c2c5;
-  --violet: #655478;
+  --violet: #69465f;
   --umber: #785b43;
   --band: #dfdbe6;
   --unit: #faf8f3;
@@ -333,23 +333,20 @@ figcaption {
   padding: clamp(2rem, 3.7vw, 3.5rem) var(--gutter) clamp(2rem, 3.5vw, 3rem);
   display: grid;
   gap: 1.6rem clamp(2rem, 5vw, 5rem);
-  grid-template-areas: "title" "visual" "copy";
+  grid-template-areas: "title" "visual";
 }
 @media (min-width: 60rem) {
   .opening {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    grid-template-areas: "title visual" "copy visual";
-    grid-template-rows: auto 1fr;
-    align-items: start;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-areas: "title visual";
+    align-items: center;
+    column-gap: 2.5vw;
   }
 }
 .opening h1 {
   grid-area: title;
-  font-size: clamp(2rem, 1.25rem + 2.15vw, 3.2rem);
-  font-weight: 610;
-  font-stretch: 90%;
-  letter-spacing: -0.045em;
-  line-height: 1.08;
+  font: 450 clamp(1.8rem, 3.65vw, 3.1rem)/1.1 var(--body);
+  letter-spacing: -.04em;
 }
 .opening h1 span {
   display: block;
@@ -357,12 +354,42 @@ figcaption {
 .opening h1 span + span {
   margin-top: 0.45em;
 }
-.opening .prose {
-  grid-area: copy;
-  font-size: 0.99rem;
+.opening h1 em { color: var(--violet); }
+.begin {
+  display: inline-block;
+  font: 550 1rem/1.5 var(--display);
+  margin-top: 1rem;
+  color: var(--ink);
 }
-.opening .prose p:last-child {
-  margin-bottom: 0;
+.frontispiece, .desert-print { margin: 0; }
+.frontispiece img, .desert-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.frontispiece figcaption, .desert-print figcaption {
+  margin-top: .45rem;
+  font: italic .8rem/1.5 var(--body);
+  text-align: right;
+  color: var(--muted);
+}
+.desert-print { border-bottom: 2px solid #b96948; padding-bottom: .65rem; }
+.chapter-article .prose > :is(.desert-print, .photograph) { margin: 0 0 2rem; }
+@media (prefers-color-scheme: dark) {
+  .frontispiece img { filter: grayscale(1) invert(1) sepia(.2); mix-blend-mode: screen; }
+  .desert-print img { mix-blend-mode: normal; filter: brightness(.78); }
+}
+.story-note {
+  max-width: var(--editorial-width);
+  padding: 2rem var(--gutter);
+  margin: 2rem auto 0;
+  border-top: 1px solid var(--rule);
+}
+.story-note .prose p:first-child { margin-top: 0; }
+@media (min-width: 60rem) {
+  .story-note { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4vw; }
+  .story-note .residue-index { border: 0; margin: 0; padding: 0; }
 }
 .opening-visual {
   grid-area: visual;
@@ -1074,6 +1101,14 @@ article.chapter-article {
 .atlas-section-head a { font: 0.85rem/1.5 var(--display); }
 .atlas-related { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 .atlas-molecular-grid { display: grid; gap: 1rem; }
+.atlas .plate-head strong { font: 550 1.16rem/1.3 var(--body); }
+.atlas .plate-head::after {
+  content: '';
+  grid-column: 1 / -1;
+  height: 5px;
+  margin-top: .45rem;
+  background: repeating-linear-gradient(115deg, var(--shade-line) 0 1px, transparent 1px 4px);
+}
 .atlas .plate { margin: 1rem 0 0; min-width: 0; }
 .atlas .sequence { align-self: start; }
 .atlas-chemistry section + section { margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
@@ -1167,16 +1202,55 @@ article.chapter-article {
   overflow: hidden;
 }
 
+/* Illustrated contents retain the original chapter order and source counts. */
+.illustrated ol {
+  background: transparent;
+  display: grid;
+  gap: 1.65rem 1.2rem;
+  padding-top: 1rem;
+}
+.illustrated .slat {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: .65rem;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+}
+.chapter-print {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 4;
+  object-fit: cover;
+}
+.illustrated .slat .num { font: 500 1rem/1.25 var(--body); color: var(--umber); }
+.illustrated .slat h3 { font: 550 clamp(1.12rem, 1.8vw, 1.45rem)/1.22 var(--body); letter-spacing: -.025em; }
+.illustrated .slat a { color: inherit; text-decoration: none; }
+.illustrated .slat:hover a { text-decoration: underline; }
+.illustrated .slat:focus-within { outline: 2px solid var(--violet); outline-offset: 5px; }
+.illustrated .slat p {
+  display: block;
+  color: var(--muted);
+  font: .87rem/1.5 var(--display);
+  margin: .5rem 0 0;
+  overflow: visible;
+}
+.illustrated .slat .source-count { color: var(--muted); }
+.illustrated .slat > div { display: block; }
+.illustrated .chapter-arrow { display: none; }
+@media (min-width: 40rem) { .illustrated ol { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (min-width: 60rem) { .illustrated ol { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media print { .chapter-print, .begin { display: none; } }
 .neighbors .next { margin-inline-start: auto; text-align: right; }
 
 .opening-title { grid-area: title; min-width: 0; }
 .positioning {
-  max-width: 30rem;
-  margin: 1.1rem 0 0;
-  padding-left: .9rem;
-  border-left: 2px solid var(--violet);
-  color: color-mix(in srgb, var(--ink) 85%, transparent);
-  font-size: 1.05rem;
+  margin: 1.25rem 0 0;
+  font: 400 1rem/1.45 var(--display);
 }
 
 @media (prefers-contrast: more) {
