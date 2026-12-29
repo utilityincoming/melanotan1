@@ -1,0 +1,16 @@
+{
+  "observedOn": "2026-12-29",
+  "source": "https://clinicaltrials.gov/api/v2/studies/",
+  "run": "https://github.com/utilityincoming/melanotan1/actions/runs/52440752181",
+  "statuses": {
+    "NCT00979745": "COMPLETED",
+    "NCT01605136": "COMPLETED",
+    "NCT06109649": "ACTIVE_NOT_RECRUITING",
+    "NCT01430195": "COMPLETED",
+    "NCT04525157": "COMPLETED",
+    "NCT04704713": "COMPLETED",
+    "NCT04425746": "COMPLETED",
+    "NCT00829192": "UNKNOWN",
+    "NCT05854784": "COMPLETED"
+  }
+}

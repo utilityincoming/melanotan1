@@ -46,6 +46,27 @@ async function metadata(url, xml = false) {
   return xml ? response.text() : response.json();
 }
 
+// An empty Actions cache must not silently discard the last reviewed snapshot.
+export function registryBaseline(records, snapshot, cache) {
+  const baseline = {};
+  let restored = 0;
+  let seeded = 0;
+  const valid = value => typeof value === 'string' && /^[A-Z][A-Z_]*$/.test(value);
+  for (const record of records) {
+    if (record.type !== 'trial') continue;
+    const id = record.id.toUpperCase();
+    if (!/^NCT\d{8}$/.test(id)) continue;
+    if (valid(cache?.[id])) {
+      baseline[id] = cache[id];
+      restored++;
+    } else if (valid(snapshot?.[id])) {
+      baseline[id] = snapshot[id];
+      seeded++;
+    }
+  }
+  return { baseline, restored, seeded };
+}
+
 export async function evidence(records, baseline, report, get = metadata, wait = pause) {
   const next = {};
   const counts = { pubmed: 0, crossref: 0, trials: 0, initial: 0 };
