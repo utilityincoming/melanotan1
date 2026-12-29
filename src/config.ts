@@ -1,6 +1,11 @@
 /** Site-wide settings. Entries marked OWNER are decisions for the site owner. */
 export interface Author { name: string; credential: string; url?: string }
 
+const corrections = process.env.CORRECTIONS_EMAIL?.trim() ?? '';
+if (corrections && !/^[^\s@<>?#]+@[^\s@<>?#]+\.[^\s@<>?#]+$/.test(corrections)) {
+  throw new Error('CORRECTIONS_EMAIL must contain one mailbox address');
+}
+
 export const site = {
   name: 'melanotan-1',
   title: 'melanotan-1: the story of afamelanotide',
@@ -20,6 +25,6 @@ export const site = {
    */
   author: undefined as Author | undefined,
 
-  /** TODO(owner): confirm the monitored corrections mailbox before sign-off. */
-  corrections: '' as string,
+  /** Set CORRECTIONS_EMAIL at build time once the mailbox is monitored. */
+  corrections,
 };

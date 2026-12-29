@@ -380,3 +380,15 @@ it('sets one cited sentence apart in chapters 5, 7 and 9 only', () => {
     }
   }
 });
+
+it('keeps first-use order, title punctuation and page metadata intact', () => {
+  const first = read('chapters/the-signal/index.html');
+  const ids = [...new Set([...first.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
+  assert.deepEqual(ids, chapters.find(c => c.slug === 'the-signal')!.data.sources);
+  const last = read('chapters/one-name-two-worlds/index.html');
+  assert.doesNotMatch(last, /(?:U\.S\.|jabs’\?)<\/a>\./);
+  assert.ok(read('index.html').includes('property="og:image:alt" content="' + site.description + '"'));
+  assert.match(read('chapters/what-came-next/index.html'), /class="bar-value" width="14"/);
+  const about = read('about/index.html').split('id="corrections"')[1]!.split('</p>')[0]!;
+  assert.equal(about.includes('mailto:' + site.corrections), Boolean(site.corrections));
+});

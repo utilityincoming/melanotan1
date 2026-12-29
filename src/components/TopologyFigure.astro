@@ -6,7 +6,7 @@ import { afamelanotide, alphaMsh, melanotanII as cyclic } from '../data/sequence
 <Plate id="melanotan-topology" class="topology" title="Two molecular architectures" caption="Residue connectivity">
   <svg viewBox="0 0 352 230" role="img" aria-labelledby="topology-title topology-desc">
     <title id="topology-title">Linear melanotan-1 and side-chain-cyclized melanotan-II</title>
-    <desc id="topology-desc">Melanotan-1 has thirteen residues: {afamelanotide.join(', ')}. Melanotan-II has seven residues: {cyclic.join(', ')}. The first norleucine lies outside a ring closed by a side-chain link between aspartic acid and lysine. This is a schematic of connectivity, not a three-dimensional conformation.</desc>
+    <desc id="topology-desc">Melanotan-1 has thirteen residues: {afamelanotide.join(', ')}. Melanotan-II has seven residues: {cyclic.join(', ')}. The first norleucine lies outside a ring closed by a side-chain link (dashed arc) between aspartic acid and lysine. This is a schematic of connectivity, not a three-dimensional conformation.</desc>
     <text class="heading" x="12" y="20">Melanotan-1 · 13 residues</text>
     <path class="backbone" d="M20 55H332" />
     {afamelanotide.map((_, i) => <circle class:list={['residue', { substitution: afamelanotide[i] !== alphaMsh[i] }]} cx={20 + i * 26} cy="55" r="7" />)}
@@ -40,5 +40,5 @@ import { afamelanotide, alphaMsh, melanotanII as cyclic } from '../data/sequence
   :global(.topology) .backbone, :global(.topology) .separator { stroke: var(--rule); stroke-width: 1.5; fill: none; }
   :global(.topology) .residue, :global(.topology) .unit { stroke: var(--ink); fill: var(--ground); stroke-width: 1.1; }
   :global(.topology) .substitution { fill: var(--violet); stroke: var(--violet); }
-  :global(.topology) .bridge { stroke: var(--violet); stroke-width: 1.8; stroke-dasharray: 4 3; fill: none; }
+  :global(.topology) .bridge { stroke: var(--violet); stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; }
 </style>

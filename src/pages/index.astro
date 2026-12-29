@@ -23,7 +23,7 @@ const open = new Set(published.slice(0, 3).map(c => c.id));
 const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residue !== afamelanotide[i] }));
 ---
 
-<Base title={site.title} description={site.description} jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", "@id": site.url + "/#website", name: site.name, url: site.url + "/", description: site.description, inLanguage: "en" }}>
+<Base title={site.title} description={site.description} imageAlt={site.description} jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", "@id": site.url + "/#website", name: site.name, url: site.url + "/", description: site.description, inLanguage: "en" }}>
   <div class="opening">
     <div class="opening-title">
     <h1>
