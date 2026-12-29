@@ -1,0 +1,26 @@
+name: First live evidence scan
+on:
+  push:
+    branches: [codex/live-evidence-9e8881f]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9e8881f923817cce6e0042944e42b94a4d84fa94
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:output
+      - run: node scripts/editorial-monitor.mjs --summary-only
+      - name: Public registry baseline
+        if: always() && hashFiles('trial-status.json') != ''
+        run: node -e "console.log('Registry snapshot',JSON.stringify(require('./trial-status.json')))"
