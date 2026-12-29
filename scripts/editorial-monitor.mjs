@@ -1,3 +1,4 @@
+import { archivedSource, archivedSources } from '../src/data/archived-sources.ts';
 import { captureInventory } from './archive.mjs';
 import { reviewedRoute, routes } from './source-routes.mjs';
 import { reviewedCorrection } from './correction-reviews.mjs';
@@ -120,20 +121,24 @@ export async function checkSources(records, offline, report, check = probe, wait
     const state = age(record.verifiedOn);
     if (!record.verified || state !== 'current') report(record.id, 'review verification date');
     const url = alternateRecord(record);
-    if (url) continuity.eligible++;
+    const archive = archivedSource(record);
+    if (url || archive) continuity.eligible++;
     if (offline) continue;
     const result = await lookup(record.url);
     if (result.state === 'reachable') continue;
     const issue = { ...result };
+    if (url || archive) continuity.attempted++;
+    else continuity.withoutAlternative++;
     if (url) {
-      continuity.attempted++;
       issue.alternative = { url, ...await lookup(url) };
       const route = reviewedRoute(record);
       if (route) Object.assign(issue.alternative, { kind: route.kind, match: route.match });
-      if (issue.alternative.state === 'reachable') continuity.responded++;
-    } else {
-      continuity.withoutAlternative++;
     }
+    if (archive && issue.alternative?.state !== 'reachable') {
+      issue.archive = { ...archive, ...await lookup(archive.url) };
+    }
+    if (issue.alternative?.state === 'reachable' || issue.archive?.state === 'reachable')
+      continuity.responded++;
     if (record.url.startsWith('https://')) {
       issue.archiveLookup = 'https://web.archive.org/web/*/' + record.url.split('#')[0];
     }
@@ -189,6 +194,10 @@ export async function monitor(offline = false) {
       const state = age(date);
       if (state !== 'current') report(path, state + ' editorial date');
     }
+  }
+  for (const entry of archivedSources) {
+    if (!records.some(r => r.id === entry.id && archivedSource(r)))
+      report(entry.id, 'review archived source mapping');
   }
   for (const route of routes) {
     if (!records.some(record => reviewedRoute(record) === route))

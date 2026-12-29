@@ -8,6 +8,7 @@ on:
       - 'scripts/editorial-monitor.mjs'
       - 'scripts/source-routes.mjs'
       - 'scripts/archive.mjs'
+      - 'src/data/archived-sources.ts'
       - 'scripts/evidence.mjs'
       - 'scripts/registry-snapshot.json'
       - 'scripts/correction-reviews.mjs'

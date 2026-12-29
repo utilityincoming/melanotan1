@@ -1,4 +1,5 @@
 ---
+import { archivedSource } from '../data/archived-sources.ts';
 import type { Reference } from '../data/references.ts';
 import { referenceTypes, referencePath, referenceIdentifiers } from '../lib/provenance.ts';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { reference: r, anchor = true, showType = false, index = false, usedOn = [] } = Astro.props;
+const archive = index && r.verified && archivedSource(r);
 const identifiers = referenceIdentifiers(r);
 const pubmed = r.verified && r.pmid && new URL(r.url).hostname !== 'pubmed.ncbi.nlm.nih.gov'
   ? 'https://pubmed.ncbi.nlm.nih.gov/' + r.pmid + '/'
@@ -30,6 +32,7 @@ const pubmed = r.verified && r.pmid && new URL(r.url).hostname !== 'pubmed.ncbi.
   {!r.verified && <strong class="tag"> Not verified, not cited</strong>}
   {r.note && <span class="ref-note">{r.note}</span>}
   {r.verified && <span class="ref-provenance">Recorded check: <time datetime={r.verifiedOn}>{r.verifiedOn}</time></span>}
+  {archive && <span class="ref-provenance"><a href={archive.url}>{archive.label}, <time datetime={archive.date}>{archive.date}</time></a></span>}
   <a class="ref-permalink" href={referencePath(r.id)}>{index ? "Permanent record" : "Source record"}</a>
   {index && (usedOn.length > 0 ? <div class="ref-usage"><span>Referenced in</span><ul>{usedOn.map((u) => <li><a href={u.path}>{u.title}</a></li>)}</ul></div> : <span class="ref-provenance">Not referenced by current public material.</span>)}
 </li>
