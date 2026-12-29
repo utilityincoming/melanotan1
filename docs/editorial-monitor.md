@@ -21,3 +21,9 @@ Each local finding includes its source ID, URL and affected pages where availabl
 The public bibliographic decisions in scripts/correction-reviews.mjs cite both PubMed and DOI identifiers for each published erratum. reviewedSignals counts exact matches separately from outstanding notices. Only an ErratumIn or correction for the same paper, notice and unchanged citation scope can match. Retractions, concerns and unknown relationships always stay open.
 
 Read the notice and each cited passage before adding or revising a decision. Record the date and rationale, verify both identifiers, then obtain scopeOf(record) from the built references.json entry. The digest covers the chapter body and timeline event for every listed use. New locations, unsupported uses and changed chapter prose reopen the alert on the next matching live lookup. Never regenerate digests automatically. No decision changes a chapter or reference verification date.
+
+## Source continuity
+
+Offline runs count cited records with a usable PMID. If an original fails on a live run, the monitor checks PubMed by PMID, or Europe PMC when PubMed is the original. The continuity counts are per record. The probe total counts distinct requested URLs across both passes.
+
+A response establishes HTTP reachability only. In the local report, compare the alternative's title, authors and year with the citation before using it. For HTTPS originals, archiveLookup opens a Wayback calendar manually. The monitor neither visits that calendar nor submits pages for capture. Check the date and contents of any snapshot before citing it. Original findings and exit rules stay in force regardless of alternatives.
