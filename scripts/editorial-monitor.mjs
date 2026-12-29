@@ -1,3 +1,5 @@
+import { captureInventory } from './archive.mjs';
+import { reviewedRoute, routes } from './source-routes.mjs';
 import { reviewedCorrection } from './correction-reviews.mjs';
 import { evidence, registryBaseline } from './evidence.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -82,6 +84,8 @@ export function pageIssues(url, expected, live) {
 
 // Never substitute an alternate record for the cited URL.
 export function alternateRecord({ url, pmid, type, id }) {
+  const route = reviewedRoute({ id, url });
+  if (route) return route.url;
   if (type === 'trial' && /^nct\d{8}$/.test(id) &&
       url === 'https://clinicaltrials.gov/study/' + id.toUpperCase())
     return 'https://clinicaltrials.gov/api/v2/studies/' + id.toUpperCase();
@@ -124,6 +128,8 @@ export async function checkSources(records, offline, report, check = probe, wait
     if (url) {
       continuity.attempted++;
       issue.alternative = { url, ...await lookup(url) };
+      const route = reviewedRoute(record);
+      if (route) Object.assign(issue.alternative, { kind: route.kind, match: route.match });
       if (issue.alternative.state === 'reachable') continuity.responded++;
     } else {
       continuity.withoutAlternative++;
@@ -184,7 +190,22 @@ export async function monitor(offline = false) {
       if (state !== 'current') report(path, state + ' editorial date');
     }
   }
+  for (const route of routes) {
+    if (!records.some(record => reviewedRoute(record) === route))
+      report(route.id, 'review alternate source mapping');
+  }
   const { results, continuity } = await checkSources(records, offline, report);
+  if (!offline && process.argv.includes('--archives')) {
+    // Query the same public inventory regardless of the individual failures.
+    const inventory = records.filter(r => reviewedRoute(r) || !alternateRecord(r));
+    const { captures, counts } = await captureInventory(inventory);
+    console.log('Archive inventory', { total: inventory.length, ...counts });
+    for (const { target, issue } of findings) {
+      if (!issue.archiveLookup) continue;
+      const url = records.find(r => r.id === target)?.url;
+      if (captures.has(url)) issue.archiveCandidate = captures.get(url);
+    }
+  }
   let coverage;
   if (!offline) {
     const path = 'trial-status.json';

@@ -24,6 +24,22 @@ Read the notice and each cited passage before adding or revising a decision. Rec
 
 ## Source continuity
 
-Offline runs count cited records with an alternate URL. Alongside PMID lookups, the monitor recognises exact ClinicalTrials.gov study URLs matching the NCT identifier, two reviewed US grants and GovInfo Federal Register notices. Their alternatives are the registry JSON record, Google Patents and FederalRegister.gov respectively. The trial API shares the registry host, so it cannot cover a host outage. If an original fails on a live run, the monitor checks PubMed by PMID, or Europe PMC when PubMed is the original. The continuity counts are per record. The probe total counts distinct requested URLs across both passes.
+Offline runs count cited records with an alternate URL. Alongside PMID lookups, the monitor recognises exact ClinicalTrials.gov study URLs matching the NCT identifier, two reviewed US grants and GovInfo Federal Register notices. Their alternatives are the registry JSON record, Google Patents and FederalRegister.gov respectively. The trial API shares the registry host, so it cannot cover a host outage. For papers with a PMID, if the original fails on a live run, the monitor checks PubMed by PMID, or Europe PMC when PubMed is the original. The continuity counts are per record. The probe total counts distinct requested URLs across both passes.
 
 A response establishes HTTP reachability only. In the local report, compare the alternative's title, authors and year with the citation before using it. For HTTPS originals, archiveLookup opens a Wayback calendar manually. The monitor neither visits that calendar nor submits pages for capture. Check the date and contents of any snapshot before citing it. Original findings and exit rules stay in force regardless of alternatives.
+
+### Reviewed sources without standard identifiers
+
+The mappings in `scripts/source-routes.mjs` are keyed by both citation ID and original URL. The monitor flags a changed or retired citation for review. Check the identifiers in `match` against the actual destination before updating a mapping.
+
+- **document** links to a copy of the report. Check its date, edition and cited pages.
+- **record** identifies the same entry or compound. Check the exact identifier, including the salt form where applicable.
+- **index** lists the publication. Follow the document link and compare editions, especially for rolling lists and product monographs.
+
+The private report includes the kind and matching details. A successful index response does not establish that a historical edition is still available. Retain the original citation and verification date.
+
+### Optional archive inventory
+
+After building, run `node scripts/editorial-monitor.mjs --archives` locally to check the Internet Archive availability API. It receives public URLs for the entire reviewed and unmapped group, independent of which links failed. The lookup does not request new captures. Offline runs and the default weekly job skip it.
+
+Only exact URL matches with a dated HTTP 200 capture are offered as `archiveCandidate` in local findings. Check the captured document manually for placeholders, date and content before relying on it. A rate limit stops this pass. Compare checked with total, and treat missing results as inconclusive. No capture changes a finding or replaces a source.
