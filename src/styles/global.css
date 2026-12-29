@@ -1009,3 +1009,20 @@ article .sources {
 
 .opening-title { grid-area: title; min-width: 0; }
 .positioning { margin: 0.85rem 0 0; color: var(--muted); font-size: .85rem; }
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: color-mix(in srgb, var(--ink) 75%, var(--ground));
+    --rule: color-mix(in srgb, var(--ink) 60%, var(--ground));
+  }
+}
+@media (forced-colors: active) {
+  .residue::before { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .residue.changed::before { outline: 3px double Highlight; outline-offset: 0; }
+  .bar-track { fill: Canvas; stroke: CanvasText; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .bar-value, .bar-value.treatment { fill: CanvasText; }
+  .slat:focus-within, .slat .stretched-link:focus-visible::after {
+    outline: 3px solid Highlight;
+    outline-offset: -5px;
+  }
+}
