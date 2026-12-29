@@ -127,7 +127,13 @@ it('uses the Horizon identity and a residue index derived from the two sequences
     assert.ok(readFileSync(join(dist, file!)).length <= 120_000, file);
   }
   assert.ok(existsSync(join(dist, 'brand/horizon.svg')));
-  assert.ok(existsSync(join(dist, 'favicon.svg')));
+  assert.equal(read('brand/mark.svg'), read('favicon.svg'));
+  assert.ok(home.includes('sizes="28px"'));
+  for (const width of [56, 112]) {
+    const png = readFileSync(join(dist, 'brand/mark-' + width + '.png'));
+    assert.equal(png.readUInt32BE(16), width);
+    assert.equal(png.readUInt32BE(20), width);
+  }
   assert.equal(home.match(/class="residue(?: changed)?"/g)?.length, 13);
   const changed = [...home.matchAll(/class="residue changed" aria-label="Position (\d+), substituted"/g)]
     .map((m) => Number(m[1]));

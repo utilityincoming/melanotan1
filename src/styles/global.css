@@ -49,6 +49,7 @@
   --plate-body: var(--unit);
   --plate-rule: var(--rule);
   --body: 'Literata Variable', Georgia, serif;
+  --wordmark-weight: 650;
   --display: 'Archivo Variable', 'Arial Narrow', Arial, sans-serif;
   --measure: 35.5rem;
   --gutter: clamp(1.25rem, 5vw, 4rem);
@@ -180,9 +181,9 @@ h2 {
   align-items: center;
   gap: 0.6rem;
   color: var(--ink);
-  font-weight: 650;
+  font-weight: var(--wordmark-weight);
   font-size: 1.25rem;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   text-decoration: none;
 }
 .wordmark img {
