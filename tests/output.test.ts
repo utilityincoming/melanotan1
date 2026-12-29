@@ -39,7 +39,7 @@ it('takes sitemap lastmod from lastChecked', () => {
 
 it('allows crawling and excludes only unpublished pages', () => {
   for (const f of pages) {
-    const expected = f === '404.html';
+    const expected = f === '404.html' || f === 'melanotan-1-vs-afamelanotide/index.html';
     assert.equal(read(f).includes('<meta name="robots" content="noindex">'), expected, f);
   }
   assert.match(read('robots.txt'), /^Allow: \/$/m);
@@ -63,7 +63,7 @@ it('gives every page a title, a description, a social image and one h1', () => {
     assert.equal(card.readUInt32BE(16), 1200);
     assert.equal(card.readUInt32BE(20), 630);
     assert.equal(html.match(/<h1\b/g)?.length, 1, f);
-    if (f !== '404.html') {
+    if (f !== '404.html' && f !== 'melanotan-1-vs-afamelanotide/index.html') {
       const path = f.replace(/index\.html$/, '');
       assert.ok(html.includes(`<link rel="canonical" href="${site.url}/${path}">`), f);
     }

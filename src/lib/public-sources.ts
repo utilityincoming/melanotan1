@@ -1,3 +1,4 @@
+import { comparisonSources } from '../data/comparison.ts';
 import { atlasSources } from '../data/atlas.ts';
 import { references } from '../data/references.ts';
 import { timeline } from '../data/timeline.ts';
@@ -10,6 +11,7 @@ export async function publicSourceUsage() {
     { path: '/', title: 'Overview', sources: ['sawyer-1980'] },
     ...chapters.map((c) => ({ path: chapterPath(c) + '#sources', title: c.data.title, sources: c.data.sources })),
     { path: '/atlas/#sources', title: 'Molecular atlas', sources: atlasSources },
+    { path: '/melanotan-1-vs-afamelanotide/#sources', title: 'Melanotan-1 and afamelanotide (draft)', sources: comparisonSources },
     ...timeline.map((e) => ({ path: '/timeline/#event-' + e.id, title: e.title, sources: e.sources })),
   ]);
 }

@@ -1,0 +1,44 @@
+---
+import { z } from 'astro/zod';
+import Base from '../layouts/Base.astro';
+import Cite from '../components/Cite.astro';
+import ReferenceItem from '../components/ReferenceItem.astro';
+import { getReference } from '../data/references.ts';
+import { longDate } from '../lib/chapters.ts';
+import { comparisonSources } from '../data/comparison.ts';
+
+const { lastChecked } = z.object({ lastChecked: z.iso.date() }).parse({
+  lastChecked: '2026-12-28',
+});
+Astro.locals.citations = comparisonSources;
+---
+<Base noindex title="Melanotan-1 and afamelanotide · melanotan-1"
+  description="What the research name melanotan-1 means, what the name afamelanotide identifies and which product the approval covers.">
+  <article>
+    <header class="chapter-head">
+      <p class="chapter-num">Editorial draft · awaiting review</p>
+      <h1>Melanotan-1 and afamelanotide</h1>
+      <p class="checked">Last checked against its sources on <time datetime={lastChecked}>{longDate(new Date(lastChecked))}</time></p>
+    </header>
+    <section class="prose" aria-label="Draft for editorial review">
+      <table>
+        <thead><tr><th scope="col">Same molecule</th><th scope="col">Different product</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Melanotan-1 was the research name. Afamelanotide is the generic name for that molecule.<Cite id="pubchem-afamelanotide" /></td>
+            <td>Scenesse is an implant containing afamelanotide. Its US approval concerns adults with EPP.<Cite id="fda-label-2024" /></td>
+          </tr>
+          <tr>
+            <td>The name identifies a particular amino acid sequence.<Cite id="pubchem-afamelanotide" /></td>
+            <td>A tanning product labelled melanotan-1 cannot be identified as that implant by its name. Australia’s regulator has warned about such products.<Cite id="tga-melanotan-2025" /></td>
+          </tr>
+        </tbody>
+      </table>
+      <a href="/chapters/one-name-two-worlds/">Read chapter 9</a>
+    </section>
+    <section class="sources" aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <ol>{comparisonSources.map(id => <ReferenceItem reference={getReference(id)} showType />)}</ol>
+    </section>
+  </article>
+</Base>
