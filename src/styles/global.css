@@ -344,14 +344,29 @@ figcaption {
   grid-area: visual;
   min-width: 0;
 }
+.photograph,
 .horizon {
   margin: 0;
 }
+.photograph picture,
+.photograph img,
 .horizon img {
   display: block;
   width: 100%;
   height: auto;
 }
+.photograph .credit {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.credit a { color: inherit; }
+.photograph figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+}
+.photograph figcaption,
 .horizon figcaption {
   font-family: var(--display);
   font-size: 0.78rem;
