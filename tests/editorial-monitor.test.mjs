@@ -1,3 +1,5 @@
+import { captureFor, captureInventory } from '../scripts/archive.mjs';
+import { routes } from '../scripts/source-routes.mjs';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { alternateRecord, checkSources, age, classify, pageIssues, probe } from '../scripts/editorial-monitor.mjs';
@@ -162,4 +164,53 @@ it('uses exact registry, patent and Federal Register document identifiers', () =
   const url = 'https://www.govinfo.gov/content/pkg/FR-2016-11-14/html/2016-27244.htm';
   assert.equal(alternateRecord({ url }), 'https://www.federalregister.gov/d/2016-27244');
   assert.equal(alternateRecord({ url: url.replace('govinfo.gov', 'example.org') }), undefined);
+});
+
+it('binds reviewed routes to the exact citation and original URL', () => {
+  assert.equal(new Set(routes.map(r => r.id)).size, routes.length);
+  for (const route of routes) {
+    const record = { id: route.id, url: route.original };
+    assert.equal(alternateRecord(record), route.url);
+    assert.equal(alternateRecord({ ...record, id: 'other' }), undefined);
+    assert.equal(alternateRecord({ ...record, url: record.url + '?edition=2' }), undefined);
+    assert.equal(new URL(route.url).protocol, 'https:');
+    assert.notEqual(route.original, route.url);
+    assert.ok(['document', 'record', 'index'].includes(route.kind));
+    assert.ok(route.match.trim());
+  }
+});
+
+it('keeps a restricted document open when its publication index responds', async () => {
+  const route = routes.find(r => r.kind === 'index');
+  const record = { ...paper, id: route.id, url: route.original, pmid: null };
+  const issues = [];
+  await checkSources([record], false, (_, issue) => issues.push(issue),
+    url => ({ state: url === route.url ? 'reachable' : 'restricted' }), noop);
+  assert.deepEqual(issues, [{
+    state: 'restricted',
+    alternative: { url: route.url, kind: 'index', match: route.match, state: 'reachable' },
+    archiveLookup: 'https://web.archive.org/web/*/' + route.original,
+  }]);
+});
+
+it('accepts only exact, dated archive candidates and preserves the query', async () => {
+  const url = 'https://example.org/doc?id=123&lang=en';
+  const timestamp = '20260221093000';
+  const link = 'https://web.archive.org/web/' + timestamp + '/' + url;
+  const data = changes => ({ archived_snapshots: { closest: {
+    available: true, status: '200', timestamp, url: link.replace(/^https:/, 'http:'), ...changes,
+  } } });
+  assert.equal(captureFor(url, data({})), link);
+  for (const changes of [{ status: '302' }, { available: false }, { url: link + 'x' },
+    { url: link.replace('web.archive.org', 'example.org') }, { timestamp: '20260222093000' },
+    { timestamp: '20260231093000', url: link.replace(timestamp, '20260231093000') }])
+    assert.equal(captureFor(url, data(changes)), undefined);
+  const requested = [];
+  const { captures, counts } = await captureInventory([{ url }, paper, paper], target => {
+    requested.push(target.searchParams.get('url'));
+    return requested.length === 1 ? { ok: true, json: () => data({}) } : { status: 429 };
+  }, noop);
+  assert.deepEqual(requested, [url, paper.url]);
+  assert.equal(captures.get(url), link);
+  assert.equal(counts.uncertain, 1);
 });

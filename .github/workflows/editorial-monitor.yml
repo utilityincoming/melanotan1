@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - 'scripts/editorial-monitor.mjs'
+      - 'scripts/source-routes.mjs'
+      - 'scripts/archive.mjs'
       - 'scripts/evidence.mjs'
       - 'scripts/registry-snapshot.json'
       - 'scripts/correction-reviews.mjs'
