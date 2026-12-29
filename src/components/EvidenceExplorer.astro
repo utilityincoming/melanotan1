@@ -1,4 +1,5 @@
 ---
+import { reportTypes, trialReports } from '../data/trial-reports.ts';
 import EppStudyComparison from './EppStudyComparison.astro';
 import { getReference } from '../data/references.ts';
 import { referencePath } from '../lib/provenance.ts';
@@ -7,7 +8,7 @@ interface Props {
   usages: Map<string, { path: string; title: string }[]>;
 }
 const { usages } = Astro.props;
-const topics: { title: string; rows: [string, string][] }[] = [
+const topics: { reports?: boolean; title: string; rows: [string, string][] }[] = [
   { title: 'Molecular structure', rows: [
     ['sawyer-1980', 'The two substitutions'],
     ['todorovic-2016', 'Mouse melanocortin receptors'],
@@ -28,7 +29,7 @@ const topics: { title: string; rows: [string, string][] }[] = [
     ['tga-auspar-2021', 'Australian assessment report'],
     ['health-canada-noc-37875', 'Canadian notice of compliance'],
   ] },
-  { title: 'Other trial registrations', rows: [
+  { reports: true, title: 'Other trials and reported outcomes', rows: [
     ['nct01430195', 'Vitiligo (CUV102)'],
     ['nct04525157', 'Vitiligo (CUV103)'],
     ['nct06109649', 'Vitiligo and narrowband UVB'],
@@ -53,16 +54,32 @@ function entry(id: string) {
 <section id="evidence" aria-labelledby="evidence-title">
   <h2 id="evidence-title">Evidence explorer</h2>
   <p>Choose a topic to find a source and see where it appears in the history.</p>
-  {topics.map(({ title, rows }) => (
+  {topics.map(({ title, rows, reports }) => (
     <details>
       <summary>{title} <span>({rows.length})</span></summary>
       {rows.some(([id]) => id === 'nct00979745') && <EppStudyComparison />}
+      {reports && <fieldset>
+        <legend>Filter by the source used here</legend>
+        <label><input type="radio" name="report" value="all" checked /> All seven</label>
+        {Object.entries(reportTypes).map(([value, label]) =>
+          <label><input type="radio" name="report" value={value} /> {label}</label>)}
+        <p>Each entry links to its registration. The studies used different measures, even within vitiligo.</p>
+      </fieldset>}
       <ul>
         {rows.map(([id, label]) => {
           const { links, key } = entry(id);
-          return <li>
+          const report = reports ? trialReports[id] : undefined;
+          if (reports && !report) throw new Error('Missing trial report for ' + id);
+          if (report?.source && (!getReference(report.source).verified || !usages.get(report.source)?.length))
+            throw new Error('Missing published source for ' + id);
+          return <li data-report={report?.kind}>
             <a href={referencePath(id)}>{label} <span>{key}</span></a>
             <div>{links.map(link => <a href={link.path}>{link.title}</a>)}</div>
+            {report && <aside>
+              <strong>{report.source ? <a href={referencePath(report.source)}>{reportTypes[report.kind]}</a> : reportTypes[report.kind]}</strong>
+              <p>{report.measure}</p>
+              <p>{report.finding}</p>
+            </aside>}
           </li>;
         })}
       </ul>
@@ -83,4 +100,17 @@ function entry(id: string) {
   li { border-top: 1px solid var(--rule); padding-block: .8rem; display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .45rem 1rem; }
   div { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .875rem; }
+  fieldset { border: 0; margin: .8rem 0; padding: 0; min-inline-size: 0; }
+  legend { padding: 0; font-weight: 600; }
+  label { display: inline-flex; gap: .4rem; align-items: center; min-height: 44px; margin-right: .9rem; cursor: pointer; font-size: .9rem; }
+  input { margin: 0; accent-color: var(--violet); }
+  input:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  aside { grid-column: 1 / -1; font-size: .9rem; }
+  aside p { margin: .35rem 0; color: var(--ink); }
+  @media screen {
+    fieldset:has(input[value="paper"]:checked) + ul li:not([data-report="paper"]),
+    fieldset:has(input[value="company"]:checked) + ul li:not([data-report="company"]),
+    fieldset:has(input[value="registry"]:checked) + ul li:not([data-report="registry"]),
+    fieldset:has(input[value="missing"]:checked) + ul li:not([data-report="missing"]) { display: none; }
+  }
 </style>
