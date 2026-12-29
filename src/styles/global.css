@@ -55,6 +55,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --ground: #1c1b21;
+    --hero-shade: color-mix(in srgb, var(--shade) 8%, transparent);
     --ink: #f0ebe2;
     --muted: #b6afb9;
     --rule: #554e5d;
@@ -354,6 +355,20 @@ figcaption {
   display: block;
   width: 100%;
   height: auto;
+}
+.atlas-head .horizon {
+  max-width: 24rem;
+  margin-top: 1.6rem;
+}
+@media (prefers-color-scheme: dark) {
+  .opening-visual picture { position: relative; }
+  .opening-visual picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--hero-shade);
+    pointer-events: none;
+  }
 }
 .photograph .credit {
   font-size: 0.72rem;

@@ -32,7 +32,7 @@ const [avif, webp, jpeg] = await Promise.all(formats.map(format =>
   <figcaption>
     {caption}
     <span class="credit">
-      {sourceUrl ? <a href={sourceUrl}>{credit}</a> : credit} ·
+      {sourceUrl ? <a href={sourceUrl}>{credit}</a> : credit}{' · '}
       {licenceUrl ? <a href={licenceUrl}>{licence}</a> : licence}
     </span>
   </figcaption>

@@ -117,7 +117,15 @@ it('draws both sequences correctly, differing at positions 4 and 7 only', () => 
 
 it('uses the Horizon identity and a residue index derived from the two sequences', () => {
   const home = read('index.html');
-  assert.ok(home.includes('/brand/horizon.svg'));
+  assert.ok(read('atlas/index.html').includes('/brand/horizon.svg'));
+  assert.ok(!home.includes('/brand/horizon.svg'));
+  const photo = home.match(/<figure class="photograph">[^]*?<\/figure>/)?.[0];
+  assert.ok(photo);
+  assert.match(photo, /<picture>.*image\/avif.*image\/webp.*<img [^>]*alt="[^"]+"[^>]*fetchpriority="high"/s);
+  assert.ok(photo.includes('Mika Wegelius') && photo.includes('Unsplash License'));
+  for (const [, file] of photo.matchAll(/(?:src|srcset)="\/([^"]+)"/g)) {
+    assert.ok(readFileSync(join(dist, file!)).length <= 120_000, file);
+  }
   assert.ok(existsSync(join(dist, 'brand/horizon.svg')));
   assert.ok(existsSync(join(dist, 'favicon.svg')));
   assert.equal(home.match(/class="residue(?: changed)?"/g)?.length, 13);

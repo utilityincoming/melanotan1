@@ -1,8 +1,19 @@
 ---
+import Figure from '../components/Figure.astro';
+import hand from '../assets/photos/reaching-hand.jpg';
 import Base from '../layouts/Base.astro';
 import { site } from '../config.ts';
 import { alphaMsh, afamelanotide } from '../data/sequences.ts';
 import { allChapters, chapterPath, visibleChapters } from '../lib/chapters.ts';
+
+const photograph = {
+  alt: 'Narrow bands of sunlight cross an open palm and forearm, casting a shadow on the wall.',
+  caption: 'Reaching hand',
+  credit: 'Mika Wegelius',
+  sourceUrl: 'https://unsplash.com/photos/Xodzxosar18',
+  licence: 'Unsplash License',
+  licenceUrl: 'https://unsplash.com/license',
+};
 
 const chapters = await allChapters();
 const visible = new Set((await visibleChapters()).map(c => c.id));
@@ -21,10 +32,7 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
     <p class="positioning">An independent history that sells nothing.</p>
     </div>
     <div class="opening-visual">
-      <figure class="horizon">
-        <img src="/brand/horizon.svg" width="600" height="454" alt="" />
-        <figcaption>A circular horizon divides light from shade to represent the skin’s pigment response to light.</figcaption>
-      </figure>
+      <Figure src={hand} {...photograph} hero />
       <div class="residue-index">
         <div class="residue-heading">
           <p>13 residues. Two substitutions.</p>
