@@ -505,6 +505,7 @@ figcaption {
   align-items: baseline;
   gap: 0.35rem 1rem;
 }
+.source-count,
 .status {
   font-family: var(--display);
   font-size: 0.8rem;

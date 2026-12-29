@@ -80,7 +80,11 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
                 <h3>
                   <a class="stretched-link" href={chapterPath(c)}>{c.data.title} {open.has(c.id) && <svg class="chapter-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>}</a>
                 </h3>
-                {!open.has(c.id) && <span class="status">{c.data.status === 'published' ? 'Published' : 'In progress'}</span>}
+                {c.data.status !== 'published' ? (
+                  <span class="status">In progress</span>
+                ) : !open.has(c.id) && (
+                  <span class="source-count">{c.data.sources.length} {c.data.sources.length === 1 ? 'source' : 'sources'}</span>
+                )}
                 <p>{c.data.description}</p>
               </div>
             ) : (

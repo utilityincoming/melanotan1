@@ -163,7 +163,10 @@ it('completes all nine chapter pages', () => {
   const home = read('index.html');
   assert.ok(home.includes('9 published'));
   assert.equal(home.match(/class="slat open"/g)?.length, 3);
-  assert.equal(home.match(/class="status">Published/g)?.length, 6);
+  assert.ok(!home.includes('class="status">Published'));
+  const counts = [...home.matchAll(/class="source-count">(\d+) sources?/g)].map(m => Number(m[1]));
+  assert.deepEqual(counts, chapters.sort((a, b) => Number(a.data.number) - Number(b.data.number))
+    .slice(3).map(c => (c.data.sources as string[]).length));
   const timeline = read('timeline/index.html');
   const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'implant-development', 'first-epp-study', 'epp-pilot', 'fda-import-alert', 'tga-tanning-warning', 'tga-mt2-testing'];
   const positions = events.map(id => timeline.indexOf(`id="event-${id}"`));
