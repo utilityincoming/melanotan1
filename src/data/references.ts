@@ -29,6 +29,54 @@ const abstractOnly = 'Checked against the abstract, not the full text.';
 
 export const references: Reference[] = [
   {
+    id: 'pdb-7f4d', type: 'registry',
+    title: '7F4D: α-MSH bound to MC1R',
+    authors: 'RCSB PDB', year: 2021, source: 'Protein Data Bank',
+    url: 'https://www.rcsb.org/structure/7F4D',
+    verified: true, verifiedOn: '2026-12-29',
+    note: 'Year of deposition. Checked sequence, alpha-carbon coordinates and resolution in the deposited file, peptide chain M.',
+  },
+  {
+    id: 'pdb-7f4f', type: 'registry',
+    title: '7F4F: Afamelanotide bound to MC1R',
+    authors: 'RCSB PDB', year: 2021, source: 'Protein Data Bank',
+    url: 'https://www.rcsb.org/structure/7F4F',
+    verified: true, verifiedOn: '2026-12-29',
+    note: 'Year of deposition. Checked sequence, alpha-carbon coordinates and resolution in the deposited file, peptide chain F.',
+  },
+  {
+    id: 'pdb-7f53', type: 'registry',
+    title: '7F53: α-MSH bound to MC4R',
+    authors: 'RCSB PDB', year: 2021, source: 'Protein Data Bank',
+    url: 'https://www.rcsb.org/structure/7F53',
+    verified: true, verifiedOn: '2026-12-29',
+    note: 'Year of deposition. Checked sequence, alpha-carbon coordinates and resolution in the deposited file, peptide chain L.',
+  },
+  {
+    id: 'pdb-7f54', type: 'registry',
+    title: '7F54: Afamelanotide bound to MC4R',
+    authors: 'RCSB PDB', year: 2021, source: 'Protein Data Bank',
+    url: 'https://www.rcsb.org/structure/7F54',
+    verified: true, verifiedOn: '2026-12-29',
+    note: 'Year of deposition. Checked sequence, alpha-carbon coordinates and resolution in the deposited file, peptide chain L.',
+  },
+  {
+    id: 'pdb-7piv', type: 'registry',
+    title: '7PIV: Afamelanotide bound to MC4R',
+    authors: 'RCSB PDB', year: 2021, source: 'Protein Data Bank',
+    url: 'https://www.rcsb.org/structure/7PIV',
+    verified: true, verifiedOn: '2026-12-29',
+    note: 'Year of deposition. Checked sequence, alpha-carbon coordinates and resolution in the deposited file, peptide chain P.',
+  },
+  {
+    id: 'pdb-8inr', type: 'registry',
+    title: '8INR: α-MSH bound to MC5R',
+    authors: 'RCSB PDB', year: 2023, source: 'Protein Data Bank',
+    url: 'https://www.rcsb.org/structure/8INR',
+    verified: true, verifiedOn: '2026-12-29',
+    note: 'Year of deposition. Checked sequence, alpha-carbon coordinates and resolution in the deposited file, peptide chain L.',
+  },
+  {
     id: 'sawyer-1980',
     type: 'paper',
     title:
@@ -1509,4 +1557,9 @@ export function shortName(r: Reference): string {
   const names = r.authors.split(', ').map((a) => a.replace(/ [A-Z]+$/, ''));
   const who = names.length === 1 ? names[0] : names.length === 2 ? names.join(' and ') : `${names[0]} et al.`;
   return `${who}, ${r.year}`;
+}
+
+export function structureViewer(r: Reference) {
+  if (r.type !== 'registry' || !r.url.startsWith('https://www.rcsb.org/structure/')) throw new Error('Expected PDB record');
+  return r.url.replace('/structure/', '/3d-view/');
 }

@@ -574,3 +574,16 @@ it('preserves mouse assay values, uncertainty and clinical context', () => {
     '#ref-langendonk-2015', '#ref-fda-label-2019', '/chapters/approval/#epp-trial-comparison'])
     assert.ok(block.includes(term), term);
 });
+
+it('pairs peptide traces with the deposited chains and original coordinate coverage', () => {
+  const html = read('atlas/index.html').split('id="structures"')[1].split('</section>')[0];
+  assert.equal(html.match(/data-model=/g)?.length, 6);
+  for (const [i, id] of ['7F4D','7F4F','7F53','7F54','7PIV','8INR'].entries()) {
+    const row = html.split('data-model="' + id + '"')[1].split('</figure>')[0];
+    assert.ok(row.includes('Chain ' + 'MFLLPL'[i]));
+    assert.ok(row.includes(i < 2 ? '2–13' : '1–13'));
+    assert.equal(row.match(/<circle\b/g)?.length, i < 2 ? 14 : 15);
+    assert.ok(row.includes([1,3,4].includes(i) ? '4 Nle · 7 D-Phe' : '4 Met · 7 Phe'));
+    for (const path of ['structure', '3d-view']) assert.ok(row.includes('https://www.rcsb.org/' + path + '/' + id));
+  }
+});
