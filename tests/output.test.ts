@@ -446,3 +446,24 @@ it('keeps first-use order, title punctuation and page metadata intact', () => {
   const about = read('about/index.html').split('id="corrections"')[1]!.split('</p>')[0]!;
   assert.equal(about.includes('mailto:' + site.corrections), Boolean(site.corrections));
 });
+
+it('connects each explorer row to a verified record and its published uses', () => {
+  const html = read('references/index.html');
+  const section = html.split('id="evidence"')[1].split('</section>')[0];
+  assert.ok(read('atlas/index.html').includes('href="/references/#evidence"'));
+  assert.equal(section.match(/<summary\b/g)?.length, 4);
+  const refs = JSON.parse(read('references.json')).references as {
+    id: string; type: string; verified: boolean; referencedIn: { path: string }[];
+  }[];
+  const seen = new Set<string>();
+  for (const row of section.matchAll(/<li\b[^>]*>(.*?)<\/li>/gs)) {
+    const [record, ...uses] = [...row[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+    const id = record.split('/references/#ref-')[1];
+    const ref = refs.find(r => r.id === id);
+    assert.ok(ref?.verified && !seen.has(id) && uses.length, id);
+    seen.add(id);
+    for (const path of uses) assert.ok(ref.referencedIn.some(u => u.path === site.url + path), path);
+  }
+  assert.equal(seen.size, 21);
+  for (const r of refs.filter(r => r.type === 'trial' && r.referencedIn.length)) assert.ok(seen.has(r.id));
+});

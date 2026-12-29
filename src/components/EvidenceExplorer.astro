@@ -1,0 +1,84 @@
+---
+import { getReference } from '../data/references.ts';
+import { referencePath } from '../lib/provenance.ts';
+
+interface Props {
+  usages: Map<string, { path: string; title: string }[]>;
+}
+const { usages } = Astro.props;
+const topics: { title: string; rows: [string, string][] }[] = [
+  { title: 'Molecular structure', rows: [
+    ['sawyer-1980', 'The two substitutions'],
+    ['todorovic-2016', 'Mouse melanocortin receptors'],
+    ['pubchem-afamelanotide', 'Afamelanotide in PubChem'],
+    ['fda-unii-afamelanotide-acetate', 'The acetate salt'],
+  ] },
+  { title: 'EPP trials and publication', rows: [
+    ['nct00979745', 'European trial'],
+    ['nct01605136', 'US trial'],
+    ['langendonk-2015', 'The published results'],
+  ] },
+  { title: 'Regulatory decisions', rows: [
+    ['ema-assessment-2014', 'European assessment'],
+    ['ema-scenesse', 'European authorisation'],
+    ['fda-review-2019', 'US review'],
+    ['fda-approval-letter-2019', 'US approval letter'],
+    ['tga-decision-2020', 'Australian decision'],
+    ['tga-auspar-2021', 'Australian assessment report'],
+    ['health-canada-noc-37875', 'Canadian notice of compliance'],
+  ] },
+  { title: 'Other trial registrations', rows: [
+    ['nct01430195', 'Vitiligo (CUV102)'],
+    ['nct04525157', 'Vitiligo (CUV103)'],
+    ['nct06109649', 'Vitiligo and narrowband UVB'],
+    ['nct04704713', 'Polymorphic light eruption'],
+    ['nct04425746', 'Photodynamic therapy'],
+    ['nct00829192', 'Organ transplant recipients'],
+    ['nct05854784', 'Variegate porphyria'],
+  ] },
+];
+
+function entry(id: string) {
+  const source = getReference(id);
+  const uses = usages.get(id);
+  if (!source.verified || !uses?.length) throw new Error('Missing public evidence for ' + id);
+  const links = ['/atlas/', '/chapters/', '/timeline/'].flatMap(prefix => {
+    const use = uses.find(u => u.path.startsWith(prefix));
+    return use ? [use] : [];
+  });
+  return { links, key: source.type === 'trial' ? id.toUpperCase() : source.year };
+}
+---
+<section id="evidence" aria-labelledby="evidence-title">
+  <h2 id="evidence-title">Evidence explorer</h2>
+  <p>Choose a topic to find a source and see where it appears in the history.</p>
+  {topics.map(({ title, rows }) => (
+    <details>
+      <summary>{title} <span>({rows.length})</span></summary>
+      <ul>
+        {rows.map(([id, label]) => {
+          const { links, key } = entry(id);
+          return <li>
+            <a href={referencePath(id)}>{label} <span>{key}</span></a>
+            <div>{links.map(link => <a href={link.path}>{link.title}</a>)}</div>
+          </li>;
+        })}
+      </ul>
+    </details>
+  ))}
+</section>
+<style>
+  section { margin-block: 2rem; font: 1rem/1.5 var(--display); }
+  h2 { font-size: 1.3rem; }
+  p { color: var(--muted); font-size: .9rem; margin: .5rem 0 1rem; }
+  details { border-top: 1px solid var(--rule); }
+  details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { cursor: pointer; padding-block: .8rem; font-weight: 600; }
+  summary::marker, summary:hover { color: var(--violet); }
+  summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  span { color: var(--muted); font-size: .85rem; font-weight: 400; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-top: 1px solid var(--rule); padding-block: .8rem; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .45rem 1rem; }
+  div { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .875rem; }
+</style>
