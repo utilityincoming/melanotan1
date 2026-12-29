@@ -177,6 +177,8 @@ it('links chapter contents and navigates between published chapters, skipping dr
     assert.match(contents, /href="#sources"/);
     const previous = published[i - 1];
     const next = published[i + 1];
+    assert.equal(html.includes('rel="prev"'), Boolean(previous));
+    assert.equal(html.includes('rel="next"'), Boolean(next));
     if (previous) assert.ok(html.includes(`href="/chapters/${previous.slug}/" rel="prev"`), c.slug);
     if (next) assert.ok(html.includes(`href="/chapters/${next.slug}/" rel="next"`), c.slug);
     assert.ok(html.includes('class="source-kind"'), c.slug);

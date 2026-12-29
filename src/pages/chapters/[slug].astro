@@ -103,7 +103,7 @@ const neighbors = [
       </ol>
     </section>
   </article>
-  <nav class="neighbors" aria-label="Chapters">
+  {(previous || next) && <nav class="neighbors" aria-label="Chapters">
     {
       neighbors.map(
         ({ chapter: c, label, rel }) =>
@@ -117,5 +117,5 @@ const neighbors = [
           ),
       )
     }
-  </nav>
+  </nav>}
 </Base>

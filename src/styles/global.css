@@ -1004,3 +1004,5 @@ article .sources {
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
+
+.neighbors .next { margin-inline-start: auto; text-align: right; }
