@@ -7,7 +7,7 @@ export const GET: APIRoute = async () => {
     { path: '/', lastmod: '2026-12-28' },
     ...(await visibleChapters()).filter(c => !c.data.draft).map((c) => ({
       path: chapterPath(c),
-      lastmod: isoDate(c.data.reviewed!),
+      lastmod: isoDate(c.data.lastChecked!),
     })),
     { path: '/timeline/', lastmod: '2026-12-28' },
     { path: '/references/', lastmod: '2026-12-28' },

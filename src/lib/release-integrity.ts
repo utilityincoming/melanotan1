@@ -6,7 +6,7 @@ export function chapterMetadataProblems(file: string, source: string): Problem[]
   const { body } = readFrontmatter(source);
   // Metadata belongs only to the opening frontmatter. An appended draft often
   // starts at description:, then repeats draft/sources, without another opener.
-  const reserved = /^(?:draft:\s*(?:true|false)\s*$|(?:published|reviewed):\s*\d{4}-\d{2}-\d{2}\s*$|sources:\s*$|number:\s*\d+\s*$)/gm;
+  const reserved = /^(?:draft:\s*(?:true|false)\s*$|(?:published|lastChecked):\s*["']?\d{4}-\d{2}-\d{2}["']?\s*$|sources:\s*$|number:\s*\d+\s*$)/gm;
   return [...body.matchAll(reserved)].map((match) => ({
     check: 'integrity',
     file,

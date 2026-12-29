@@ -948,3 +948,13 @@ article .sources {
 .methodology-list { margin-block: 1rem 1.4rem; border-top: 1px solid var(--rule); }
 .methodology-list dt { font: 650 0.92rem/1.5 var(--display); padding-top: 0.75rem; }
 .methodology-list dd { margin: 0; padding: 0.3rem 0 0.75rem; border-bottom: 1px solid var(--rule); font-size: 0.9rem; }
+
+.checked.stale time { color: var(--umber); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

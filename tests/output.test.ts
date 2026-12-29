@@ -31,9 +31,9 @@ it('has nine chapters, and builds pages and sitemap entries only for published o
   }
 });
 
-it('takes sitemap lastmod from reviewed', () => {
+it('takes sitemap lastmod from lastChecked', () => {
   for (const { slug, data } of chapters.filter((c) => c.data.draft === false)) {
-    assert.ok(read('sitemap.xml').includes(`/chapters/${slug}/</loc><lastmod>${data.reviewed}</lastmod>`));
+    assert.ok(read('sitemap.xml').includes(`/chapters/${slug}/</loc><lastmod>${data.lastChecked}</lastmod>`));
   }
 });
 

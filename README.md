@@ -76,7 +76,7 @@ npm run test:output  # tests of the built site; run after a build
 
 ### Writing a chapter
 
-List reference ids under `sources` in the order they are first cited, and cite them in the text with `<Cite id="sawyer-1980" />`. Set `draft: false`, `published` and `reviewed` to publish. `reviewed` is the date the text was last checked against its sources, not a medical review.
+List reference ids under `sources` in the order they are first cited, and cite them in the text with `<Cite id="sawyer-1980" />`. Set `draft: false`, `published` and `lastChecked` to publish. `lastChecked` is the date the text was last checked against its sources, not a medical review.
 
 ### Build-time checks
 

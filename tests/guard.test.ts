@@ -41,7 +41,7 @@ function chapter({
     description === null ? '# no description' : `description: ${description}`,
     `draft: ${draft}`,
     'published: 2026-12-28',
-    'reviewed: 2026-12-28',
+    'lastChecked: 2026-12-28',
     `sources: [${sources.join(', ')}]`,
     ...(extra ? [extra] : []),
     '---',
