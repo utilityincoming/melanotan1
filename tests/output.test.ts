@@ -356,3 +356,13 @@ it('connects three molecular milestones to dated records and keeps residue count
     assert.deepEqual(key.match(/Position [0-9]+/g), ['Position 4', 'Position 7']);
   }
 });
+
+it('sets one cited sentence apart in chapters 5, 7 and 9 only', () => {
+  for (const { slug, data } of chapters) {
+    const quotes = [...read('chapters/' + slug + '/index.html').matchAll(/<figure class="pullquote"[^>]*>([^]*?)<\/figure>/g)];
+    assert.equal(quotes.length, [5, 7, 9].includes(Number(data.number)) ? 1 : 0, slug);
+    for (const [, quote] of quotes) {
+      assert.match(quote!, /<blockquote[^>]*>\s*<p[^>]*>[^<]+<sup class="cite"><a href="#ref-/);
+    }
+  }
+});
