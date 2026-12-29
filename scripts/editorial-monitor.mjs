@@ -1,0 +1,115 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { setTimeout as pause } from 'node:timers/promises';
+
+const origin = 'https://melanotan1.com';
+const read = path => readFileSync('dist/' + path, 'utf8');
+const today = new Date().toISOString().slice(0, 10);
+
+export function age(date, now = today) {
+  const valid = /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date))
+    && new Date(date).toISOString().slice(0, 10) === date;
+  if (!valid || date > now) return 'invalid';
+  return Date.parse(now) - Date.parse(date) > 180 * 86400000 ? 'stale' : 'current';
+}
+
+export function classify(status) {
+  if (status === 404 || status === 410) return 'missing';
+  if ([401, 403, 429, 451].includes(status)) return 'restricted';
+  if (status >= 300 && status < 400) return 'redirect';
+  return status >= 200 && status < 300 ? 'reachable' : 'uncertain';
+}
+
+export async function probe(url, request = fetch, wait = pause) {
+  const target = new URL(url);
+  if (target.protocol !== 'https:' || target.username || target.password || target.port)
+    return { state: 'invalid' };
+  target.hash = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await request(target, {
+        redirect: 'manual', signal: AbortSignal.timeout(10000),
+        headers: { 'User-Agent': 'Melanotan1-LinkCheck/1.0 (+https://melanotan1.com/about/)' },
+      });
+      await response.body?.cancel();
+      const state = classify(response.status);
+      if (attempt || !['missing', 'uncertain'].includes(state)) return { state, status: response.status };
+    } catch {
+      if (attempt) return { state: 'uncertain' };
+    }
+    await wait(2000);
+  }
+}
+
+export function pageIssues(url, expected, live) {
+  const issues = [];
+  if (!live.includes('<link rel="canonical" href="' + url + '"')) issues.push('canonical');
+  if (/name="robots"[^>]*noindex/i.test(live)) issues.push('noindex');
+  if (/data-cf-beacon|cloudflareinsights\.com/i.test(live)) issues.push('extra beacon');
+  if ((live.match(/<vercel-analytics\b/g) || []).length !== 1) issues.push('analytics loader');
+  for (const pattern of [/<title>.*?<\/title>/g, /<meta (?:name="description"|property="og:image") [^>]+>/g,
+    /href="#ref-[^"]+"/g, /<p class="checked[^"]*">.*?<\/p>/g]) {
+    if (JSON.stringify(expected.match(pattern)) !== JSON.stringify(live.match(pattern))) issues.push(pattern.source);
+  }
+  return issues;
+}
+
+export async function monitor(offline = false) {
+  const records = JSON.parse(read('references.json')).references.filter(r => r.referencedIn.length);
+  const pages = new Set();
+  const findings = [];
+  const report = (target, issue) => findings.push({ target, issue });
+  async function production(path, check) {
+    const expected = read(path);
+    if (offline) return check(expected, expected);
+    try {
+      const res = await fetch(origin + '/' + path.replace(/index\.html$/, ''), {
+        redirect: 'manual', signal: AbortSignal.timeout(15000),
+      });
+      if (res.status !== 200) return report(path, 'HTTP ' + res.status);
+      if (/noindex/i.test(res.headers.get('x-robots-tag') || '')) report(path, 'noindex header');
+      check(expected, await res.text());
+    } catch { report(path, 'production check incomplete'); }
+  }
+  for (const file of ['robots.txt', 'sitemap.xml', 'resources.xml']) {
+    const expected = read(file);
+    if (file.endsWith('.xml')) {
+      for (const [, url] of expected.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+        const parsed = new URL(url);
+        if (parsed.origin !== origin || !parsed.pathname.endsWith('/')) throw Error('Unexpected sitemap URL');
+        pages.add(parsed.pathname.slice(1));
+      }
+    }
+    await production(file, (local, live) => {
+      if (local.trim() !== live.trim()) report(file, 'differs from build');
+    });
+  }
+  if (!records.length || !pages.size) throw Error('Empty monitor inventory');
+  for (const path of pages) {
+    await production(path + 'index.html', (local, live) => {
+      for (const issue of pageIssues(origin + '/' + path, local, live)) report(path || '/', issue);
+    });
+    const date = read(path + 'index.html').match(/<p class="checked[^"]*">.*?<time datetime="([^"]+)"/)?.[1];
+    if (date || path.startsWith('chapters/')) {
+      const state = age(date);
+      if (state !== 'current') report(path, state + ' editorial date');
+    }
+  }
+  const results = new Map();
+  for (const record of records) {
+    const state = age(record.verifiedOn);
+    if (!record.verified || state !== 'current') report(record.id, 'review verification date');
+    if (offline) continue;
+    if (!results.has(record.url)) {
+      results.set(record.url, await probe(record.url));
+      await pause(600);
+    }
+    const result = results.get(record.url);
+    if (result.state !== 'reachable') report(record.id, result);
+  }
+  const summary = { today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
+  console.log(summary);
+  if (!offline) writeFileSync('editorial-report.json', JSON.stringify({ ...summary, findings }, null, 2));
+  if (findings.some(f => typeof f.issue === 'string' || ['missing', 'invalid'].includes(f.issue.state))) process.exitCode = 1;
+}
+
+if (import.meta.main) await monitor(process.argv.includes('--offline'));
