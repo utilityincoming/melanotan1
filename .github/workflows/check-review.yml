@@ -1,0 +1,32 @@
+name: Verify reviewed signal counts
+on:
+  push:
+    branches: [codex/check-reviewed-signals-2fb86de]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          node --input-type=module <<'NODE'
+          import {evidence} from './scripts/evidence.mjs';
+          import {reviewedCorrection} from './scripts/correction-reviews.mjs';
+          import {readFileSync} from 'node:fs';
+          const records=JSON.parse(readFileSync('dist/references.json')).references.filter(r=>r.referencedIn.length && (r.pmid||r.doi));
+          let reviewed=0,open=0;
+          const {counts}=await evidence(records,{},(id,item)=>{
+            if(item.state!=='notice') return;
+            if(reviewedCorrection(records.find(r=>r.id===id),item)) reviewed++; else open++;
+          });
+          console.log('Totals',JSON.stringify({counts,reviewed,open}));
+          NODE
