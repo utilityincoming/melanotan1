@@ -97,7 +97,7 @@ it('marks chapters up as Article, with no medical schema and no invented author'
   const html = read('chapters/two-substitutions/index.html');
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]!);
   assert.equal(data['@type'], 'Article');
-  assert.equal('author' in data, Boolean(site.byline));
+  assert.equal('author' in data, Boolean(site.author));
   for (const f of pages) assert.doesNotMatch(read(f), /"(?:Drug|MedicalWebPage)"/, f);
 });
 

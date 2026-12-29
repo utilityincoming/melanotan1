@@ -51,7 +51,7 @@ const jsonLd = {
   isPartOf: { '@type': 'WebSite', '@id': `${site.url}/#website`, name: site.name, url: `${site.url}/` },
   '@id': url + '#article',
   citation: data.sources.map((id) => citationMetadata(getReference(id), site.url)),
-  ...(site.byline && { author: { '@type': 'Person', name: site.byline } }),
+  ...(site.author && { author: { '@type': 'Person', name: site.author.name, url: site.author.url } }),
 };
 const neighbors = [
   { chapter: previous, label: 'Previous published', rel: 'prev' },
@@ -72,7 +72,7 @@ const neighbors = [
     <header class="chapter-head">
       <p class="chapter-num">Chapter {data.number} of 9</p>
       <h1>{data.title}</h1>
-      {site.byline && <p class="byline">By {site.byline}</p>}
+      {site.author && <p class="byline">Written by {site.author.name} · {site.author.credential}</p>}
       {
         data.lastChecked && (
           <p class:list={['checked', { stale }]}>

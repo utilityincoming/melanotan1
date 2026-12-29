@@ -1,4 +1,6 @@
 /** Site-wide settings. Entries marked OWNER are decisions for the site owner. */
+export interface Author { name: string; credential: string; url?: string }
+
 export const site = {
   name: 'melanotan-1',
   title: 'melanotan-1: the story of afamelanotide',
@@ -13,10 +15,10 @@ export const site = {
   launched: false as boolean,
 
   /**
-   * OWNER: byline. Leave empty to show none. Do not claim medical review here
+   * OWNER: byline. Leave undefined to show none. Do not claim medical review here
    * unless it has happened.
    */
-  byline: '' as string,
+  author: undefined as Author | undefined,
 
   /** TODO(owner): confirm the monitored corrections mailbox before sign-off. */
   corrections: '' as string,
