@@ -7,8 +7,8 @@ export const site = {
   url: 'https://melanotan1.com',
 
   /**
-   * OWNER: launch flag. While false, every page is noindex and robots.txt does
-   * not advertise the sitemap. Set to true to launch.
+   * OWNER: require final editorial sign-off checks when true.
+   * Indexing is controlled per page, independently of sign-off.
    */
   launched: false as boolean,
 

@@ -12,9 +12,9 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 assert.ok(existsSync(dist), 'dist is missing: run npm run build first');
 const read = (f: string) => readFileSync(join(dist, f), 'utf8');
-const pages = globSync('**/*.html', { cwd: dist });
+const pages = globSync('**/*.html', { cwd: dist }).map(f => f.replaceAll('\\', '/'));
 const chapters = globSync('src/content/chapters/*.mdx', { cwd: root }).map((f) => ({
-  slug: f.split('/').pop()!.replace('.mdx', ''),
+  slug: f.replaceAll('\\', '/').split('/').pop()!.replace('.mdx', ''),
   data: readFrontmatter(readFileSync(join(root, f), 'utf8')).data,
 }));
 
@@ -37,12 +37,18 @@ it('takes sitemap lastmod from reviewed', () => {
   }
 });
 
-it('follows the launch flag in noindex and robots.txt', () => {
+it('allows crawling and excludes only unpublished pages', () => {
   for (const f of pages) {
-    const expected = !site.launched || f === '404.html';
+    const expected = f === '404.html';
     assert.equal(read(f).includes('<meta name="robots" content="noindex">'), expected, f);
   }
-  assert.equal(read('robots.txt').includes('Sitemap:'), site.launched);
+  assert.match(read('robots.txt'), /^Allow: \/$/m);
+  for (const file of ['sitemap.xml', 'resources.xml']) {
+    assert.ok(read('robots.txt').includes('Sitemap: ' + site.url + '/' + file));
+  }
+  const xml = read('sitemap.xml');
+  assert.equal(xml.match(/<url>/g)?.length, 13);
+  assert.equal(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, 13);
 });
 
 it('gives every page a title, a description, a social image and one h1', () => {
@@ -60,7 +66,7 @@ it('gives every page a title, a description, a social image and one h1', () => {
 });
 
 it('ships one script, the analytics loader, and nothing inline or third-party', () => {
-  const scripts = globSync('**/*.js', { cwd: dist });
+  const scripts = globSync('**/*.js', { cwd: dist }).map(f => f.replaceAll('\\', '/'));
   assert.equal(scripts.length, 1, scripts.join(', '));
   assert.ok(read(scripts[0]!).includes('@vercel/analytics'));
   for (const f of pages) {
@@ -174,7 +180,7 @@ it('links chapter contents and navigates between published chapters, skipping dr
 
 it('exposes a source-linked molecular atlas without changing chapter publication or launch gates', () => {
   const html = read('atlas/index.html');
-  assert.ok(read('sitemap.xml').includes(`${site.url}/atlas/</loc>`));
+  assert.ok(read('resources.xml').includes(`${site.url}/atlas/</loc>`));
   assert.ok(read('index.html').includes('href="/atlas/"'));
   assert.ok(html.includes('href="/atlas/" aria-current="page"'));
   assert.deepEqual([...html.matchAll(/<text class="aa"[^>]*>([^<]+)</g)].map((m) => m[1]),

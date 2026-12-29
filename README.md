@@ -113,4 +113,4 @@ guardWaivers:
 - [ ] Choose a license
 - [x] Connect melanotan1.com (Vercel production alias exists)
 - [ ] Verify final production redirects, canonical URLs, headers and indexability
-- [ ] Set `launched: true` in `src/config.ts`
+- [ ] Set `launched: true` to enforce final editorial sign-off. Published pages are indexable independently. The Atlas and other supporting pages use `/resources.xml`.
