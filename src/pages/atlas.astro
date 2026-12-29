@@ -1,6 +1,7 @@
 ---
 import PeptideComparison from '../components/PeptideComparison.astro';
 import ReceptorExplorer from '../components/ReceptorExplorer.astro';
+import CalciumExplorer from '../components/CalciumExplorer.astro';
 import StructureExplorer from '../components/StructureExplorer.astro';
 import Base from '../layouts/Base.astro';
 import SequenceFigure from '../components/SequenceFigure.astro';
@@ -33,6 +34,7 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
         <a href="#substitution-detail">Substitutions</a>
         <a href="#compare-peptides">Compare peptides</a>
         <a href="#structures">Structures</a>
+        <a href="#calcium">Calcium</a>
         <a href="#receptor-activity">Receptor activity</a>
         <a href="#light-mechanisms">Light biology</a>
         <a href="#identifiers">Identifiers</a>
@@ -56,6 +58,7 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
     </section>
     <PeptideComparison />
     <StructureExplorer />
+    <CalciumExplorer />
     <ReceptorExplorer />
     <section aria-labelledby="atlas-photobiology" class="atlas-section">
       <div class="atlas-section-head">
