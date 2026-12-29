@@ -1,20 +1,17 @@
 ---
+import Plate from './Plate.astro';
 import Cite from './Cite.astro';
 import EvidenceBars from './EvidenceBars.astro';
 ---
-<figure class="evidence-figure" id="epp-trial-comparison">
-  <div class="figure-heading">
-    <strong>US EPP trial</strong>
-    <span>Published study · 2015</span>
-  </div>
+<Plate id="epp-trial-comparison" title="US EPP trial" caption="Published study · 2015">
   <p class="figure-context">Median pain-free time in direct sunlight over six months (94 enrolled).</p>
   <EvidenceBars label="Published medians" maximum={80} unit="hours" values={[
     { label: 'Afamelanotide', value: 69.4, treatment: true },
     { label: 'Placebo', value: 40.8, treatment: false },
   ]} />
-  <div class="evidence-qualification">
+  <div class="plate-qualification">
     <strong>Interpret with care</strong>
     <p>The FDA label reports different medians (64.1 and 40.5 hours). The European trial was judged unreliable by European inspectors; its figures are not combined here. The US trial did not show a significant difference in the number of painful reactions.<Cite id="fda-label-2019 ema-assessment-2014" /></p>
   </div>
-  <figcaption>The original paper’s US trial medians are shown on one zero-based scale; the numbers are not daily amounts or estimates of treatment benefit for an individual.<Cite id="langendonk-2015" /></figcaption>
-</figure>
+  <Fragment slot="legend">The original paper’s US trial medians are shown on one zero-based scale; the numbers are not daily amounts or estimates of treatment benefit for an individual.<Cite id="langendonk-2015" /></Fragment>
+</Plate>

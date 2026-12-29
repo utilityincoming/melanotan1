@@ -150,6 +150,9 @@ it('renders source-linked evidence figures', () => {
     const html = read(`chapters/${slug}/index.html`);
     const figure = html.match(new RegExp(`<figure[^>]*id="${id}"[^>]*>([\\s\\S]*?)</figure>`))?.[1];
     assert.ok(figure, id);
+    const chapter = chapters.find(c => c.slug === slug)!;
+    assert.ok(figure.includes('Plate ' + chapter.data.number + '.1'), id);
+    assert.ok(figure.includes('class="plate-head"'), id);
     for (const label of labels) assert.ok(figure.includes(label), `${id}: ${label}`);
     for (const ref of refs) assert.ok(figure.includes(`href="#ref-${ref}"`), `${id}: ${ref}`);
   }

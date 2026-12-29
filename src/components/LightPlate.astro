@@ -1,4 +1,5 @@
 ---
+import Plate from './Plate.astro';
 import Cite from './Cite.astro';
 // Wavelength window, in nanometres. The highlighted band is reported in Langendonk et al.
 const min = 300;
@@ -6,8 +7,7 @@ const max = 500;
 const x = (nm: number) => 26 + (nm - min) * 428 / (max - min);
 const ticks = [300, 350, 400, 450, 500];
 ---
-<figure class="evidence-figure atlas-light" id="light-mechanisms">
-  <div class="figure-heading"><strong>Two light responses</strong><span>Photobiology · selected wavelength window</span></div>
+<Plate id="light-mechanisms" class="atlas-light" plateNumber="A.3" title="Two light responses" caption="Photobiology · selected wavelength window">
   <div class="optical-layout">
     <div class="optical-scale">
       <p class="optical-label">EPP-relevant band <strong>400–410 nm</strong><Cite id="langendonk-2015" /></p>
@@ -28,5 +28,5 @@ const ticks = [300, 350, 400, 450, 500];
       <section><h3>EPP phototoxicity</h3><ol><li>Protoporphyrin accumulates</li><li>Light activates the pigment</li><li>Photochemical injury and severe pain</li></ol><p>Visible light can trigger reactions in EPP.<Cite id="langendonk-2015" /></p></section>
     </div>
   </div>
-  <figcaption>These are different processes, not alternative names for sunburn. The band highlighted above is described in the 2015 EPP trial paper; it is not the only possible triggering wavelength, and the illustration does not establish protection or treatment efficacy.</figcaption>
-</figure>
+  <Fragment slot="legend">These are different processes, not alternative names for sunburn. The band highlighted above is described in the 2015 EPP trial paper; it is not the only possible triggering wavelength, and the illustration does not establish protection or treatment efficacy.</Fragment>
+</Plate>

@@ -30,6 +30,7 @@ const { chapter, previous, next } = Astro.props;
 const { data } = chapter;
 const { Content, headings } = await render(chapter);
 const sections = headings.filter((heading) => heading.depth === 2);
+Astro.locals.plateNumber = data.plateNumber;
 Astro.locals.citations = data.sources;
 
 const url = new URL(chapterPath(chapter), Astro.site).href;

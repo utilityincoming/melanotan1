@@ -1,0 +1,21 @@
+---
+interface Props {
+  id: string;
+  class?: string;
+  title: string;
+  caption: string;
+  plateNumber?: string;
+}
+
+const { id, class: className, title, caption, plateNumber = Astro.locals.plateNumber } = Astro.props;
+if (!plateNumber) throw new Error('Missing plate number for ' + id);
+---
+<figure class:list={['plate', className]} id={id}>
+  <div class="plate-head">
+    <span class="plate-number">Plate {plateNumber}</span>
+    <strong>{title}</strong>
+    <span class="plate-caption">{caption}</span>
+  </div>
+  <div class="plate-body"><slot /></div>
+  <figcaption><slot name="legend" /></figcaption>
+</figure>
