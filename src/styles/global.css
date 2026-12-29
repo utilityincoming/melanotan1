@@ -395,10 +395,11 @@ figcaption {
   display: grid;
   justify-items: center;
   gap: 0.35rem;
-  font-size: 0.7rem;
+  font-size: .78rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.residue span { white-space: nowrap; }
 .residue::before {
   content: '';
   width: 100%;
@@ -834,7 +835,7 @@ article .sources {
   width: fit-content;
   color: var(--umber);
   font-family: var(--display);
-  font-size: 0.74rem;
+  font-size: .8rem;
   font-weight: 650;
   margin-bottom: 0.3rem;
 }
@@ -934,7 +935,7 @@ article .sources {
 .spectrum-visible { fill: var(--ground); stroke: var(--muted); }
 .spectrum-focus { fill: var(--violet); stroke: var(--ink); }
 .spectrum-tick { stroke: var(--ink); stroke-width: 1.15; fill: none; }
-.spectrum-key { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin-top: 0.8rem; font-size: 0.76rem; }
+.spectrum-key { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin-top: 0.8rem; font-size: .8rem; }
 .spectrum-key span { display: inline-flex; gap: 0.35rem; align-items: center; }
 .spectrum-key i { display: inline-block; width: 0.8rem; height: 0.68rem; flex-shrink: 0; }
 .key-uv { background: var(--band); border: 1px solid var(--violet); }
