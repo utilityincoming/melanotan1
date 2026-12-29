@@ -13,3 +13,6 @@ export const alphaMsh = [
 export const afamelanotide = [
   'Ser', 'Tyr', 'Ser', 'Nle', 'Glu', 'His', 'D-Phe', 'Arg', 'Trp', 'Gly', 'Lys', 'Pro', 'Val',
 ] as const;
+
+/** Melanotan-II connectivity diagram, sourced in TopologyFigure. */
+export const melanotanII = ['Nle', 'Asp', 'His', 'D-Phe', 'Arg', 'Trp', 'Lys'] as const;

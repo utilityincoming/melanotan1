@@ -1,7 +1,6 @@
 ---
 import Cite from './Cite.astro';
-import { afamelanotide } from '../data/sequences.ts';
-const cyclic = ['Nle', 'Asp', 'His', 'D-Phe', 'Arg', 'Trp', 'Lys'];
+import { afamelanotide, alphaMsh, melanotanII as cyclic } from '../data/sequences.ts';
 ---
 <figure class="evidence-figure topology" id="melanotan-topology">
   <div class="figure-heading"><strong>Two molecular architectures</strong><span>Residue connectivity</span></div>
@@ -10,8 +9,12 @@ const cyclic = ['Nle', 'Asp', 'His', 'D-Phe', 'Arg', 'Trp', 'Lys'];
     <desc id="topology-desc">Melanotan-1 has thirteen residues: {afamelanotide.join(', ')}. Melanotan-II has seven residues: {cyclic.join(', ')}. The first norleucine lies outside a ring closed by a side-chain link between aspartic acid and lysine. This is a schematic of connectivity, not a three-dimensional conformation.</desc>
     <text class="heading" x="12" y="20">Melanotan-1 · 13 residues</text>
     <path class="backbone" d="M20 55H332" />
-    {afamelanotide.map((_, i) => <circle class:list={['residue', { substitution: i === 3 || i === 6 }]} cx={20 + i * 26} cy="55" r="7" />)}
+    {afamelanotide.map((_, i) => <circle class:list={['residue', { substitution: afamelanotide[i] !== alphaMsh[i] }]} cx={20 + i * 26} cy="55" r="7" />)}
     <text x="12" y="80" class="annotation">Linear backbone · Nle⁴ and D-Phe⁷ highlighted</text>
+    <g class="position-labels">
+      {afamelanotide.map((name, i) => name !== alphaMsh[i] &&
+        <text x={20 + i * 26} y="41" text-anchor="middle">{name}</text>)}
+    </g>
     <path class="separator" d="M12 96H340" />
     <text class="heading" x="12" y="121">Melanotan-II · 7 residues</text>
     <path class="backbone" d="M26 194H326" />
@@ -29,6 +32,7 @@ const cyclic = ['Nle', 'Asp', 'His', 'D-Phe', 'Arg', 'Trp', 'Lys'];
   </figcaption>
 </figure>
 <style>
+  .topology .position-labels text { font-size: 14px; font-weight: 650; fill: var(--violet); }
   .topology svg { display: block; width: 100%; max-width: 36rem; margin: 1rem auto; }
   .topology text { fill: var(--ink); font-family: inherit; font-size: 11px; }
   .topology .heading { font-size: 15px; font-weight: 600; }
