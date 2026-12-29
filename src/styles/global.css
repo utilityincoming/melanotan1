@@ -776,12 +776,13 @@ article.chapter-article {
 .sequence .sub,
 .sequence .cap,
 .sequence .n {
-  font-size: 15.5px;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
   fill: var(--muted, #625d66);
 }
 
 .sequence .aa {
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .sequence .chain {
@@ -874,7 +875,19 @@ article.chapter-article {
   align-items: baseline;
   gap: 0.4rem;
 }
-.evidence-axis { font-size: 0.72rem; color: var(--muted); }
+.evidence-axis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-size: .78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--muted);
+}
+.evidence-axis span:nth-child(2) { text-align: center; }
+.evidence-axis span:last-child { text-align: right; }
+.evidence-axis span::after { content: ''; display: block; height: .35rem; width: 1px; background: currentColor; }
+.evidence-axis span:nth-child(2)::after { margin-inline: auto; }
+.evidence-axis span:last-child::after { margin-left: auto; }
 .plate .evidence-bars { list-style: none; margin: 0; padding: 0; }
 .evidence-bars li { margin: 0.6rem 0 1rem; }
 .evidence-bar-label { font-size: 0.85rem; }
@@ -912,7 +925,7 @@ article.chapter-article {
 .pathway-detail { color: var(--muted); font-size: 0.78rem; }
 .pathway-list li:last-child { border-color: var(--violet); }
 .sequence.plate { max-width: 100%; }
-.sequence.plate svg { max-width: 25rem; margin-inline: auto; }
+.sequence.plate svg { max-width: 20rem; margin-inline: auto; }
 
 /* A reading rail and explicit source-type hierarchy, built without JavaScript. */
 .chapter-article .chapter-contents {
@@ -1074,28 +1087,26 @@ article.chapter-article {
 .sidechain-pair > div:last-child { border-left-color: var(--violet); }
 .sidechain-pair span { font-size: 0.8rem; color: var(--muted); }
 .sidechain-pair strong { font-size: 1rem; color: var(--ink); font-variant-numeric: tabular-nums; }
-.stereo-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+.stereo-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
 .stereo-item { min-width: 0; text-align: center; background: var(--ground); border: 1px solid var(--rule); padding: 0.45rem; font: 0.78rem/1.4 var(--display); }
 .stereo-item:last-child { border-color: var(--violet); }
 .stereo-item svg { display: block; width: 100%; height: auto; max-width: 11rem; margin: 0 auto 0.35rem; }
 .stereo-bonds { stroke: var(--ink); stroke-width: 1.8; fill: none; }
-.stereo-text { fill: var(--ink); font: 15px var(--display); text-anchor: middle; }
+.stereo-text { fill: var(--ink); font: 16px var(--display); text-anchor: middle; }
 .optical-layout { display: grid; gap: 1.6rem; }
-.optical-scale { min-width: 0; font-family: var(--display); }
+.optical-scale { min-width: 0; container-type: inline-size; font-family: var(--display); }
 .optical-label { font-size: 0.92rem; color: var(--muted); margin: 0 0 0.85rem; }
-.optical-label strong { color: var(--ink); margin-left: 0.25rem; }
+.optical-label strong { color: var(--ink); white-space: nowrap; }
 .optical-scale svg { display: block; width: 100%; height: auto; }
-.optical-scale svg text { fill: var(--ink); text-anchor: middle; font: 15px var(--display); }
+.optical-scale svg text { fill: var(--ink); text-anchor: middle; font: 18px var(--display); }
+@container (max-width: 22rem) {
+  .optical-scale svg text { font-size: 26px; }
+}
 .spectrum-uv { fill: var(--band); stroke: var(--violet); }
 .spectrum-visible { fill: var(--ground); stroke: var(--muted); }
 .spectrum-focus { fill: var(--violet); stroke: var(--ink); }
 .spectrum-tick { stroke: var(--ink); stroke-width: 1.15; fill: none; }
-.spectrum-key { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin-top: 0.8rem; font-size: .8rem; }
-.spectrum-key span { display: inline-flex; gap: 0.35rem; align-items: center; }
-.spectrum-key i { display: inline-block; width: 0.8rem; height: 0.68rem; flex-shrink: 0; }
-.key-uv { background: var(--band); border: 1px solid var(--violet); }
-.key-visible { background: var(--ground); border: 1px solid var(--muted); }
-.key-focus { background: var(--violet); border: 1px solid var(--ink); }
+.axis-unit { text-align: center; font-size: .82rem; color: var(--muted); }
 .optical-note { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--muted); }
 .light-pathways { display: grid; gap: 0.8rem; }
 .light-pathways section { padding: 0.8rem 1rem; background: var(--ground); border-left: 3px solid var(--violet); }
@@ -1179,8 +1190,18 @@ article.chapter-article {
   .plate-caption { opacity: 1; }
   .residue::before { outline: 1px solid CanvasText; outline-offset: -1px; }
   .residue.changed::before { outline: 3px double Highlight; outline-offset: 0; }
+  .plate svg {
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --rule: CanvasText;
+    --violet: CanvasText;
+    --unit: Canvas;
+    --band: Canvas;
+    --ground: Canvas;
+    forced-color-adjust: none;
+  }
+  .evidence-axis span::after { forced-color-adjust: none; background: CanvasText; }
   .bar-track { fill: Canvas; }
-  .evidence-bars svg { forced-color-adjust: none; }
   .bar-value { fill: Canvas; stroke: CanvasText; stroke-width: 2px; vector-effect: non-scaling-stroke; }
   .bar-value.treatment { fill: CanvasText; stroke-width: 3px; }
   .slat:focus-within, .slat .stretched-link:focus-visible::after {

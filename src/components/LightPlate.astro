@@ -11,16 +11,17 @@ const ticks = [300, 350, 400, 450, 500];
   <div class="optical-layout">
     <div class="optical-scale">
       <p class="optical-label">EPP-relevant band <strong>400–410 nm</strong><Cite id="langendonk-2015" /></p>
-      <svg viewBox="0 0 480 120" role="img" aria-label="Linear wavelength axis from 300 to 500 nanometres, with the ultraviolet region below 400 and a highlighted band from 400 to 410 nanometres.">
+      <svg viewBox="0 20 480 98" role="img" aria-label="Linear wavelength axis from 300 to 500 nanometres, with the ultraviolet region below 400 and a highlighted band from 400 to 410 nanometres.">
         <rect x={x(300)} y="35" width={x(400)-x(300)} height="34" class="spectrum-uv" />
         <rect x={x(400)} y="35" width={x(500)-x(400)} height="34" class="spectrum-visible" />
         <rect x={x(400)} y="33" width={x(410)-x(400)} height="38" class="spectrum-focus" />
         {ticks.map((nm) => (
-          <g><path d={`M${x(nm)} 74V80`} class="spectrum-tick" /><text x={x(nm)} y="98">{nm}</text></g>
+          <g><path d={`M${x(nm)} 74V80`} class="spectrum-tick" /><text x={x(nm)} y="108">{nm}</text></g>
         ))}
-        <text x="240" y="116">Wavelength (nm)</text>
+        <text x="133" y="61">UV</text>
+        <text x="358" y="61">Visible</text>
       </svg>
-      <div class="spectrum-key"><span><i class="key-uv"></i> Ultraviolet</span><span><i class="key-visible"></i> Visible light</span><span><i class="key-focus"></i> Reported EPP band</span></div>
+      <div class="axis-unit">Wavelength (nm)</div>
       <p class="optical-note">Selected window only, not an absorption or action spectrum; no intensity or safe-exposure threshold is shown.</p>
     </div>
     <div class="light-pathways">

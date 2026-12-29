@@ -18,7 +18,7 @@ const bottom = top + rows.length * row;
 ---
 
 <Plate plateNumber={Astro.props.plateNumber} id="sequence-comparison" class="sequence" title="Two substitutions" caption="Residue comparison">
-  <svg viewBox={`0 0 400 ${bottom + 34}`} role="img" aria-labelledby="seq-title seq-desc">
+  <svg viewBox={`0 0 300 ${bottom + 34}`} role="img" aria-labelledby="seq-title seq-desc">
     <title id="seq-title">α-MSH and [Nle⁴, D-Phe⁷]-α-MSH compared</title>
     <desc id="seq-desc">
       Two chains of thirteen amino acids, side by side. α-MSH reads {alphaMsh.join(', ')}. The altered
@@ -26,34 +26,34 @@ const bottom = top + rows.length * row;
       methionine (Met) becomes norleucine (Nle); at position 7, phenylalanine (Phe) becomes its mirror
       image (D-Phe). Both chains start with an acetyl group and end with an amide.
     </desc>
-    <text class="head" x="90" y="24">α-MSH</text>
-    <text class="sub" x="90" y="44">natural hormone</text>
-    <text class="head" x="310" y="24">NDP-MSH</text>
-    <text class="sub" x="310" y="44">altered peptide</text>
-    <text class="cap" x="90" y="74">Ac</text>
-    <text class="cap" x="310" y="74">Ac</text>
-    <path class="chain" d={`M90 80V${bottom + 4}M310 80V${bottom + 4}`}></path>
+    <text class="head" x="65" y="24">α-MSH</text>
+    <text class="sub" x="65" y="44">natural</text>
+    <text class="head" x="235" y="24">NDP-MSH</text>
+    <text class="sub" x="235" y="44">altered</text>
+    <text class="cap" x="65" y="74">Ac</text>
+    <text class="cap" x="235" y="74">Ac</text>
+    <path class="chain" d={`M65 80V${bottom + 4}M235 80V${bottom + 4}`}></path>
     {
       rows.map((r) => (
         <g class={r.changed ? 'changed' : 'same'}>
-          {r.changed && <rect class="band" x="4" y={r.y - 1} width="392" height={row - 2} />}
-          <rect class="unit" x="50" y={r.y + 4} width="80" height="28" rx="14" />
+          {r.changed && <rect class="band" x="4" y={r.y - 1} width="292" height={row - 2} />}
+          <rect class="unit" x="25" y={r.y + 4} width="80" height="28" rx="14" />
           {r.changed ? (
             <path
               class="unit new"
-              d={`M262 ${r.y + 3}H358L372 ${r.y + 18}L358 ${r.y + 33}H262L248 ${r.y + 18}Z`}
+              d={`M187 ${r.y + 3}H283L297 ${r.y + 18}L283 ${r.y + 33}H187L173 ${r.y + 18}Z`}
             />
           ) : (
-            <rect class="unit" x="270" y={r.y + 4} width="80" height="28" rx="14" />
+            <rect class="unit" x="195" y={r.y + 4} width="80" height="28" rx="14" />
           )}
-          <text class="aa" x="90" y={r.y + 24}>{r.natural}</text>
-          <text class="aa" x="310" y={r.y + 24}>{r.altered}</text>
-          <text class="n" x="200" y={r.y + 24}>{r.n}</text>
+          <text class="aa" x="65" y={r.y + 24}>{r.natural}</text>
+          <text class="aa" x="235" y={r.y + 24}>{r.altered}</text>
+          <text class="n" x="150" y={r.y + 24}>{r.n}</text>
         </g>
       ))
     }
-    <text class="cap" x="90" y={bottom + 20}>NH₂</text>
-    <text class="cap" x="310" y={bottom + 20}>NH₂</text>
+    <text class="cap" x="65" y={bottom + 20}>NH₂</text>
+    <text class="cap" x="235" y={bottom + 20}>NH₂</text>
   </svg>
   <dl class="change-key">
     {rows.filter(r => r.changed).map(r => (
