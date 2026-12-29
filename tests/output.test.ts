@@ -445,7 +445,9 @@ it('keeps first-use order, title punctuation and page metadata intact', () => {
   assert.deepEqual(ids, chapters.find(c => c.slug === 'the-signal')!.data.sources);
   const last = read('chapters/one-name-two-worlds/index.html');
   assert.doesNotMatch(last, /(?:U\.S\.|jabs’\?)<\/a>\./);
-  assert.ok(read('index.html').includes('property="og:image:alt" content="' + site.description + '"'));
+  const home = read('index.html');
+  assert.ok(home.includes('name="description" content="' + site.description + '"'));
+  assert.ok(home.includes('property="og:image:alt" content="A history of light. Sunlight through blinds falls across an open hand."'));
   assert.match(read('chapters/what-came-next/index.html'), /class="bar-value" width="14"/);
   const about = read('about/index.html').split('id="corrections"')[1]!.split('</p>')[0]!;
   assert.equal(about.includes('mailto:' + site.corrections), Boolean(site.corrections));
