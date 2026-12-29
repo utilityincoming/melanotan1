@@ -140,7 +140,7 @@ it('draws both sequences correctly, differing at positions 4 and 7 only', () => 
   assert.deepEqual(drawn, alphaMsh.flatMap((r, i) => [r, afamelanotide[i]]));
 });
 
-it('uses the Horizon identity and a residue index derived from the two sequences', () => {
+it('uses the Eclipse identity and a residue index derived from the two sequences', () => {
   const home = read('index.html');
   assert.ok(read('atlas/index.html').includes('/brand/horizon.svg'));
   assert.ok(!home.includes('/brand/horizon.svg'));
@@ -154,7 +154,11 @@ it('uses the Horizon identity and a residue index derived from the two sequences
   }
   assert.ok(existsSync(join(dist, 'brand/horizon.svg')));
   assert.equal(read('brand/mark.svg'), read('favicon.svg'));
-  assert.ok(home.includes('sizes="28px"'));
+  const path = read('favicon.svg').match(/ d="([^"]+)"/)?.[1];
+  assert.ok(path && read('brand/eclipse-light.svg').includes(path));
+  assert.ok(home.includes(path));
+  assert.match(home, /href="\/brand\/eclipse-light.svg"[^>]*prefers-color-scheme: dark/);
+  assert.equal(readFileSync(join(dist, 'apple-touch-icon.png')).readUInt32BE(16), 180);
   for (const width of [56, 112]) {
     const png = readFileSync(join(dist, 'brand/mark-' + width + '.png'));
     assert.equal(png.readUInt32BE(16), width);
@@ -443,7 +447,9 @@ it('keeps first-use order, title punctuation and page metadata intact', () => {
   assert.deepEqual(ids, chapters.find(c => c.slug === 'the-signal')!.data.sources);
   const last = read('chapters/one-name-two-worlds/index.html');
   assert.doesNotMatch(last, /(?:U\.S\.|jabs’\?)<\/a>\./);
-  assert.ok(read('index.html').includes('property="og:image:alt" content="' + site.description + '"'));
+  const home = read('index.html');
+  assert.ok(home.includes('name="description" content="' + site.description + '"'));
+  assert.ok(home.includes('property="og:image:alt" content="A history of light. Sunlight through blinds falls across an open hand."'));
   assert.match(read('chapters/what-came-next/index.html'), /class="bar-value" width="14"/);
   const about = read('about/index.html').split('id="corrections"')[1]!.split('</p>')[0]!;
   assert.equal(about.includes('mailto:' + site.corrections), Boolean(site.corrections));

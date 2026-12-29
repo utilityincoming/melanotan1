@@ -49,7 +49,7 @@
   --plate-body: var(--unit);
   --plate-rule: var(--rule);
   --body: 'Literata Variable', Georgia, serif;
-  --wordmark-weight: 650;
+  --wordmark-weight: 740;
   --display: 'Archivo Variable', 'Arial Narrow', Arial, sans-serif;
   --measure: 35.5rem;
   --gutter: clamp(1.25rem, 5vw, 4rem);
@@ -198,14 +198,14 @@ h2 {
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.35rem;
   color: var(--ink);
   font-weight: var(--wordmark-weight);
   font-size: 1.25rem;
   letter-spacing: -0.04em;
   text-decoration: none;
 }
-.wordmark img {
+.wordmark svg {
   display: block;
   width: 28px;
   height: 28px;
@@ -452,6 +452,7 @@ figcaption {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.residue::before { align-self: end; }
 .residue span { white-space: nowrap; }
 .residue::before {
   content: '';
@@ -465,8 +466,7 @@ figcaption {
 }
 .residue.changed::before {
   background: var(--violet);
-  outline: 1px solid var(--violet);
-  outline-offset: 2px;
+  height: 0.7rem;
 }
 
 /* Chapter list: published slats admit light; drafts remain visible but inert. */
