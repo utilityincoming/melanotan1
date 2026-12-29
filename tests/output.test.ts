@@ -611,3 +611,32 @@ it('overlays only matched receptor traces and preserves deposited coordinates', 
     assert.ok(pair.includes('stroke-dasharray') && pair.includes('4 Nle · 7 D-Phe'));
   }
 });
+
+it('reports receptor neighbours for each peptide and separates shared contacts', () => {
+  const html = read('atlas/index.html');
+  assert.equal(html.match(/data-neighbours="/g)?.length, 6);
+  assert.equal(html.match(/data-comparison="/g)?.length, 3);
+  assert.ok(html.includes('id="contact-method"'));
+  const contacts = JSON.parse(readFileSync(join(root, 'src/data/structure-contacts.json'), 'utf8'));
+  for (const [id, counts] of Object.entries({
+    '7F4D': [6,8], '7F4F': [3,7], '7F53': [3,6], '7F54': [3,6], '7PIV': [3,6], '8INR': [6,5],
+  })) {
+    const single = html.split('data-neighbours="' + id + '"')[1].split('</details>')[0];
+    for (const [index, n] of [4,7].entries()) {
+      const residues: string[] = contacts[id][n];
+      assert.equal(new Set(residues).size, counts[index]);
+      assert.ok(single.includes(residues.join(', ')));
+    }
+  }
+  for (const [a,b] of [['7F4D','7F4F'],['7F53','7F54'],['7F53','7PIV']]) {
+    const pair = html.split('data-comparison="' + b + '"')[1].split('</details>')[0];
+    const lists = [...pair.matchAll(/<dd\b[^>]*>([^<]*)<\/dd>/g)].map(m => m[1]);
+    assert.equal(lists.length, 6);
+    for (const [i,n] of [4,7].entries()) {
+      const [shared, first, second] = lists.slice(i*3,i*3+3).map(s => s === 'None' ? [] : s.split(', '));
+      assert.deepEqual([...shared,...first].sort(), [...contacts[a][n]].sort());
+      assert.deepEqual([...shared,...second].sort(), [...contacts[b][n]].sort());
+      assert.ok(first.every(r => !second.includes(r)));
+    }
+  }
+});
