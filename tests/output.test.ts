@@ -70,6 +70,29 @@ it('gives every page a title, a description, a social image and one h1', () => {
   }
 });
 
+it('loads the stable external theme and names every table column', () => {
+  const css = read('theme.css');
+  for (const marker of ['Literata Variable', 'Archivo Variable', '.opening-visual', '.site-header', '.slat']) {
+    assert.ok(css.includes(marker), marker);
+  }
+  for (const page of pages) {
+    const html = read(page);
+    const links = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(m => m[0]);
+    assert.equal(links.filter(link => link.includes('href="/theme.css"')).length, 1, page);
+    for (const link of links) {
+      const file = link.match(/href="\/([^"]+)"/)?.[1];
+      assert.ok(file && existsSync(join(dist, file)), page + ' ' + link);
+    }
+    for (const [table] of html.matchAll(/<table\b[^]*?<\/table>/g)) {
+      const headers = [...table.matchAll(/<th\b[^>]*>([^]*?)<\/th>/g)];
+      assert.ok(headers.length && headers.every(m => m[1]!.replace(/<[^>]+>/g, '').trim()), page);
+      for (const [row] of table.matchAll(/<tr\b[^]*?<\/tr>/g)) {
+        assert.equal(row.match(/<t[hd]\b/g)?.length, headers.length, page);
+      }
+    }
+  }
+});
+
 it('ships one script, the analytics loader, and nothing inline or third-party', () => {
   const scripts = globSync('**/*.js', { cwd: dist }).map(f => f.replaceAll('\\', '/'));
   assert.equal(scripts.length, 1, scripts.join(', '));

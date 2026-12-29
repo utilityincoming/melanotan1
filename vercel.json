@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "trailingSlash": true,
+  "rewrites": [
+    { "source": "/_astro/Base.:hash([a-zA-Z0-9_-]+).css", "destination": "/theme.css" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -24,6 +27,14 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate, no-transform" }
       ]
+    },
+    {
+      "source": "/theme.css",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate, no-transform" }]
+    },
+    {
+      "source": "/_astro/(.*).css",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate, no-transform" }]
     },
     {
       "source": "/references.json",
