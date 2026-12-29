@@ -457,7 +457,7 @@ it('connects each explorer row to a verified record and its published uses', () 
   }[];
   const seen = new Set<string>();
   for (const row of section.matchAll(/<li\b[^>]*>(.*?)<\/li>/gs)) {
-    const [record, ...uses] = [...row[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+    const [record, ...uses] = [...row[1].split('<aside')[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
     const id = record.split('/references/#ref-')[1];
     const ref = refs.find(r => r.id === id);
     assert.ok(ref?.verified && !seen.has(id) && uses.length, id);
@@ -482,4 +482,25 @@ it('keeps the EPP study designs, published medians and regulatory notes together
   }
   assert.ok(comparison.includes('#ref-langendonk-2015'));
   assert.ok(comparison.includes('/chapters/approval/#epp-trial-comparison'));
+});
+
+it('separates journal, sponsor, registry and unreported trial outcomes', () => {
+  const html = read('references/index.html').split('id="evidence"')[1].split('</section>')[0];
+  const reports = [...html.matchAll(/<li\b[^>]*data-report="([^"]+)"[^>]*>(.*?)<\/li>/gs)];
+  assert.equal(reports.length, 7);
+  assert.equal(html.match(/name="report"/g)?.length, 5);
+  const expected = [
+    ['01430195', 'paper', '#ref-lim-2015', '48.64%'],
+    ['04525157', 'registry', '15 participants', 'no comparison group'],
+    ['06109649', 'company', '#ref-clinuvel-cuv105-2026', 'no statistically significant difference'],
+    ['04704713', 'registry', '0.25', '0.47'],
+    ['04425746', 'registry', 'diary data', 'zero participants'],
+    ['00829192', 'missing', 'planned participants', 'No results were posted'],
+    ['05854784', 'registry', 'six participants', '+2.5'],
+  ];
+  for (const [id, kind, source, result] of expected) {
+    const row = reports.find(r => r[2].includes('#ref-nct' + id));
+    assert.ok(row && row[1] === kind && row[2].includes(source) && row[2].includes(result), id);
+    assert.ok(html.includes('value="' + kind + '"'));
+  }
 });
