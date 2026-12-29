@@ -1,4 +1,6 @@
 ---
+import { site } from '../config.ts';
+import { citationMetadata } from '../lib/provenance.ts';
 import { z } from 'astro/zod';
 import Base from '../layouts/Base.astro';
 import Cite from '../components/Cite.astro';
@@ -11,31 +13,45 @@ const { lastChecked } = z.object({ lastChecked: z.iso.date() }).parse({
   lastChecked: '2026-12-28',
 });
 Astro.locals.citations = comparisonSources;
+const title = 'Melanotan-1 vs afamelanotide: names, structure and approval';
+const description = 'Why melanotan-1 and afamelanotide name the same peptide, how melanotan-II differs and what the US approval of Scenesse covers.';
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url,
+  name: title, description, inLanguage: 'en',
+  isPartOf: { '@id': site.url + '/#website' },
+  citation: comparisonSources.map(id => citationMetadata(getReference(id), site.url)),
+};
 ---
-<Base noindex title="Melanotan-1 and afamelanotide · melanotan-1"
-  description="What the research name melanotan-1 means, what the name afamelanotide identifies and which product the approval covers.">
+<Base title={title} description={description} jsonLd={jsonLd}>
   <article>
     <header class="chapter-head">
-      <p class="chapter-num">Editorial draft · awaiting review</p>
       <h1>Melanotan-1 and afamelanotide</h1>
       <p class="checked">Last checked against its sources on <time datetime={lastChecked}>{longDate(new Date(lastChecked))}</time></p>
     </header>
-    <section class="prose" aria-label="Draft for editorial review">
+    <div class="prose">
+      <p>Melanotan-1 was the research name for the peptide now called afamelanotide. Scenesse is the name of a particular implant containing it.<Cite id="pubchem-afamelanotide ema-assessment-2014 fda-label-2024" /></p>
       <table>
         <thead><tr><th scope="col">Same molecule</th><th scope="col">Different product</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>Melanotan-1 was the research name. Afamelanotide is the generic name for that molecule.<Cite id="pubchem-afamelanotide" /></td>
-            <td>Scenesse is an implant containing afamelanotide. Its US approval concerns adults with EPP.<Cite id="fda-label-2024" /></td>
-          </tr>
-          <tr>
-            <td>The name identifies a particular amino acid sequence.<Cite id="pubchem-afamelanotide" /></td>
-            <td>A tanning product labelled melanotan-1 cannot be identified as that implant by its name. Australia’s regulator has warned about such products.<Cite id="tga-melanotan-2025" /></td>
-          </tr>
-        </tbody>
+        <tbody><tr>
+          <td>Melanotan I and NDP-MSH are names used for afamelanotide in the literature.<Cite id="pubchem-afamelanotide ema-assessment-2014" /></td>
+          <td>A tanning product labelled melanotan-1 cannot be identified as Scenesse from that label. Australia’s regulator has warned about products sold under this name.<Cite id="tga-melanotan-2025" /></td>
+        </tr></tbody>
       </table>
-      <a href="/chapters/one-name-two-worlds/">Read chapter 9</a>
-    </section>
+      <nav class="index-links" aria-label="Questions about the names">
+        <a href="#sequence">NDP-MSH</a><a href="#melanotan-ii">Melanotan-II</a>
+        <a href="#approval">US approval</a><a href="#sources">Sources</a>
+      </nav>
+      <h2 id="sequence">What does NDP-MSH mean?</h2>
+      <p>The longer name, [Nle⁴, D-Phe⁷]-α-MSH, tells you where to look. At position four, norleucine replaces methionine. At position seven, the D form of phenylalanine replaces the L form.<Cite id="ema-assessment-2014" /></p>
+      <p><a href="/atlas/#sequence-comparison">Compare the thirteen positions</a> or read <a href="/chapters/two-substitutions/">how the substitutions were found</a>.</p>
+      <h2 id="melanotan-ii">Is melanotan-II another name for afamelanotide?</h2>
+      <p>No. Afamelanotide has a linear chain of thirteen amino acids. Melanotan-II is a shorter peptide with a ring in its structure.<Cite id="pubchem-afamelanotide dorr-1996" /></p>
+      <p><a href="/chapters/two-melanotans/#melanotan-topology">See the two structures side by side</a>.</p>
+      <h2 id="approval">What did the FDA approve?</h2>
+      <p>The US indication for Scenesse is to increase the time adults with <a href="/glossary/#epp">erythropoietic protoporphyria (EPP)</a> can spend in light without pain. It applies to adults who have had phototoxic reactions from EPP.<Cite id="fda-label-2024" /></p>
+      <p><a href="/chapters/approval/#epp-trial-comparison">Read the trial results</a> or follow <a href="/chapters/one-name-two-worlds/">how the name came to be used for tanning products</a>.</p>
+    </div>
     <section class="sources" aria-labelledby="sources">
       <h2 id="sources">Sources</h2>
       <ol>{comparisonSources.map(id => <ReferenceItem reference={getReference(id)} showType />)}</ol>
