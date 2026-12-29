@@ -200,7 +200,14 @@ it('links chapter contents and navigates between published chapters, skipping dr
     assert.ok(html.includes('href="/" aria-current="location"'), c.slug);
     const contents = html.match(/<nav class="chapter-contents"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(contents, c.slug);
-    assert.match(contents, /href="#sources"/);
+    assert.match(contents, /href="\/#chapters">All chapters<\/a>/);
+    const mobile = contents.match(/<details class="contents-mobile">\s*<summary>In this chapter<\/summary>\s*(<ul>[^]*?<\/ul>)/)?.[1];
+    const rail = contents.match(/<div class="contents-rail">[^]*?(<ul>[^]*?<\/ul>)/)?.[1];
+    assert.ok(mobile, c.slug);
+    assert.equal(mobile, rail, c.slug);
+    const headings = [...html.matchAll(/<h2 id="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual([...mobile.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), headings, c.slug);
+    assert.ok(mobile.includes(`href="#sources">Sources (${(c.data.sources as string[]).length})`), c.slug);
     const previous = published[i - 1];
     const next = published[i + 1];
     assert.equal(html.includes('rel="prev"'), Boolean(previous));

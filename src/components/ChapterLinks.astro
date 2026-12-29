@@ -1,0 +1,11 @@
+---
+interface Props {
+  sections: { slug: string; text: string }[];
+  sourceCount: number;
+}
+const { sections, sourceCount } = Astro.props;
+---
+<ul>
+  {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+  <li><a href="#sources">Sources ({sourceCount})</a></li>
+</ul>
