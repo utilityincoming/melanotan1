@@ -528,3 +528,21 @@ it('pairs each approval with the correct event and two original documents', () =
     }
   }
 });
+
+it('compares three residue sequences with separate recognition and structural marks', () => {
+  const html = read('atlas/index.html');
+  const block = html.split('id="compare-peptides"')[1].split('</section>')[0];
+  assert.equal(block.match(/name="peptide-focus"/g)?.length, 2);
+  const rows = [...block.matchAll(/<article\b[^>]*>(.*?)<\/article>/gs)];
+  assert.equal(rows.length, 3);
+  for (const [i, seq] of [alphaMsh, afamelanotide, melanotanII].entries()) {
+    const cells = [...rows[i][1].matchAll(/<span([^>]*)>([^<]+)<\/span>/g)];
+    assert.deepEqual(cells.map(c => c[2]), [...seq]);
+    assert.deepEqual(cells.filter(c => c[1].includes('core')).map(c => c[2]),
+      ['His', i ? 'D-Phe' : 'Phe', 'Arg', 'Trp']);
+    assert.deepEqual(cells.filter(c => c[1].includes('change')).map(c => c[2]),
+      [[], ['Nle', 'D-Phe'], ['Asp', 'Lys']][i]);
+  }
+  for (const id of ['al-obeidi-1989', 'dorr-1996', 'wessells-2000'])
+    assert.ok(html.includes('id="ref-' + id + '"'));
+});

@@ -1,0 +1,59 @@
+---
+import Cite from './Cite.astro';
+import { alphaMsh, afamelanotide, melanotanII } from '../data/sequences.ts';
+
+const peptides = [
+  { name: 'α-MSH', sequence: alphaMsh, core: 5, changes: [] as number[],
+    note: 'The natural linear peptide has methionine at position 4 and L-phenylalanine at position 7.' },
+  { name: 'Melanotan I (afamelanotide)', sequence: afamelanotide, core: 5, changes: [4, 7],
+    note: 'The chain stays linear. Norleucine replaces methionine at position 4. At position 7 the phenylalanine changes from the L to the D form.' },
+  { name: 'Melanotan II', sequence: melanotanII, core: 2, changes: [2, 7],
+    note: 'A bond between the side chains of Asp and Lys closes a ring. The first residue, Nle, lies outside it.' },
+];
+---
+<section class="atlas-section" aria-labelledby="compare-peptides">
+  <div class="atlas-section-head">
+    <h2 id="compare-peptides">Three related peptides</h2>
+    <a href="/chapters/two-melanotans/#melanotan-topology">See the ring</a>
+  </div>
+  <fieldset>
+    <legend>Highlight in each sequence</legend>
+    <label><input type="radio" name="peptide-focus" value="core" checked /> Recognition sequence</label>
+    <label><input type="radio" name="peptide-focus" value="changes" /> Substitutions and ring closure</label>
+    <p class="core-note">Read from His to Trp. Both analogues have D-Phe where α-MSH has Phe.</p>
+    <p class="change-note">Use α-MSH as the reference. The marks show the two substitutions in Melanotan I and the two residues joined in Melanotan II.</p>
+    {peptides.map(p => (
+      <article>
+        <h3>{p.name} <small>{p.sequence.length} residues</small></h3>
+        <div class="chain">
+          {p.sequence.map((residue, i) => <span class:list={{ core: i >= p.core && i < p.core + 4, change: p.changes.includes(i + 1) }}>{residue}</span>)}
+        </div>
+        <p>{p.note}</p>
+      </article>
+    ))}
+  </fieldset>
+  <p>Only residues are shown. The terminal groups are omitted.<Cite id="todorovic-2016 al-obeidi-1989 dorr-1996" /></p>
+  <h3>Receptor activity</h3>
+  <p>In laboratory assays, α-MSH and afamelanotide each activated mouse MC1R, MC3R, MC4R and MC5R.<Cite id="todorovic-2016" /> The US label describes afamelanotide as acting predominantly at MC1R.<Cite id="fda-label-2019" /> Melanotan II activates several melanocortin receptors.<Cite id="wessells-2000" /> These sources do not establish a potency ranking in people.</p>
+</section>
+<style>
+  fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 1rem 0; font: 1rem/1.5 var(--display); }
+  legend, h3 { font: 650 1.05rem/1.4 var(--display); padding: 0; }
+  label { display: inline-flex; min-height: 44px; align-items: center; gap: .45rem; margin-right: 1rem; cursor: pointer; font-size: .92rem; }
+  input { margin: 0; accent-color: var(--violet); }
+  input:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  article { border-top: 1px solid var(--rule); padding-block: 1rem; }
+  h3 { margin: 0; }
+  small { color: var(--muted); font-weight: 400; margin-left: .5rem; }
+  .chain { display: flex; flex-wrap: wrap; gap: .25rem; margin-block: .65rem; }
+  span { padding: .28rem .4rem; background: var(--band); font-size: .88rem; }
+  fieldset p { margin: .45rem 0; font-size: .94rem; }
+  @media screen {
+    fieldset:has([value="core"]:checked) .change-note,
+    fieldset:has([value="changes"]:checked) .core-note { display: none; }
+    fieldset:has([value="core"]:checked) .core,
+    fieldset:has([value="changes"]:checked) .change {
+      color: var(--violet); font-weight: 700; text-decoration: underline; text-underline-offset: .2em;
+    }
+  }
+</style>
