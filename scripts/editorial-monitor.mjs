@@ -1,4 +1,4 @@
-import { evidence } from './evidence.mjs';
+import { evidence, registryBaseline } from './evidence.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
 
@@ -135,23 +135,45 @@ export async function monitor(offline = false) {
   let coverage;
   if (!offline) {
     const path = 'trial-status.json';
-    const baseline = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+    const cache = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+    const snapshot = JSON.parse(readFileSync(new URL('./registry-snapshot.json', import.meta.url), 'utf8'));
+    const { baseline, restored, seeded } = registryBaseline(records, snapshot.statuses, cache);
+    console.log('Registry baseline', { restored, seeded, snapshotUTC: snapshot.observedOn });
     const { next, counts } = await evidence(records, baseline, report);
     coverage = counts;
+    const expected = {
+      pubmed: records.filter(r => r.pmid).length,
+      crossref: records.filter(r => r.doi).length,
+      trials: records.filter(r => r.type === 'trial').length,
+    };
+    console.log('Expected metadata lookups', expected);
+    for (const [service, total] of Object.entries(expected)) {
+      if (total && !counts[service]) report(service, 'no metadata coverage');
+    }
     writeFileSync(path, JSON.stringify(next, null, 2));
   }
   const redirectsResolved = [...results.values()].filter(r => r.state === 'reachable' && r.hops.length).length;
+  const noticeKinds = {};
+  const papers = new Set();
   const categories = {};
   for (const f of findings) {
     const key = typeof f.issue === 'string' ? 'integrity' : f.issue.state;
     categories[key] = (categories[key] || 0) + 1;
+    if (key === 'notice') {
+      papers.add(f.target);
+      const kind = String(f.issue.kind).toLowerCase();
+      const group = kind.includes('retract') ? 'retraction'
+        : kind.includes('concern') ? 'concern'
+        : /erratum|correct|corrigendum/.test(kind) ? 'correction' : 'other';
+      noticeKinds[group] = (noticeKinds[group] || 0) + 1;
+    }
     const record = records.find(r => r.id === f.target);
     if (record) {
       f.url = record.url;
       f.pages = record.referencedIn.map(use => use.path);
     }
   }
-  const summary = { coverage, redirectsResolved, categories, today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
+  const summary = { coverage, noticeKinds, affectedRecords: papers.size, redirectsResolved, categories, today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
   console.log(summary);
   if (!offline && !process.argv.includes('--summary-only')) {
     writeFileSync('editorial-report.json', JSON.stringify({ ...summary, findings }, null, 2), { mode: 0o600 });

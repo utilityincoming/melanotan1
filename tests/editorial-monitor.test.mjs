@@ -75,3 +75,27 @@ it('compares only matching records and preserves the last status during outages'
   assert.equal(result.next[id], 'RECRUITING');
   assert.equal(gaps[0].state, 'incomplete');
 });
+
+import { registryBaseline } from '../scripts/evidence.mjs';
+
+it('uses cached observations first and falls back per study without inventing a new status', () => {
+  const records = ['nct00000001', 'nct00000002', 'nct00000003'].map(id => ({ id, type: 'trial' }));
+  const seed = { NCT00000001: 'RECRUITING', NCT00000002: 'COMPLETED', NCT00000004: 'UNKNOWN' };
+  const cache = { NCT00000001: 'TERMINATED', NCT00000002: '' };
+  assert.deepEqual(registryBaseline(records, seed, cache), {
+    restored: 1, seeded: 1, baseline: { NCT00000001: 'TERMINATED', NCT00000002: 'COMPLETED' },
+  });
+  assert.equal(registryBaseline(records, seed, {}).seeded, 2);
+});
+
+it('binds the dated fallback to the cited ClinicalTrials.gov records', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { references } = await import('../src/data/references.ts');
+  const snapshot = JSON.parse(readFileSync(new URL('../scripts/registry-snapshot.json', import.meta.url), 'utf8'));
+  const studies = references.filter(r => r.type === 'trial');
+  assert.equal(age(snapshot.observedOn, snapshot.observedOn), 'current');
+  assert.equal(registryBaseline(studies, snapshot.statuses, {}).seeded, 9);
+  for (const id of Object.keys(snapshot.statuses)) {
+    assert.ok(studies.some(r => r.id.toUpperCase() === id && r.url.endsWith('/' + id)));
+  }
+});

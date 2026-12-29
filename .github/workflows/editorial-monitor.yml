@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/editorial-monitor.mjs'
       - 'scripts/evidence.mjs'
+      - 'scripts/registry-snapshot.json'
       - 'scripts/editorial-recipient.pem'
       - 'tests/editorial-monitor.test.mjs'
       - '.github/workflows/editorial-monitor.yml'

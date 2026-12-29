@@ -8,9 +8,9 @@ Run npm ci and npm run build with Node 24 and Python 3 available as python. Run 
 
 * Compare coverage with the cited inventory. Missing identifiers require manual review. Incomplete lookups are inconclusive. A reachable URL establishes no scientific conclusion.
 * Check the original article against each PubMed or Crossref notice before revising copy. Related notices may appear in both indexes. Only incoming updates are considered. A notice is a review request, not an automatic withdrawal.
-* ClinicalTrials.gov statuses are compared with the last successful observation for the same NCT ID. Only public statuses go into the Actions cache. A cold or evicted cache starts a baseline (initial count). An unavailable study preserves its previous status. Changes between observations can be missed. A status change says nothing about efficacy.
+* ClinicalTrials.gov statuses are compared with the last successful observation for the same NCT ID. Only public statuses go into the Actions cache. If a cached ID is absent, use its dated public observation from scripts/registry-snapshot.json. The seeded count indicates comparisons against that older observation, which may repeat alerts after eviction. Only previously unseen IDs start a baseline (initial count). An unavailable study preserves its previous status. Changes between observations can be missed. A status change says nothing about efficacy.
 * Validate missing responses manually. The monitor retries 404 and 410 responses, follows at most five HTTPS redirects on the same host or approved publishing hosts, and reports restricted or unapproved destinations separately. An HTTP 200 landing page may still be a challenge page.
-* Production drift, invalid or overdue dates, persistent missing links, invalid targets, notices and trial changes fail the job for review. Other exceptions appear in aggregate counts. Actions uses --summary-only and never writes or uploads a findings report.
+* Loss of all expected lookups for any one metadata service, production drift, invalid or overdue dates, persistent missing links, invalid targets, notices and trial changes fail the job for review. Other exceptions appear in aggregate counts. Actions uses --summary-only and never writes or uploads a findings report.
 
 ## Local queue
 
