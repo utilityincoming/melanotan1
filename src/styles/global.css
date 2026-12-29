@@ -418,6 +418,7 @@ figcaption {
   background: var(--shade);
 }
 .slat {
+  position: relative;
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr);
   gap: 0 0.8rem;
@@ -447,7 +448,6 @@ figcaption {
   font-size: 0.8rem;
 }
 .slat.open {
-  position: relative;
   background: var(--light);
   color: var(--on-light);
   border-bottom-color: var(--rule);
@@ -476,12 +476,12 @@ figcaption {
   width: 1.1em;
   height: 1.1em;
 }
-.slat.open a::after {
+.slat .stretched-link::after {
   content: '';
   position: absolute;
   inset: 0;
 }
-.slat.open a:focus-visible {
+.slat .stretched-link:focus-visible {
   outline: none;
 }
 .slat.open:focus-within {
@@ -957,4 +957,17 @@ article .sources {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.slat:not(.open) a { color: inherit; }
+.slat:not(.open):focus-within { outline: 3px solid var(--shade-text); outline-offset: -5px; }
+.slat:not(.open) p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }

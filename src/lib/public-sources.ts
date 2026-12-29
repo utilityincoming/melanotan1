@@ -5,7 +5,7 @@ import { allChapters, chapterPath } from './chapters.ts';
 import { usageIndex } from './provenance.ts';
 
 export async function publicSourceUsage() {
-  const chapters = (await allChapters()).filter((c) => !c.data.draft);
+  const chapters = (await allChapters()).filter((c) => c.data.status === 'published');
   return usageIndex(references, [
     { path: '/', title: 'Overview', sources: ['sawyer-1980'] },
     ...chapters.map((c) => ({ path: chapterPath(c) + '#sources', title: c.data.title, sources: c.data.sources })),

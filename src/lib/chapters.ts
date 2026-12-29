@@ -9,7 +9,7 @@ export async function allChapters(): Promise<Chapter[]> {
 
 /** Chapters that get a page. Drafts are visible in `astro dev` and never in a build. */
 export async function visibleChapters(): Promise<Chapter[]> {
-  return (await allChapters()).filter((c) => !c.data.draft || import.meta.env.DEV);
+  return (await allChapters()).filter((c) => c.data.status === 'published' || import.meta.env.DEV);
 }
 
 export const chapterPath = (c: Chapter) => `/chapters/${c.id}/`;

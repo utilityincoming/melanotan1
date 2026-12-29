@@ -15,7 +15,7 @@ import {
 
 export async function getStaticPaths() {
   const visible = await visibleChapters();
-  const published = visible.filter((c) => !c.data.draft);
+  const published = visible.filter((c) => c.data.status === 'published');
   return visible.map((chapter) => {
     const previous = published.findLast((c) => c.data.number < chapter.data.number);
     const next = published.find((c) => c.data.number > chapter.data.number);
@@ -63,7 +63,7 @@ const neighbors = [
   title={`${data.title} · melanotan-1`}
   description={data.description}
   type="article"
-  noindex={data.draft}
+  noindex={data.status === 'draft'}
   jsonLd={jsonLd}
   published={published}
   modified={lastChecked}

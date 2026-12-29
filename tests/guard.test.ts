@@ -39,7 +39,7 @@ function chapter({
     'number: 3',
     'title: Sample',
     description === null ? '# no description' : `description: ${description}`,
-    `draft: ${draft}`,
+    `status: ${draft ? 'draft' : 'published'}`,
     'published: 2026-12-28',
     'lastChecked: 2026-12-28',
     `sources: [${sources.join(', ')}]`,
@@ -219,10 +219,10 @@ describe('check 5: description', () => {
   });
 });
 
-it('ignores drafts, and treats a missing draft field as a draft', () => {
+it('ignores drafts, and treats a missing status field as a draft', () => {
   const bad = { body: 'inject 1 mg daily', description: null };
   assert.deepEqual(run({ ...bad, draft: true }).problems, []);
-  assert.deepEqual(guardChapter(FILE, chapter(bad).replace('draft: false\n', ''), ctx).problems, []);
+  assert.deepEqual(guardChapter(FILE, chapter(bad).replace('status: published\n', ''), ctx).problems, []);
 });
 
 describe('the guard command', () => {
@@ -300,7 +300,7 @@ describe('source registry integrity', () => {
 describe('release integrity', () => {
   it('rejects merged chapter metadata even without an opening delimiter', () => {
     assert.deepEqual(chapterMetadataProblems(FILE, chapter()), []);
-    const merged = chapter() + '\ndescription: Another draft\ndraft: false\npublished: 2026-12-27\nsources:\n  - good\n---\n';
+    const merged = chapter() + '\ndescription: Another draft\nstatus: published\npublished: 2026-12-27\nsources:\n  - good\n---\n';
     const problems = chapterMetadataProblems(FILE, merged);
     assert.equal(problems.length, 3);
     assert.ok(problems.every(p => p.check === 'integrity' && p.line > BODY_LINE));

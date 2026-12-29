@@ -23,7 +23,7 @@ it('has nine chapters, and builds pages and sitemap entries only for published o
   const sitemap = read('sitemap.xml');
   const home = read('index.html');
   for (const { slug, data } of chapters) {
-    const live = data.draft === false;
+    const live = data.status === 'published';
     assert.equal(existsSync(join(dist, 'chapters', slug, 'index.html')), live, slug);
     assert.equal(sitemap.includes(`/chapters/${slug}/`), live, slug);
     assert.equal(home.includes(`href="/chapters/${slug}/"`), live, slug);
@@ -32,7 +32,7 @@ it('has nine chapters, and builds pages and sitemap entries only for published o
 });
 
 it('takes sitemap lastmod from lastChecked', () => {
-  for (const { slug, data } of chapters.filter((c) => c.data.draft === false)) {
+  for (const { slug, data } of chapters.filter((c) => c.data.status === 'published')) {
     assert.ok(read('sitemap.xml').includes(`/chapters/${slug}/</loc><lastmod>${data.lastChecked}</lastmod>`));
   }
 });
@@ -143,8 +143,11 @@ it('renders source-linked evidence figures', () => {
 });
 
 it('completes all nine chapter pages', () => {
-  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  assert.ok(read('index.html').includes('9 of 9 published'));
+  assert.deepEqual(chapters.filter(c => c.data.status === 'published').map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const home = read('index.html');
+  assert.ok(home.includes('9 published'));
+  assert.equal(home.match(/class="slat open"/g)?.length, 3);
+  assert.equal(home.match(/class="status">Published/g)?.length, 6);
   const timeline = read('timeline/index.html');
   const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'implant-development', 'first-epp-study', 'epp-pilot', 'fda-import-alert', 'tga-tanning-warning', 'tga-mt2-testing'];
   const positions = events.map(id => timeline.indexOf(`id="event-${id}"`));
@@ -154,7 +157,7 @@ it('completes all nine chapter pages', () => {
 it('rejects repeated chapter metadata and verifies stable, chronological timeline events', () => {
   for (const { slug } of chapters) {
     const source = readFileSync(join(root, 'src/content/chapters', slug + '.mdx'), 'utf8');
-    assert.equal((source.match(/^draft: (true|false)$/gm) ?? []).length, 1, slug);
+    assert.equal((source.match(/^status: (published|draft)$/gm) ?? []).length, 1, slug);
     assert.equal((source.match(/^sources:$/gm) ?? []).length, 1, slug);
   }
   assert.equal(new Set(timeline.map(e => e.id)).size, timeline.length);
@@ -165,7 +168,7 @@ it('rejects repeated chapter metadata and verifies stable, chronological timelin
 });
 
 it('links chapter contents and navigates between published chapters, skipping drafts', () => {
-  const published = chapters.filter((c) => c.data.draft === false).sort((a, b) => Number(a.data.number) - Number(b.data.number));
+  const published = chapters.filter((c) => c.data.status === 'published').sort((a, b) => Number(a.data.number) - Number(b.data.number));
   for (const [i, c] of published.entries()) {
     const html = read(`chapters/${c.slug}/index.html`);
     const contents = html.match(/<nav class="chapter-contents"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
@@ -197,7 +200,7 @@ it('exposes a source-linked molecular atlas without changing chapter publication
   for (const term of ['–CH₂–CH₂–S–CH₃','–CH₂–CH₂–CH₂–CH₃','L-phenylalanine','D-phenylalanine','400–410 nm','not an absorption or action spectrum','not the intact peptide']) {
     assert.ok(html.includes(term), term);
   }
-  for (const {slug} of chapters.filter((c) => c.data.draft)) {
+  for (const {slug} of chapters.filter((c) => c.data.status === 'draft')) {
     assert.ok(!html.includes(`href="/chapters/${slug}/"`), slug);
   }
   const band = /<rect x="([^"]+)" y="33" width="([^"]+)" height="38" class="spectrum-focus"/.exec(html);
@@ -252,7 +255,7 @@ it('adds stable citation metadata and distinct substance identity without clinic
   }
   const html = read('atlas/index.html');
   for (const value of ['16197727','QW68W3J66U','1XCC161YKC','do not imply approval']) assert.ok(html.includes(value));
-  for (const c of chapters.filter((c) => c.data.draft === false)) {
+  for (const c of chapters.filter((c) => c.data.status === 'published')) {
     const article = parse(`chapters/${c.slug}/index.html`);
     assert.equal(article['@id'], site.url + '/chapters/' + c.slug + '/#article');
     assert.deepEqual(article.citation.map((r: {'@id':string}) => r['@id']),
