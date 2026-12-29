@@ -20,6 +20,9 @@ interface Props {
 const { title, description, type = 'website', jsonLd, published, modified, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/social.png', Astro.site).href;
+const pathname = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (href: string) => pathname === href ? 'page'
+  : href === '/' && pathname.startsWith('/chapters/') ? 'location' : undefined;
 const nav = [
   { href: '/', label: 'Chapters' },
   { href: '/atlas/', label: 'Atlas' },
@@ -74,7 +77,7 @@ const nav = [
           {
             nav.map((n) => (
               <li>
-                <a href={n.href} aria-current={Astro.url.pathname === n.href ? 'page' : undefined}>
+                <a href={n.href} aria-current={current(n.href)}>
                   {n.label}
                 </a>
               </li>

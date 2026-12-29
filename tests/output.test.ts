@@ -171,6 +171,7 @@ it('links chapter contents and navigates between published chapters, skipping dr
   const published = chapters.filter((c) => c.data.status === 'published').sort((a, b) => Number(a.data.number) - Number(b.data.number));
   for (const [i, c] of published.entries()) {
     const html = read(`chapters/${c.slug}/index.html`);
+    assert.ok(html.includes('href="/" aria-current="location"'), c.slug);
     const contents = html.match(/<nav class="chapter-contents"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(contents, c.slug);
     assert.match(contents, /href="#sources"/);
