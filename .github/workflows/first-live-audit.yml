@@ -1,0 +1,34 @@
+name: First live editorial audit
+on:
+  push:
+    branches: [codex/first-live-audit-26a7cf7]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 26a7cf74496fe5f6e338ba6bbb0bdc966445c31e
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:output
+      - run: node scripts/editorial-monitor.mjs
+      - if: always()
+        run: |
+          node <<'NODE'
+          const {findings}=require('./editorial-report.json')
+          const counts={}
+          for(const {issue} of findings){
+            const key=typeof issue==='string'?issue:issue.state+' '+(issue.status||'unknown')
+            counts[key]=(counts[key]||0)+1
+          }
+          console.log('Breakdown',JSON.stringify(counts))
+          NODE
