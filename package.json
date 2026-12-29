@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "guard": "node scripts/guard.ts",
     "check": "astro check",
-    "build": "node scripts/guard.ts && astro check && astro build && node scripts/check-links.ts",
+    "build": "node scripts/guard.ts && astro check && astro build && node scripts/eclipse.mjs && node scripts/check-links.ts",
     "preview": "astro preview",
     "test": "node --test tests/guard.test.ts tests/links.test.ts",
     "test:output": "node --test tests/output.test.ts"
