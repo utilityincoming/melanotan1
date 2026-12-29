@@ -1,4 +1,5 @@
 /** Checks the built site. Run `npm run build` first. */
+import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -438,6 +439,25 @@ it('sets one cited sentence apart in chapters 5, 7 and 9 only', () => {
     for (const [, quote] of quotes) {
       assert.match(quote!, /<blockquote[^>]*>\s*<p[^>]*>[^<]+<sup class="cite"><a href="#ref-/);
     }
+  }
+});
+
+it('gives each published chapter a distinct illustration and accessible description', async () => {
+  const images = new Set<string>();
+  const descriptions = new Set<string>();
+  for (const { slug, data } of chapters) {
+    if (data.status !== 'published') continue;
+    const html = read('chapters/' + slug + '/index.html');
+    const alt = html.match(/property="og:image:alt" content="[^"]*AI-generated illustration of ([^"]+)"/)?.[1];
+    assert.ok(alt && !descriptions.has(alt), slug);
+    descriptions.add(alt);
+    // Compare the artwork alone, excluding all type and chapter numbering.
+    const pixels = await sharp(join(dist, 'og', slug + '.png'))
+      .extract({ left: 710, top: 0, width: 490, height: 630 })
+      .resize(16, 16).greyscale().raw().toBuffer();
+    const signature = pixels.toString('hex');
+    assert.ok(!images.has(signature), slug);
+    images.add(signature);
   }
 });
 
