@@ -1,4 +1,5 @@
 ---
+import MolecularHistory from '../components/MolecularHistory.astro';
 import Base from '../layouts/Base.astro';
 import { getReference, shortName } from '../data/references.ts';
 import { statusAsOf, timeline } from '../data/timeline.ts';
@@ -24,6 +25,7 @@ const periods = [...new Set(timeline.map((event) => Math.floor(Number(event.date
       Approvals and results for Scenesse apply to that medicine only. They say nothing about unapproved
       products sold as melanotan-1.
     </p>
+    <MolecularHistory />
     <nav class="index-links" aria-label="Timeline decades">
       {periods.map((decade) => <a href={`#decade-${decade}`}>{decade}s</a>)}
     </nav>

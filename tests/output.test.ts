@@ -330,3 +330,18 @@ it('publishes one canonical comparison with traceable answers and incoming links
     citations.map(id => site.url + '/references/#ref-' + id));
   for (const answer of html.split('<h2 id="').slice(1, 4)) assert.ok(answer.includes('class="cite"'));
 });
+
+it('connects three molecular milestones to dated records and keeps residue counts intact', () => {
+  const html = read('timeline/index.html');
+  const strip = html.split('aria-label="Molecular milestones"')[1]!.split('</nav>')[0]!;
+  for (const [id, count] of [['alpha-msh-structure', 13], ['two-substitutions', 13], ['melanotan-ii', 7]] as const) {
+    const link = strip.split('href="#event-' + id + '"')[1]!.split('</a>')[0]!;
+    assert.ok(link.includes(timeline.find(e => e.id === id)!.date.slice(0, 4)));
+    assert.equal(link.match(/<(circle|polygon) /g)?.length, count);
+  }
+  assert.equal(strip.match(/<polygon /g)?.length, 2);
+  for (const file of ['atlas', 'chapters/two-substitutions']) {
+    const key = read(file + '/index.html').split('class="change-key"')[1]!.split('</dl>')[0]!;
+    assert.deepEqual(key.match(/Position [0-9]+/g), ['Position 4', 'Position 7']);
+  }
+});

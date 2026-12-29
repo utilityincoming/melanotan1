@@ -54,8 +54,20 @@ const bottom = top + rows.length * row;
     <text class="cap" x="90" y={bottom + 20}>NH₂</text>
     <text class="cap" x="310" y={bottom + 20}>NH₂</text>
   </svg>
+  <dl class="change-key">
+    {rows.filter(r => r.changed).map(r => (
+      <div><dt>Position {r.n}</dt><dd>{r.natural} <span aria-hidden="true">&rarr;</span><span class="visually-hidden"> becomes </span> {r.altered}</dd></div>
+    ))}
+  </dl>
   <figcaption>
     The two chains, read from top to bottom. A band and a pointed outline mark the changes, at
     positions 4 and 7. D-Phe is the mirror image of Phe. Ac is an acetyl group and NH₂ an amide; these caps are the same on both.<Cite id="todorovic-2016 fda-label-2019" />
   </figcaption>
 </figure>
+
+<style>
+  .change-key { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 0; font-family: var(--display); }
+  .change-key div { flex: 1 0 8rem; padding-inline-start: .65rem; border-inline-start: 3px solid var(--violet); }
+  dt { color: var(--muted); font-size: .8rem; }
+  dd { margin: 0; font-weight: 640; }
+</style>
