@@ -1046,7 +1046,14 @@ article .sources {
 .neighbors .next { margin-inline-start: auto; text-align: right; }
 
 .opening-title { grid-area: title; min-width: 0; }
-.positioning { margin: 0.85rem 0 0; color: var(--muted); font-size: .85rem; }
+.positioning {
+  max-width: 30rem;
+  margin: 1.1rem 0 0;
+  padding-left: .9rem;
+  border-left: 2px solid var(--violet);
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
+  font-size: 1.05rem;
+}
 
 @media (prefers-contrast: more) {
   :root {
