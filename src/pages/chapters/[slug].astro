@@ -1,4 +1,9 @@
 ---
+import Figure from '../../components/Figure.astro';
+import night from '../../assets/photos/reaching-hand-night.jpg';
+import hand from '../../assets/photos/reaching-hand.jpg';
+import { Image } from 'astro:assets';
+import desert from '../../assets/arizona.png';
 import { chapterArt } from '../../data/chapterArt.ts';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -67,6 +72,15 @@ const jsonLd = {
   citation: data.sources.map((id) => citationMetadata(getReference(id), site.url)),
   ...(site.author && { author: { '@type': 'Person', name: site.author.name, url: site.author.url } }),
 };
+const photograph = {
+  alt: 'Narrow bands of sunlight cross an open palm and forearm, casting a shadow on the wall.',
+  caption: 'Reaching hand',
+  credit: 'Mika Wegelius',
+  sourceUrl: 'https://unsplash.com/photos/Xodzxosar18',
+  licence: 'Unsplash License',
+  licenceUrl: 'https://unsplash.com/license',
+};
+
 const neighbors = [
   { chapter: previous, label: 'Previous published', rel: 'prev' },
   { chapter: next, label: 'Next published', rel: 'next' },
@@ -113,6 +127,14 @@ const neighbors = [
       </div>
     </nav>
     <div class="prose">
+      {chapter.id === 'the-arizona-idea' && (
+        <figure class="desert-print">
+          <Image src={desert} alt="A copper sun above ridges and saguaros in the Arizona desert."
+            widths={[540, 900, 1260]} sizes="(max-width: 720px) 90vw, 640px" format="webp" quality={68} />
+          <figcaption>Arizona · Halftone illustration</figcaption>
+        </figure>
+      )}
+      {chapter.id === 'a-different-patient' && <Figure src={hand} night={night} {...photograph} />}
       <Content components={{ Cite }} />
     </div>
     <section class="sources" aria-labelledby="sources">

@@ -17,3 +17,14 @@ export function chapterArt(slug: string) {
   if (!entry) throw new Error('Missing chapter illustration for ' + slug);
   return { index, description: 'AI-generated illustration of ' + entry[1] + '.' };
 }
+
+/** Keep the contact sheet gutters outside both the social and index crops. */
+export function panel(slug: string, width: number, height: number) {
+  const { index } = chapterArt(slug);
+  const w = Math.floor(width / 3);
+  const h = Math.floor(height / 3);
+  return {
+    left: (index % 3) * w + 5, top: Math.floor(index / 3) * h + 5,
+    width: w - 10, height: h - 10
+  };
+}

@@ -1,7 +1,7 @@
 // Run after Astro copies public assets. Keep the existing social URLs stable.
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { chapterArt } from '../src/data/chapterArt.ts';
+import { panel } from '../src/data/chapterArt.ts';
 import sharp from 'sharp';
 import { parse } from 'yaml';
 
@@ -43,14 +43,7 @@ const sheet = sharp('scripts/art/chapters.png');
 const { width, height } = await sheet.metadata();
 function artwork(slug) {
   if (!slug) return sharp('src/assets/photos/reaching-hand.jpg').modulate({ saturation: 0.6 });
-  const { index } = chapterArt(slug);
-  // Inset all four edges to keep neighboring illustrations out of the crop.
-  const w = Math.floor(width / 3);
-  const h = Math.floor(height / 3);
-  return sheet.clone().extract({
-    left: (index % 3) * w + 5, top: Math.floor(index / 3) * h + 5,
-    width: w - 10, height: h - 10
-  });
+  return sheet.clone().extract(panel(slug, width, height));
 }
 
 async function cover(file, title, number = 0, slug = '') {

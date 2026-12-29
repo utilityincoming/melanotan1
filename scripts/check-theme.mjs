@@ -24,11 +24,12 @@ try {
     }
   }
 
-  for (const path of ['/', '/atlas/', '/chapters/a-different-patient/']) {
+  for (const path of ['/', '/chapters/the-arizona-idea/', '/atlas/', '/chapters/a-different-patient/']) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response?.status(), 200, path);
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [320, 1440]) {
+    for (const width of [320, 768, 1440]) {
+      await page.emulateMedia({ colorScheme: width === 768 ? 'dark' : 'light' });
       await page.setViewportSize({ width, height: 900 });
       const state = await page.evaluate(() => {
         const style = selector => getComputedStyle(document.querySelector(selector));
@@ -48,11 +49,17 @@ try {
       console.log(path, width, state);
       assert.ok(state.loaded && state.shared);
       assert.match(state.body, /Literata/);
-      assert.match(state.heading, /Archivo/);
+      assert.match(state.heading, path === '/' ? /Literata/ : /Archivo/);
       for (const font of ['Literata', 'Archivo']) assert.ok(state.fonts.some(name => name.includes(font)), font);
       assert.equal(state.navigation, 'flex');
       assert.equal(state.overflow, false);
-      if (path === '/') assert.equal(state.split, width === 1440);
+      if (path === '/') {
+        assert.equal(state.split, width === 1440);
+        const columns = await page.locator('.illustrated ol').evaluate(el =>
+          getComputedStyle(el).gridTemplateColumns.split(' ').length);
+        assert.equal(columns, width === 320 ? 1 : width === 768 ? 2 : 3);
+        await page.locator('.frontispiece img').evaluate(img => img.decode());
+      }
     }
   }
 } finally {
