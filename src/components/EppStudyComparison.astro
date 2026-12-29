@@ -1,0 +1,61 @@
+---
+import { referencePath } from '../lib/provenance.ts';
+
+const trials = [
+  { key: 'eu', name: 'Europe', id: 'nct00979745', enrolled: 74, months: 9, end: '15:00', active: '6.0', placebo: '0.8' },
+  { key: 'us', name: 'United States', id: 'nct01605136', enrolled: 94, months: 6, end: '18:00', active: '69.4', placebo: '40.8' },
+];
+---
+<fieldset id="epp-studies">
+  <legend>Compare the EPP trials</legend>
+  <p>Both trials were randomised, double-blind and placebo-controlled. Participants recorded their time in direct sunlight and any pain in a daily diary.</p>
+  <div class="choices">
+    <label><input type="radio" name="epp-view" value="both" checked /> Both trials</label>
+    {trials.map(t => <label><input type="radio" name="epp-view" value={t.key} /> {t.name}</label>)}
+  </div>
+  <p class="scope">Median total hours in direct sunlight without pain, as published in 2015. The diary hours and study lengths differed. Compare the two groups within each trial.</p>
+  <div class="studies">
+    {trials.map(t => (
+      <article class={t.key}>
+        <h3>{t.name}</h3>
+        <a href={referencePath(t.id)}>{t.id.toUpperCase()}</a>
+        <dl>
+          <dt>Enrolled</dt><dd>{t.enrolled} people</dd>
+          <dt>Follow-up</dt><dd>{t.months} months</dd>
+          <dt>Diary hours</dt><dd>10:00 to {t.end}</dd>
+          <dt>Afamelanotide</dt><dd><strong>{t.active} hours</strong></dd>
+          <dt>Placebo</dt><dd><strong>{t.placebo} hours</strong></dd>
+        </dl>
+        {t.key === 'eu'
+          ? <p>European inspectors judged the main results unreliable. <a href={referencePath('ema-assessment-2014')}>EMA assessment</a></p>
+          : <p>The <a href={referencePath('fda-label-2019')}>2019 FDA label</a> gives different medians for the US trial, 64.1 and 40.5 hours respectively.</p>}
+      </article>
+    ))}
+  </div>
+  <div class="links">
+    <a href={referencePath('langendonk-2015')}>Published results (2015)</a>
+    <a href="/chapters/approval/#epp-trial-comparison">How the trials were assessed</a>
+  </div>
+</fieldset>
+<style>
+  fieldset { min-inline-size: 0; margin: 1rem 0; padding: 0; border: 0; }
+  legend { padding: 0; font-weight: 650; font-size: 1.2rem; }
+  p { margin: .6rem 0; font-size: .94rem; }
+  .choices, .links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+  label { display: inline-flex; gap: .4rem; align-items: center; min-height: 44px; cursor: pointer; }
+  input { margin: 0; accent-color: var(--violet); width: 1rem; height: 1rem; }
+  input:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  .scope { color: var(--muted); margin-bottom: 1rem; }
+  .studies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+  article { margin: 0; border-top: 3px solid var(--ink); padding-top: .65rem; }
+  h3 { margin: 0; font-size: 1.1rem; }
+  a, article p { font-size: .88rem; }
+  dl { display: grid; grid-template-columns: 1fr auto; margin: .75rem 0; font-size: .9rem; }
+  dt, dd { margin: 0; padding: .4rem 0; border-top: 1px solid var(--rule); }
+  dd { font-variant-numeric: tabular-nums; text-align: right; }
+  .links { margin: .8rem 0; }
+  @media screen {
+    fieldset:has(input[value="eu"]:checked) .us,
+    fieldset:has(input[value="us"]:checked) .eu { display: none; }
+  }
+</style>
