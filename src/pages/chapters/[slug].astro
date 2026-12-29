@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ChapterLinks from '../../components/ChapterLinks.astro';
 import Cite from '../../components/Cite.astro';
 import ReferenceItem from '../../components/ReferenceItem.astro';
 import { citationMetadata } from '../../lib/provenance.ts';
@@ -100,12 +101,15 @@ const neighbors = [
       }
     </header>
     <nav class="chapter-contents" aria-label="In this chapter">
-      <a class="chapter-catalog" href="/">All chapters</a>
-      <p class="contents-label">In this chapter</p>
-      <ul>
-        {sections.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
-        <li><a href="#sources">Sources ({data.sources.length})</a></li>
-      </ul>
+      <a class="chapter-catalog" href="/#chapters">All chapters</a>
+      <details class="contents-mobile">
+        <summary>In this chapter</summary>
+        <ChapterLinks sections={sections} sourceCount={data.sources.length} />
+      </details>
+      <div class="contents-rail">
+        <p class="contents-label">In this chapter</p>
+        <ChapterLinks sections={sections} sourceCount={data.sources.length} />
+      </div>
     </nav>
     <div class="prose">
       <Content components={{ Cite }} />
