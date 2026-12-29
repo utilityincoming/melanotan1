@@ -24,6 +24,6 @@ Read the notice and each cited passage before adding or revising a decision. Rec
 
 ## Source continuity
 
-Offline runs count cited records with a usable PMID. If an original fails on a live run, the monitor checks PubMed by PMID, or Europe PMC when PubMed is the original. The continuity counts are per record. The probe total counts distinct requested URLs across both passes.
+Offline runs count cited records with an alternate URL. Alongside PMID lookups, the monitor recognises exact ClinicalTrials.gov study URLs matching the NCT identifier, two reviewed US grants and GovInfo Federal Register notices. Their alternatives are the registry JSON record, Google Patents and FederalRegister.gov respectively. The trial API shares the registry host, so it cannot cover a host outage. If an original fails on a live run, the monitor checks PubMed by PMID, or Europe PMC when PubMed is the original. The continuity counts are per record. The probe total counts distinct requested URLs across both passes.
 
 A response establishes HTTP reachability only. In the local report, compare the alternative's title, authors and year with the citation before using it. For HTTPS originals, archiveLookup opens a Wayback calendar manually. The monitor neither visits that calendar nor submits pages for capture. Check the date and contents of any snapshot before citing it. Original findings and exit rules stay in force regardless of alternatives.

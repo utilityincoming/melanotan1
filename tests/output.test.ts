@@ -221,12 +221,19 @@ it('publishes bidirectional source provenance and only public usage paths', () =
   const data = JSON.parse(read('references.json'));
   assert.equal(data.schemaVersion, 1);
   assert.equal(data.source, site.url + '/references/');
-  const refs = data.references as { id: string; verified: boolean; verifiedOn?: string; permalink: string; identifiers: {scheme: string; value: string}[]; referencedIn: {path: string; title: string}[] }[];
+  const refs = data.references as { id: string; url: string; verified: boolean; verifiedOn?: string; permalink: string; identifiers: {scheme: string; value: string}[]; referencedIn: {path: string; title: string}[] }[];
   const index = read('references/index.html');
   assert.equal(new Set(refs.map((r) => r.id)).size, refs.length);
   for (const r of refs) {
     assert.equal(r.permalink, site.url + '/references/#ref-' + r.id);
     assert.ok(index.includes(`id="ref-${r.id}"`));
+    const pmid = r.identifiers.find(i => i.scheme === 'PMID')?.value;
+    if (pmid && r.verified) {
+      const entry = index.split('id="ref-' + r.id + '"')[1].split('</li>')[0];
+      const link = 'href="https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/"';
+      assert.equal(entry.split(link).length - 1, 1, r.id);
+      assert.ok(entry.includes('href="' + r.url + '"'), r.id);
+    }
     if (!r.verified) assert.deepEqual(r.referencedIn, []);
     else assert.match(r.verifiedOn ?? '', /^\d{4}-\d{2}-\d{2}$/);
     for (const use of r.referencedIn) {

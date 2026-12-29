@@ -12,6 +12,9 @@ interface Props {
 
 const { reference: r, anchor = true, showType = false, index = false, usedOn = [] } = Astro.props;
 const identifiers = referenceIdentifiers(r);
+const pubmed = r.verified && r.pmid && new URL(r.url).hostname !== 'pubmed.ncbi.nlm.nih.gov'
+  ? 'https://pubmed.ncbi.nlm.nih.gov/' + r.pmid + '/'
+  : undefined;
 ---
 
 <li id={anchor ? `ref-${r.id}` : undefined}>
@@ -19,7 +22,11 @@ const identifiers = referenceIdentifiers(r);
   <span class="ref-authors">{r.authors.replace(/\.$/, '')}. {r.year}.</span>{' '}
   <a href={r.url}>{r.title}</a>.{' '}
   <span>{r.source}.</span>
-  {identifiers.length > 0 && <span class="ref-identifiers">{identifiers.map(({scheme, value}) => <span>{scheme} {value}</span>)}</span>}
+  {identifiers.length > 0 && <span class="ref-identifiers">
+    {identifiers.map(({scheme, value}) => scheme === 'PMID' && pubmed
+      ? <a href={pubmed}>PMID {value}</a>
+      : <span>{scheme} {value}</span>)}
+  </span>}
   {!r.verified && <strong class="tag"> Not verified, not cited</strong>}
   {r.note && <span class="ref-note">{r.note}</span>}
   {r.verified && <span class="ref-provenance">Recorded check: <time datetime={r.verifiedOn}>{r.verifiedOn}</time></span>}
