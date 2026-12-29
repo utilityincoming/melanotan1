@@ -464,7 +464,7 @@ it('connects each explorer row to a verified record and its published uses', () 
     seen.add(id);
     for (const path of uses) assert.ok(ref.referencedIn.some(u => u.path === site.url + path), path);
   }
-  assert.equal(seen.size, 21);
+  assert.equal(seen.size, 22);
   for (const r of refs.filter(r => r.type === 'trial' && r.referencedIn.length)) assert.ok(seen.has(r.id));
 });
 
@@ -502,5 +502,29 @@ it('separates journal, sponsor, registry and unreported trial outcomes', () => {
     const row = reports.find(r => r[2].includes('#ref-nct' + id));
     assert.ok(row && row[1] === kind && row[2].includes(source) && row[2].includes(result), id);
     assert.ok(html.includes('value="' + kind + '"'));
+  }
+});
+
+it('pairs each approval with the correct event and two original documents', () => {
+  const html = read('references/index.html').split('id="evidence"')[1].split('</section>')[0];
+  assert.equal(html.match(/name="jurisdiction"/g)?.length, 5);
+  const refs = JSON.parse(read('references.json')).references as { id: string; url: string }[];
+  for (const [event, date, first, second] of [
+    ['eu-authorization', '2014-12-22', 'ema-scenesse', 'ema-assessment-2014'],
+    ['us-approval', '2019-10-08', 'fda-approval-letter-2019', 'fda-review-2019'],
+    ['australia-approval', '2020-10-22', 'tga-decision-2020', 'tga-auspar-2021'],
+    ['canada-approval', '2026-07-09', 'health-canada-noc-37875', 'health-canada-monograph-2026'],
+  ]) {
+    const rows = html.split('data-decision="' + event + '"').slice(1).map(s => s.split('</li>')[0]);
+    assert.equal(rows.length, 2);
+    assert.ok(html.includes('value="' + event + '"'));
+    assert.ok(rows[0].includes('datetime="' + date + '"'));
+    assert.ok(rows[0].includes('/timeline/#event-' + event));
+    if (event === 'australia-approval') assert.match(rows[0], /26 October 2020.*18 November 2020/);
+    for (const [i, id] of [first, second].entries()) {
+      const url = refs.find(r => r.id === id)!.url;
+      assert.ok(rows[i].includes('#ref-' + id));
+      assert.ok(rows[i].replaceAll('&amp;', '&').includes('href="' + url + '"'));
+    }
   }
 });

@@ -1,4 +1,5 @@
 ---
+import { approvals } from '../data/approvals.ts';
 import { reportTypes, trialReports } from '../data/trial-reports.ts';
 import EppStudyComparison from './EppStudyComparison.astro';
 import { getReference } from '../data/references.ts';
@@ -8,7 +9,7 @@ interface Props {
   usages: Map<string, { path: string; title: string }[]>;
 }
 const { usages } = Astro.props;
-const topics: { reports?: boolean; title: string; rows: [string, string][] }[] = [
+const topics: { regulatory?: boolean; reports?: boolean; title: string; rows: [string, string][] }[] = [
   { title: 'Molecular structure', rows: [
     ['sawyer-1980', 'The two substitutions'],
     ['todorovic-2016', 'Mouse melanocortin receptors'],
@@ -20,15 +21,7 @@ const topics: { reports?: boolean; title: string; rows: [string, string][] }[] =
     ['nct01605136', 'US trial'],
     ['langendonk-2015', 'The published results'],
   ] },
-  { title: 'Regulatory decisions', rows: [
-    ['ema-assessment-2014', 'European assessment'],
-    ['ema-scenesse', 'European authorisation'],
-    ['fda-review-2019', 'US review'],
-    ['fda-approval-letter-2019', 'US approval letter'],
-    ['tga-decision-2020', 'Australian decision'],
-    ['tga-auspar-2021', 'Australian assessment report'],
-    ['health-canada-noc-37875', 'Canadian notice of compliance'],
-  ] },
+  { regulatory: true, title: 'Regulatory decisions', rows: approvals.flatMap(a => a.documents) },
   { reports: true, title: 'Other trials and reported outcomes', rows: [
     ['nct01430195', 'Vitiligo (CUV102)'],
     ['nct04525157', 'Vitiligo (CUV103)'],
@@ -40,12 +33,14 @@ const topics: { reports?: boolean; title: string; rows: [string, string][] }[] =
   ] },
 ];
 
-function entry(id: string) {
+function entry(id: string, event?: string) {
   const source = getReference(id);
   const uses = usages.get(id);
   if (!source.verified || !uses?.length) throw new Error('Missing public evidence for ' + id);
   const links = ['/atlas/', '/chapters/', '/timeline/'].flatMap(prefix => {
-    const use = uses.find(u => u.path.startsWith(prefix));
+    const use = event && prefix === '/timeline/'
+      ? uses.find(u => u.path === '/timeline/#event-' + event)
+      : uses.find(u => u.path.startsWith(prefix));
     return use ? [use] : [];
   });
   return { links, key: source.type === 'trial' ? id.toUpperCase() : source.year };
@@ -54,10 +49,16 @@ function entry(id: string) {
 <section id="evidence" aria-labelledby="evidence-title">
   <h2 id="evidence-title">Evidence explorer</h2>
   <p>Choose a topic to find a source and see where it appears in the history.</p>
-  {topics.map(({ title, rows, reports }) => (
+  {topics.map(({ title, rows, reports, regulatory }) => (
     <details>
       <summary>{title} <span>({rows.length})</span></summary>
       {rows.some(([id]) => id === 'nct00979745') && <EppStudyComparison />}
+      {regulatory && <fieldset>
+        <legend>Scenesse for erythropoietic protoporphyria (EPP)</legend>
+        <label><input type="radio" name="jurisdiction" value="all" checked /> All decisions</label>
+        {approvals.map(a => <label><input type="radio" name="jurisdiction" value={a.event} /> {a.region}</label>)}
+        <p>Dates refer to the original decision. The wording below summarises the authorised use.</p>
+      </fieldset>}
       {reports && <fieldset>
         <legend>Filter by the source used here</legend>
         <label><input type="radio" name="report" value="all" checked /> All seven</label>
@@ -67,14 +68,23 @@ function entry(id: string) {
       </fieldset>}
       <ul>
         {rows.map(([id, label]) => {
-          const { links, key } = entry(id);
+          const decision = regulatory ? approvals.find(a => a.documents.some(([key]) => key === id)) : undefined;
+          const { links, key } = entry(id, decision?.event);
           const report = reports ? trialReports[id] : undefined;
           if (reports && !report) throw new Error('Missing trial report for ' + id);
           if (report?.source && (!getReference(report.source).verified || !usages.get(report.source)?.length))
             throw new Error('Missing published source for ' + id);
-          return <li data-report={report?.kind}>
+          return <li data-report={report?.kind} data-decision={decision?.event}>
+            {decision && decision.documents[0][0] === id && <header>
+              <h3>{decision.region}</h3>
+              <time datetime={decision.date}>{decision.label}</time>
+              <p>{decision.authority}</p>
+              <p>{decision.use}</p>
+              <p>{decision.note}</p>
+            </header>}
             <a href={referencePath(id)}>{label} <span>{key}</span></a>
             <div>{links.map(link => <a href={link.path}>{link.title}</a>)}</div>
+            {decision && <aside><a href={getReference(id).url} aria-label={`View original document for ${label}`}>View original document</a></aside>}
             {report && <aside>
               <strong>{report.source ? <a href={referencePath(report.source)}>{reportTypes[report.kind]}</a> : reportTypes[report.kind]}</strong>
               <p>{report.measure}</p>
@@ -107,7 +117,16 @@ function entry(id: string) {
   input:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
   aside { grid-column: 1 / -1; font-size: .9rem; }
   aside p { margin: .35rem 0; color: var(--ink); }
+  header { grid-column: 1 / -1; padding-block: .5rem; border-top: 2px solid var(--ink); }
+  h3 { margin: 0; font-size: 1.18rem; }
+  time { color: var(--violet); font-weight: 600; }
+  header p { margin: .4rem 0; }
+  header p:nth-of-type(2) { color: var(--ink); font-size: 1rem; }
   @media screen {
+    fieldset:has(input[value="eu-authorization"]:checked) + ul li:not([data-decision="eu-authorization"]),
+    fieldset:has(input[value="us-approval"]:checked) + ul li:not([data-decision="us-approval"]),
+    fieldset:has(input[value="australia-approval"]:checked) + ul li:not([data-decision="australia-approval"]),
+    fieldset:has(input[value="canada-approval"]:checked) + ul li:not([data-decision="canada-approval"]) { display: none; }
     fieldset:has(input[value="paper"]:checked) + ul li:not([data-report="paper"]),
     fieldset:has(input[value="company"]:checked) + ul li:not([data-report="company"]),
     fieldset:has(input[value="registry"]:checked) + ul li:not([data-report="registry"]),
