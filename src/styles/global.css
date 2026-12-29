@@ -1068,3 +1068,68 @@ article .sources {
     outline-offset: -5px;
   }
 }
+
+/* Name, indication and product identity */
+.comparison { max-width: calc(60rem + 2 * var(--gutter)); }
+.comparison > :is(.chapter-head, .sources) { max-width: var(--measure); margin-inline: auto; }
+.name-path {
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  background: var(--shade);
+  color: var(--shade-text);
+}
+.name-path .pathway-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.name-path li {
+  padding-inline: 0;
+  text-align: center;
+  background: transparent;
+  font-size: clamp(0.74rem, 2.4vw, 1.1rem);
+  border: none;
+}
+.name-path .pathway-list li:not(:last-child)::after {
+  top: 50%;
+  left: 100%;
+  border-color: currentColor;
+  transform: translate(0.25rem, -50%) rotate(-45deg);
+}
+.name-path figcaption { margin: 0.75rem auto 0; max-width: var(--measure); }
+.comparison-split { margin-top: 2rem; border-block: 1px solid var(--rule); }
+.comparison-split dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  margin: 0;
+}
+.comparison-split :is(dl > div, th, td) { padding: 1.5rem clamp(1rem, 3vw, 2rem); }
+.comparison-split :is(dl > div:nth-child(-n+2), th:first-child, td:first-child) {
+  background: var(--shade);
+  color: var(--shade-text);
+  border-right: 2px solid var(--rule);
+}
+.comparison-split :is(dl > div:nth-child(-n+2), td:first-child), .name-path {
+  --violet: #c6b4db;
+}
+.comparison-split dt, .comparison-split th { font: 650 1.25rem/1.2 var(--display); }
+.comparison-split dd { margin: 0; }
+.comparison-split p { margin: 1rem 0 0; }
+.comparison-split table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  width: 100%;
+  border-top: 1px solid var(--rule);
+}
+.comparison-split td { vertical-align: top; font-size: .9rem; padding-top: 0; }
+@media (max-width: 46rem) {
+  .comparison-split dl { display: block; }
+  .comparison-split table { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .comparison-split :is(thead, tbody, tr) { display: contents; }
+  .comparison-split :is(th:first-child, td:first-child) { order: -1; }
+  .comparison-split :is(dl > div:nth-child(-n+2), th:first-child, td:first-child) { border-right: 0; }
+  .comparison-split :is(dl > div:nth-child(2), td:first-child) { border-bottom: 2px solid var(--rule); }
+}

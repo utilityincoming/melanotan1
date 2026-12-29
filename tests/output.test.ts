@@ -339,7 +339,11 @@ it('publishes one canonical comparison with traceable answers and incoming links
   assert.equal(citations.length, 5);
   assert.deepEqual(data.citation.map((r: { '@id': string }) => r['@id']),
     citations.map(id => site.url + '/references/#ref-' + id));
-  for (const answer of html.split('<h2 id="').slice(1, 4)) assert.ok(answer.includes('class="cite"'));
+  const answers = [...html.matchAll(/<dd>([^]*?)<\/dd>/g)];
+  assert.equal(answers.length, 4);
+  for (const [, answer] of answers) assert.ok(answer!.includes('class="cite"'));
+  assert.ok(html.indexOf('<table') > html.indexOf('</dl>'));
+  assert.ok(html.includes('<figure class="name-path">'));
 });
 
 it('connects three molecular milestones to dated records and keeps residue counts intact', () => {
