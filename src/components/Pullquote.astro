@@ -1,0 +1,15 @@
+<figure class="pullquote">
+  <blockquote><p><slot /></p></blockquote>
+</figure>
+
+<style>
+  .pullquote {
+    max-width: 28rem;
+    margin: 3rem 0;
+    padding-left: 1.1rem;
+    border-left: 4px solid var(--violet);
+    font: clamp(1.4rem, 3vw, 2rem)/1.35 var(--body);
+    text-wrap: balance;
+  }
+  .pullquote blockquote, .pullquote p { margin: 0; }
+</style>

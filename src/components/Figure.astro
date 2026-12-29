@@ -1,0 +1,47 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  night?: ImageMetadata;
+  alt: string;
+  caption: string;
+  credit: string;
+  licence: string;
+  sourceUrl?: string;
+  licenceUrl?: string;
+  hero?: boolean;
+}
+
+const { src, night, alt, caption, credit, licence, sourceUrl, licenceUrl, hero = false } = Astro.props;
+if (!alt?.trim()) throw new Error('Figure requires non-empty alt text');
+if (!credit?.trim() || !licence?.trim()) throw new Error('Figure requires a credit and licence');
+
+const formats = ['avif', 'webp', 'jpeg'] as const;
+if (night && (src.width !== night.width || src.height !== night.height)) {
+  throw new Error('Night photographs must match the day dimensions');
+}
+const variants = (image: ImageMetadata) => Promise.all(formats.map(async format => ({
+  type: 'image/' + format,
+  src: (await getImage({ src: image, format, quality: 80 })).src,
+})));
+const [day, dark] = await Promise.all([variants(src), night ? variants(night) : []]);
+---
+<figure class="photograph">
+  <picture>
+    {dark.map(file => (
+      <source media="(prefers-color-scheme: dark)" type={file.type} srcset={file.src} />
+    ))}
+    {day.slice(0, -1).map(file => <source type={file.type} srcset={file.src} />)}
+    <img src={day.at(-1)!.src} width={src.width} height={src.height} alt={alt}
+      loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : undefined} />
+  </picture>
+  <figcaption>
+    {caption}
+    <span class="credit">
+      {sourceUrl ? <a href={sourceUrl}>{credit}</a> : credit}{' · '}
+      {licenceUrl ? <a href={licenceUrl}>{licence}</a> : licence}
+    </span>
+  </figcaption>
+</figure>

@@ -32,6 +32,10 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
         <a href="#identifiers">Identifiers</a>
         <a href="#sources">Sources</a>
       </nav>
+      <figure class="horizon">
+        <img src="/brand/horizon.svg" width="600" height="454" alt="A circular horizon divided into bands of light and shade." />
+        <figcaption>Horizon</figcaption>
+      </figure>
     </header>
     <section aria-labelledby="atlas-molecule" class="atlas-section">
       <div class="atlas-section-head">
@@ -39,7 +43,7 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
         {sequenceChapter && <a href={chapterPath(sequenceChapter)}>Read: {sequenceChapter.data.title}</a>}
       </div>
       <div class="atlas-molecular-grid">
-        <SequenceFigure />
+        <SequenceFigure plateNumber="A.1" />
         <SubstitutionPlate />
       </div>
     </section>

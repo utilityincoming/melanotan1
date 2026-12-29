@@ -1,4 +1,5 @@
 ---
+import Plate from './Plate.astro';
 import Cite from './Cite.astro';
 const sidechains = [
   { name: 'Methionine (Met)', formula: '–CH₂–CH₂–S–CH₃' },
@@ -9,8 +10,7 @@ const stereoisomers = [
   { name: 'D-phenylalanine', left: 'H', right: 'NH₂' },
 ];
 ---
-<figure class="evidence-figure atlas-chemistry" id="substitution-detail">
-  <div class="figure-heading"><strong>What changed</strong><span>Chemical identity</span></div>
+<Plate id="substitution-detail" class="atlas-chemistry" plateNumber="A.2" title="What changed" caption="Chemical identity">
   <section aria-labelledby="position-four">
     <h3 id="position-four">Position 4 · Met → Nle</h3>
     <div class="sidechain-pair">
@@ -41,5 +41,5 @@ const stereoisomers = [
     </div>
     <p>Same atom connectivity, opposite configuration at the α-carbon. The Fischer projections show the free amino acids, not the intact peptide.<Cite id="todorovic-2016 sawyer-1980" /></p>
   </section>
-  <figcaption>Original two-dimensional diagrams. Side-chain formulas begin at the bond to the α-carbon; Ph denotes phenyl (C₆H₅). In Fischer projections, horizontal bonds point toward the reader, vertical bonds away. Neither plate represents a measured peptide conformation.</figcaption>
-</figure>
+  <Fragment slot="legend">Original two-dimensional diagrams. Side-chain formulas begin at the bond to the α-carbon; Ph denotes phenyl (C₆H₅). In Fischer projections, horizontal bonds point toward the reader, vertical bonds away. Neither plate represents a measured peptide conformation.</Fragment>
+</Plate>

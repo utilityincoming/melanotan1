@@ -17,7 +17,7 @@ const identifiers = referenceIdentifiers(r);
 <li id={anchor ? `ref-${r.id}` : undefined}>
   {(showType || r.type === 'company') && <span class="source-kind">{referenceTypes[r.type]}</span>}
   <span class="ref-authors">{r.authors.replace(/\.$/, '')}. {r.year}.</span>{' '}
-  <a href={r.url}>{r.title}</a>.{' '}
+  <a href={r.url}>{r.title}</a>{/[.!?]$/.test(r.title) ? '' : '.'}{' '}
   <span>{r.source}.</span>
   {identifiers.length > 0 && <span class="ref-identifiers">{identifiers.map(({scheme, value}) => <span>{scheme} {value}</span>)}</span>}
   {!r.verified && <strong class="tag"> Not verified, not cited</strong>}

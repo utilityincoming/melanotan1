@@ -1,4 +1,5 @@
 ---
+import Plate from './Plate.astro';
 import Cite from './Cite.astro';
 
 const steps = [
@@ -8,19 +9,15 @@ const steps = [
   { title: 'Eumelanin production increases', detail: 'Pigment response' },
 ];
 ---
-<figure class="evidence-figure signal-figure" id="pigment-pathway">
-  <div class="figure-heading">
-    <strong>From light to pigment</strong>
-    <span>Mechanism · simplified</span>
-  </div>
+<Plate id="pigment-pathway" class="signal-figure" title="From light to pigment" caption="Mechanism · simplified">
   <ol class="pathway-list">
     {steps.map((step) => (
       <li><span class="pathway-detail">{step.detail}</span><strong>{step.title}</strong></li>
     ))}
   </ol>
-  <figcaption>
+  <Fragment slot="legend">
     Simplified pathway from the UV response in keratinocytes to melanocortin signaling in melanocytes.
     The pigment response follows damage; this is not a diagram of protection from the initial exposure.
     Based on the pathway described in the chapter.<Cite id="cui-2007 yardman-frank-2021" />
-  </figcaption>
-</figure>
+  </Fragment>
+</Plate>

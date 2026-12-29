@@ -30,6 +30,7 @@ const { chapter, previous, next } = Astro.props;
 const { data } = chapter;
 const { Content, headings } = await render(chapter);
 const sections = headings.filter((heading) => heading.depth === 2);
+Astro.locals.plateNumber = data.plateNumber;
 Astro.locals.citations = data.sources;
 
 const url = new URL(chapterPath(chapter), Astro.site).href;
@@ -83,7 +84,10 @@ const neighbors = [
 >
   <article class="chapter-article" id="article">
     <header class="chapter-head">
-      <p class="chapter-num">Chapter {data.number} of 9</p>
+      <p class="chapter-index">
+        <span class="chapter-num" aria-hidden="true">{data.number}</span>
+        <span>Chapter {data.number} of 9</span>
+      </p>
       <h1>{data.title}</h1>
       {site.author && <p class="byline">Written by {site.author.name} · {site.author.credential}</p>}
       {

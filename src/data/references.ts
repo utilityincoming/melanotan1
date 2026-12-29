@@ -1443,7 +1443,7 @@ export const references: Reference[] = [
   {
     id: 'langan-2010',
     type: 'paper',
-    title: 'Melanotropic peptides: more than just \'Barbie drugs\' and \'sun-tan jabs\'?',
+    title: 'Melanotropic peptides: more than just ‘Barbie drugs’ and ‘sun-tan jabs’?',
     authors: 'Langan EA, Nie Z, Rhodes LE',
     year: 2010,
     source: 'British Journal of Dermatology 163(3):451–455',

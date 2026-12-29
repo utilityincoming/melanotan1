@@ -13,6 +13,9 @@ const chapters = defineCollection({
       status: z.enum(['published', 'draft']).default('draft'),
       published: z.coerce.date().optional(),
       lastChecked: z.iso.date().transform(value => new Date(value)).optional(),
+      plateNumber: z.string().regex(/^[1-9]\.\d+$/).optional(),
+      credit: z.string().trim().min(1).optional(),
+      licence: z.string().trim().min(1).optional(),
       sources: z.array(z.string()).default([]),
       guardWaivers: z
         .array(z.object({ text: z.string().min(1), reason: z.string().min(1) }))

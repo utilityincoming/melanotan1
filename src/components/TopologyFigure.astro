@@ -1,12 +1,12 @@
 ---
+import Plate from './Plate.astro';
 import Cite from './Cite.astro';
 import { afamelanotide, alphaMsh, melanotanII as cyclic } from '../data/sequences.ts';
 ---
-<figure class="evidence-figure topology" id="melanotan-topology">
-  <div class="figure-heading"><strong>Two molecular architectures</strong><span>Residue connectivity</span></div>
+<Plate id="melanotan-topology" class="topology" title="Two molecular architectures" caption="Residue connectivity">
   <svg viewBox="0 0 352 230" role="img" aria-labelledby="topology-title topology-desc">
     <title id="topology-title">Linear melanotan-1 and side-chain-cyclized melanotan-II</title>
-    <desc id="topology-desc">Melanotan-1 has thirteen residues: {afamelanotide.join(', ')}. Melanotan-II has seven residues: {cyclic.join(', ')}. The first norleucine lies outside a ring closed by a side-chain link between aspartic acid and lysine. This is a schematic of connectivity, not a three-dimensional conformation.</desc>
+    <desc id="topology-desc">Melanotan-1 has thirteen residues: {afamelanotide.join(', ')}. Melanotan-II has seven residues: {cyclic.join(', ')}. The first norleucine lies outside a ring closed by a side-chain link (dashed arc) between aspartic acid and lysine. This is a schematic of connectivity, not a three-dimensional conformation.</desc>
     <text class="heading" x="12" y="20">Melanotan-1 · 13 residues</text>
     <path class="backbone" d="M20 55H332" />
     {afamelanotide.map((_, i) => <circle class:list={['residue', { substitution: afamelanotide[i] !== alphaMsh[i] }]} cx={20 + i * 26} cy="55" r="7" />)}
@@ -25,20 +25,20 @@ import { afamelanotide, alphaMsh, melanotanII as cyclic } from '../data/sequence
       <text class="residue-name" x={26 + i * 50} y="198" text-anchor="middle">{name}</text>
     </g>)}
   </svg>
-  <figcaption>
+  <Fragment slot="legend">
     Solid lines represent the peptide backbone; the dashed arc represents the additional side-chain connection.
     Terminal acetyl and amide groups are omitted from this connectivity schematic.
     The drawing is not to scale and does not represent a measured conformation.<Cite id="fda-label-2019 al-obeidi-1989 dorr-1996" />
-  </figcaption>
-</figure>
+  </Fragment>
+</Plate>
 <style>
-  .topology .position-labels text { font-size: 14px; font-weight: 650; fill: var(--violet); }
-  .topology svg { display: block; width: 100%; max-width: 36rem; margin: 1rem auto; }
-  .topology text { fill: var(--ink); font-family: inherit; font-size: 11px; }
-  .topology .heading { font-size: 15px; font-weight: 600; }
-  .topology .annotation { fill: var(--muted); }
-  .topology .backbone, .topology .separator { stroke: var(--rule); stroke-width: 1.5; fill: none; }
-  .topology .residue, .topology .unit { stroke: var(--ink); fill: var(--ground); stroke-width: 1.1; }
-  .topology .substitution { fill: var(--violet); stroke: var(--violet); }
-  .topology .bridge { stroke: var(--violet); stroke-width: 1.8; stroke-dasharray: 4 3; fill: none; }
+  :global(.topology) .position-labels text { font-size: 14px; font-weight: 650; fill: var(--violet); }
+  :global(.topology) svg { display: block; width: 100%; max-width: 36rem; margin: 1rem auto; }
+  :global(.topology) text { fill: var(--ink); font-family: inherit; font-size: 11px; }
+  :global(.topology) .heading { font-size: 15px; font-weight: 600; }
+  :global(.topology) .annotation { fill: var(--muted); }
+  :global(.topology) .backbone, :global(.topology) .separator { stroke: var(--rule); stroke-width: 1.5; fill: none; }
+  :global(.topology) .residue, :global(.topology) .unit { stroke: var(--ink); fill: var(--ground); stroke-width: 1.1; }
+  :global(.topology) .substitution { fill: var(--violet); stroke: var(--violet); }
+  :global(.topology) .bridge { stroke: var(--violet); stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; }
 </style>

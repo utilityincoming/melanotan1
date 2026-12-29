@@ -1,12 +1,9 @@
 ---
+import Plate from './Plate.astro';
 import Cite from './Cite.astro';
 import EvidenceBars from './EvidenceBars.astro';
 ---
-<figure class="evidence-figure" id="cuv105-comparison">
-  <div class="figure-heading">
-    <strong>CUV105 · day 140</strong>
-    <span>Company statement · topline</span>
-  </div>
+<Plate id="cuv105-comparison" title="CUV105 · day 140" caption="Company statement · topline">
   <p class="figure-context">Sponsor-reported repigmentation outcomes in the 210-person vitiligo study.</p>
   <div>
     <EvidenceBars label="Body: at least half of lost color regained" maximum={100} unit="%" values={[
@@ -14,9 +11,9 @@ import EvidenceBars from './EvidenceBars.astro';
       { label: 'NB-UVB alone', value: 14.0, treatment: false },
     ]} />
   </div>
-  <div class="evidence-qualification">
+  <div class="plate-qualification">
     <strong>The primary outcome difference was not statistically significant.</strong>
     <p>The study was open-label. These were company-reported topline results, not a journal publication, and afamelanotide is not approved for vitiligo.<Cite id="clinuvel-cuv105-2026 nct06109649" /></p>
   </div>
-  <figcaption>Day 140 only, on a common 0–100% scale. NB-UVB means narrowband ultraviolet B light. Source: manufacturer announcement, 16 December 2026.<Cite id="clinuvel-cuv105-2026" /></figcaption>
-</figure>
+  <Fragment slot="legend">Day 140 only, on a common 0–100% scale. NB-UVB means narrowband ultraviolet B light. Source: manufacturer announcement, 16 December 2026.<Cite id="clinuvel-cuv105-2026" /></Fragment>
+</Plate>

@@ -117,9 +117,24 @@ it('draws both sequences correctly, differing at positions 4 and 7 only', () => 
 
 it('uses the Horizon identity and a residue index derived from the two sequences', () => {
   const home = read('index.html');
-  assert.ok(home.includes('/brand/horizon.svg'));
+  assert.ok(read('atlas/index.html').includes('/brand/horizon.svg'));
+  assert.ok(!home.includes('/brand/horizon.svg'));
+  const photo = home.match(/<figure class="photograph">[^]*?<\/figure>/)?.[0];
+  assert.ok(photo);
+  assert.equal(photo.match(/media="\(prefers-color-scheme: dark\)"/g)?.length, 3);
+  assert.match(photo, /<picture>.*image\/avif.*image\/webp.*<img [^>]*alt="[^"]+"[^>]*fetchpriority="high"/s);
+  assert.ok(photo.includes('Mika Wegelius') && photo.includes('Unsplash License'));
+  for (const [, file] of photo.matchAll(/(?:src|srcset)="\/([^"]+)"/g)) {
+    assert.ok(readFileSync(join(dist, file!)).length <= 120_000, file);
+  }
   assert.ok(existsSync(join(dist, 'brand/horizon.svg')));
-  assert.ok(existsSync(join(dist, 'favicon.svg')));
+  assert.equal(read('brand/mark.svg'), read('favicon.svg'));
+  assert.ok(home.includes('sizes="28px"'));
+  for (const width of [56, 112]) {
+    const png = readFileSync(join(dist, 'brand/mark-' + width + '.png'));
+    assert.equal(png.readUInt32BE(16), width);
+    assert.equal(png.readUInt32BE(20), width);
+  }
   assert.equal(home.match(/class="residue(?: changed)?"/g)?.length, 13);
   const changed = [...home.matchAll(/class="residue changed" aria-label="Position (\d+), substituted"/g)]
     .map((m) => Number(m[1]));
@@ -142,6 +157,9 @@ it('renders source-linked evidence figures', () => {
     const html = read(`chapters/${slug}/index.html`);
     const figure = html.match(new RegExp(`<figure[^>]*id="${id}"[^>]*>([\\s\\S]*?)</figure>`))?.[1];
     assert.ok(figure, id);
+    const chapter = chapters.find(c => c.slug === slug)!;
+    assert.ok(figure.includes('Plate ' + chapter.data.number + '.1'), id);
+    assert.ok(figure.includes('class="plate-head"'), id);
     for (const label of labels) assert.ok(figure.includes(label), `${id}: ${label}`);
     for (const ref of refs) assert.ok(figure.includes(`href="#ref-${ref}"`), `${id}: ${ref}`);
   }
@@ -152,7 +170,10 @@ it('completes all nine chapter pages', () => {
   const home = read('index.html');
   assert.ok(home.includes('9 published'));
   assert.equal(home.match(/class="slat open"/g)?.length, 3);
-  assert.equal(home.match(/class="status">Published/g)?.length, 6);
+  assert.ok(!home.includes('class="status">Published'));
+  const counts = [...home.matchAll(/class="source-count">(\d+) sources?/g)].map(m => Number(m[1]));
+  assert.deepEqual(counts, chapters.sort((a, b) => Number(a.data.number) - Number(b.data.number))
+    .slice(3).map(c => (c.data.sources as string[]).length));
   const timeline = read('timeline/index.html');
   const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'implant-development', 'first-epp-study', 'epp-pilot', 'fda-import-alert', 'tga-tanning-warning', 'tga-mt2-testing'];
   const positions = events.map(id => timeline.indexOf(`id="event-${id}"`));
@@ -328,7 +349,11 @@ it('publishes one canonical comparison with traceable answers and incoming links
   assert.equal(citations.length, 5);
   assert.deepEqual(data.citation.map((r: { '@id': string }) => r['@id']),
     citations.map(id => site.url + '/references/#ref-' + id));
-  for (const answer of html.split('<h2 id="').slice(1, 4)) assert.ok(answer.includes('class="cite"'));
+  const answers = [...html.matchAll(/<dd>([^]*?)<\/dd>/g)];
+  assert.equal(answers.length, 4);
+  for (const [, answer] of answers) assert.ok(answer!.includes('class="cite"'));
+  assert.ok(html.indexOf('<table') > html.indexOf('</dl>'));
+  assert.ok(html.includes('<figure class="name-path">'));
 });
 
 it('connects three molecular milestones to dated records and keeps residue counts intact', () => {
@@ -344,4 +369,26 @@ it('connects three molecular milestones to dated records and keeps residue count
     const key = read(file + '/index.html').split('class="change-key"')[1]!.split('</dl>')[0]!;
     assert.deepEqual(key.match(/Position [0-9]+/g), ['Position 4', 'Position 7']);
   }
+});
+
+it('sets one cited sentence apart in chapters 5, 7 and 9 only', () => {
+  for (const { slug, data } of chapters) {
+    const quotes = [...read('chapters/' + slug + '/index.html').matchAll(/<figure class="pullquote"[^>]*>([^]*?)<\/figure>/g)];
+    assert.equal(quotes.length, [5, 7, 9].includes(Number(data.number)) ? 1 : 0, slug);
+    for (const [, quote] of quotes) {
+      assert.match(quote!, /<blockquote[^>]*>\s*<p[^>]*>[^<]+<sup class="cite"><a href="#ref-/);
+    }
+  }
+});
+
+it('keeps first-use order, title punctuation and page metadata intact', () => {
+  const first = read('chapters/the-signal/index.html');
+  const ids = [...new Set([...first.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
+  assert.deepEqual(ids, chapters.find(c => c.slug === 'the-signal')!.data.sources);
+  const last = read('chapters/one-name-two-worlds/index.html');
+  assert.doesNotMatch(last, /(?:U\.S\.|jabs’\?)<\/a>\./);
+  assert.ok(read('index.html').includes('property="og:image:alt" content="' + site.description + '"'));
+  assert.match(read('chapters/what-came-next/index.html'), /class="bar-value" width="14"/);
+  const about = read('about/index.html').split('id="corrections"')[1]!.split('</p>')[0]!;
+  assert.equal(about.includes('mailto:' + site.corrections), Boolean(site.corrections));
 });
