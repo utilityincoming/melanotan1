@@ -118,3 +118,7 @@ guardWaivers:
 ### Analytics at the edge
 
 Keep Cloudflare Web Analytics automatic injection and Browser Insights disabled for this hostname. Check the served HTML for `data-cf-beacon` and `cloudflareinsights.com` after deployment. In a clean browser, reload a page and confirm one Vercel page-view POST. The build checks the static HTML before any proxy changes.
+
+### Type
+
+The local variable subsets in `public/fonts` derive from google/fonts OFL sources. Literata regular and italic use blobs `0a81b4984a4a4eb101e0ddc28babc85bb137efef` and `8690209cd1bb4d9be1c1a0e976ee2f740c94093b`. Archivo uses `cc64253d36665a5ca0d6719cdf1e32b3de453b51`. Retain both licences. Subset the variable TTFs with HarfBuzz using the ranges in global.css before WOFF2 compression. Check the actual alpha glyph in both Literata styles when updating.

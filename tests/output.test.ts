@@ -280,3 +280,11 @@ it('records the Canadian monograph and Australian date discrepancy without subst
   }
   assert.ok(!data.references.find((r: { id: string }) => r.id === 'fda-snapshot').verified);
 });
+
+it('ships variable faces with swap and a single Latin plus alpha subset per style', () => {
+  const css = globSync('**/*.css', { cwd: dist }).map(read).join('');
+  const faces = css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+  assert.equal(faces.length, 3);
+  for (const face of faces) assert.match(face, /font-display:\s*swap/);
+  assert.doesNotMatch(css, /greek[^)]*\.woff/i);
+});
