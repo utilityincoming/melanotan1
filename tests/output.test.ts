@@ -295,3 +295,13 @@ it('ships variable faces with swap and a single Latin plus alpha subset per styl
   for (const face of faces) assert.match(face, /font-display:\s*swap/);
   assert.doesNotMatch(css, /greek[^)]*\.woff/i);
 });
+
+it('defines ten glossary terms and links each at most once per chapter', () => {
+  assert.equal(read('glossary/index.html').match(/<dt id=/g)?.length, 10);
+  for (const { slug, data } of chapters) {
+    if (data.status !== 'published') continue;
+    const links = read('chapters/' + slug + '/index.html').match(/href="\/glossary\/#[^"]+"/g) ?? [];
+    assert.ok(links.length > 0);
+    assert.equal(new Set(links).size, links.length, slug);
+  }
+});
