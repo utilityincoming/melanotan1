@@ -37,6 +37,7 @@ const published = data.published && isoDate(data.published);
 const lastChecked = data.lastChecked && isoDate(data.lastChecked);
 const today = Date.parse(isoDate(new Date()));
 const stale = data.lastChecked && today - data.lastChecked.getTime() > 180 * 86_400_000;
+const imagePath = `/og/${chapter.id}.png`;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -44,7 +45,7 @@ const jsonLd = {
   description: data.description,
   url,
   mainEntityOfPage: url,
-  image: new URL('/social.png', Astro.site).href,
+  image: new URL(imagePath, Astro.site).href,
   inLanguage: 'en',
   datePublished: published,
   dateModified: lastChecked,
@@ -63,6 +64,8 @@ const neighbors = [
   title={`${data.title} · melanotan-1`}
   description={data.description}
   type="article"
+  imagePath={imagePath}
+  imageAlt={data.description}
   noindex={data.status === 'draft'}
   jsonLd={jsonLd}
   published={published}

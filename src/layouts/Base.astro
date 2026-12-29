@@ -5,6 +5,8 @@ import { site } from '../config.ts';
 
 interface Props {
   title: string;
+  imagePath?: string;
+  imageAlt?: string;
   description: string;
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
@@ -16,7 +18,7 @@ interface Props {
 
 const { title, description, type = 'website', jsonLd, published, modified, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL('/social.png', Astro.site).href;
+const image = new URL(Astro.props.imagePath ?? '/social.png', Astro.site).href;
 const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const current = (href: string) => pathname === href ? 'page'
   : href === '/' && pathname.startsWith('/chapters/') ? 'location' : undefined;
@@ -48,7 +50,7 @@ const nav = [
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="melanotan-1 — an independent scientific history. An abstract circular horizon divided by light and shade." />
+    <meta property="og:image:alt" content={Astro.props.imageAlt ?? 'melanotan-1 — an independent scientific history. An abstract circular horizon divided by light and shade.'} />
     <meta name="twitter:card" content="summary_large_image" />
     {published && <meta property="article:published_time" content={published} />}
     {modified && <meta property="article:modified_time" content={modified} />}

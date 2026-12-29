@@ -56,7 +56,12 @@ it('gives every page a title, a description, a social image and one h1', () => {
     const html = read(f);
     assert.match(html, /<title>[^<]+<\/title>/, f);
     assert.match(html, /<meta name="description" content="[^"]{1,160}"/, f);
-    assert.ok(html.includes(`content="${site.url}/social.png"`), f);
+    const slug = f.replaceAll('\\', '/').match(/^chapters\/([^/]+)\//)?.[1];
+    const image = slug ? 'og/' + slug + '.png' : 'social.png';
+    assert.ok(html.includes(`content="${site.url}/${image}"`), f);
+    const card = readFileSync(join(dist, image));
+    assert.equal(card.readUInt32BE(16), 1200);
+    assert.equal(card.readUInt32BE(20), 630);
     assert.equal(html.match(/<h1\b/g)?.length, 1, f);
     if (f !== '404.html') {
       const path = f.replace(/index\.html$/, '');
