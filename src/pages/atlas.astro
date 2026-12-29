@@ -1,4 +1,5 @@
 ---
+import PeptideComparison from '../components/PeptideComparison.astro';
 import Base from '../layouts/Base.astro';
 import SequenceFigure from '../components/SequenceFigure.astro';
 import SubstitutionPlate from '../components/SubstitutionPlate.astro';
@@ -28,6 +29,7 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
       <nav class="index-links" aria-label="Atlas plates">
         <a href="#sequence-comparison">Sequence</a>
         <a href="#substitution-detail">Substitutions</a>
+        <a href="#compare-peptides">Compare peptides</a>
         <a href="#light-mechanisms">Light biology</a>
         <a href="#identifiers">Identifiers</a>
         <a href="/references/#evidence">Evidence explorer</a>
@@ -48,6 +50,7 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
         <SubstitutionPlate />
       </div>
     </section>
+    <PeptideComparison />
     <section aria-labelledby="atlas-photobiology" class="atlas-section">
       <div class="atlas-section-head">
         <h2 id="atlas-photobiology">Light and the skin</h2>
