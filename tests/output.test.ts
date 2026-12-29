@@ -71,6 +71,7 @@ it('ships one script, the analytics loader, and nothing inline or third-party', 
   assert.ok(read(scripts[0]!).includes('@vercel/analytics'));
   for (const f of pages) {
     const html = read(f);
+    assert.doesNotMatch(html, /data-cf-beacon|cloudflareinsights\.com/i, f);
     const tags = [...html.matchAll(/<script[^>]*>/g)].map((m) => m[0]);
     const loaders = tags.filter((t) => t !== '<script type="application/ld+json">');
     assert.deepEqual(loaders, [`<script type="module" src="/${scripts[0]}">`], f);

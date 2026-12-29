@@ -114,3 +114,7 @@ guardWaivers:
 - [x] Connect melanotan1.com (Vercel production alias exists)
 - [ ] Verify final production redirects, canonical URLs, headers and indexability
 - [ ] Set `launched: true` to enforce final editorial sign-off. Published pages are indexable independently. The Atlas and other supporting pages use `/resources.xml`.
+
+### Analytics at the edge
+
+Keep Cloudflare Web Analytics automatic injection and Browser Insights disabled for this hostname. Check the served HTML for `data-cf-beacon` and `cloudflareinsights.com` after deployment. In a clean browser, reload a page and confirm one Vercel page-view POST. The build checks the static HTML before any proxy changes.
