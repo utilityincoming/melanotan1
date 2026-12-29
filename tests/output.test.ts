@@ -86,8 +86,10 @@ it('loads the stable external theme and names every table column', () => {
     for (const [table] of html.matchAll(/<table\b[^]*?<\/table>/g)) {
       const headers = [...table.matchAll(/<th\b[^>]*>([^]*?)<\/th>/g)];
       assert.ok(headers.length && headers.every(m => m[1]!.replace(/<[^>]+>/g, '').trim()), page);
+      const columns = headers.filter(m => !m[0].includes('scope="row"')).length;
+      assert.ok(columns > 0, page);
       for (const [row] of table.matchAll(/<tr\b[^]*?<\/tr>/g)) {
-        assert.equal(row.match(/<t[hd]\b/g)?.length, headers.length, page);
+        assert.equal(row.match(/<t[hd]\b/g)?.length, columns, page);
       }
     }
   }
@@ -545,4 +547,24 @@ it('compares three residue sequences with separate recognition and structural ma
   }
   for (const id of ['al-obeidi-1989', 'dorr-1996', 'wessells-2000'])
     assert.ok(html.includes('id="ref-' + id + '"'));
+});
+
+it('preserves mouse assay values, uncertainty and clinical context', () => {
+  const html = read('atlas/index.html');
+  const block = html.split('id="receptor-activity"')[1].split('</section>')[0];
+  assert.ok(html.includes('href="#receptor-activity"'));
+  assert.equal(block.match(/name="receptor"/g)?.length, 5);
+  assert.equal(block.match(/data-receptor="/g)?.length, 4);
+  for (const [id, natural, analogue] of [
+    ['MC1R', '31 ± 28', '0.023 ± 0.010'], ['MC3R', '26 ± 13', '0.24 ± 0.05'],
+    ['MC4R', '24 ± 6.2', '0.16 ± 0.02'], ['MC5R', '20 ± 13', '0.14 ± 0.03'],
+  ]) {
+    const row = block.split('data-receptor="' + id + '"')[1].split('</tr>')[0];
+    assert.ok(block.includes('value="' + id + '"'));
+    assert.ok(row.includes('scope="row"'));
+    assert.ok(row.includes(natural) && row.indexOf(analogue) > row.indexOf(natural));
+  }
+  for (const term of ['mouse receptor', 'standard error', 'nM', '#ref-todorovic-2016',
+    '#ref-langendonk-2015', '#ref-fda-label-2019', '/chapters/approval/#epp-trial-comparison'])
+    assert.ok(block.includes(term), term);
 });

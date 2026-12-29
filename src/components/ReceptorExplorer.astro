@@ -1,0 +1,56 @@
+---
+import Cite from './Cite.astro';
+
+// Todorovic et al. (2016), tables 2 and 3, parent peptides only.
+// Preserve the published precision of each mean and standard error.
+const rows = [
+  ['MC1R', '31 ± 28', '0.023 ± 0.010'],
+  ['MC3R', '26 ± 13', '0.24 ± 0.05'],
+  ['MC4R', '24 ± 6.2', '0.16 ± 0.02'],
+  ['MC5R', '20 ± 13', '0.14 ± 0.03'],
+];
+---
+<section class="atlas-section" aria-labelledby="receptor-activity">
+  <div class="atlas-section-head">
+    <h2 id="receptor-activity">Receptor activity</h2>
+    <a href="#compare-peptides">Compare sequences</a>
+  </div>
+  <p>How much peptide produced half the maximum response? Todorovic and colleagues measured this concentration, called EC<sub>50</sub>, in cells expressing one mouse receptor at a time.<Cite id="todorovic-2016" /></p>
+  <fieldset>
+    <legend>Mouse receptor</legend>
+    <label><input type="radio" name="receptor" value="all" checked /> All four</label>
+    {rows.map(([id]) => <label><input type="radio" name="receptor" value={id} /> {id}</label>)}
+    <table>
+      <caption>EC<sub>50</sub> in nanomoles per litre (nM) · mean ± standard error</caption>
+      <thead><tr><th scope="col">Receptor</th><th scope="col">α-MSH</th><th scope="col">Afamelanotide</th></tr></thead>
+      <tbody>
+        {rows.map(([id, natural, analogue]) => (
+          <tr data-receptor={id}><th scope="row">{id}</th><td>{natural}</td><td>{analogue}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </fieldset>
+  <p>Afamelanotide, listed as NDP-MSH in the paper, reached half the maximum response at a lower concentration at all four receptors. Tables 2 and 3 report at least three independent experiments. They contain no comparable measurement for Melanotan II.<Cite id="todorovic-2016" /></p>
+  <h3>What was measured in people?</h3>
+  <p>The US label describes afamelanotide as acting predominantly at MC1R.<Cite id="fda-label-2019" /> The EPP trials measured time in direct sunlight without pain.<Cite id="langendonk-2015" /> The cell measurements cannot predict how many hours a person could spend in sunlight.</p>
+  <a href="/chapters/approval/#epp-trial-comparison">Read the clinical comparison</a>
+</section>
+<style>
+  fieldset { min-inline-size: 0; margin: 1.4rem 0; border: 0; padding: 0; font: .92rem/1.5 var(--display); }
+  legend { font-weight: 650; padding: 0; }
+  label { display: inline-flex; align-items: center; gap: .4rem; margin-right: .8rem; min-height: 44px; cursor: pointer; }
+  input { margin: 0; accent-color: var(--violet); }
+  input:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: clamp(.82rem, 2.6vw, 1rem); font-variant-numeric: tabular-nums; }
+  caption { text-align: left; color: var(--muted); padding-block: .6rem; }
+  th, td { text-align: right; padding: .75rem .2rem; border-bottom: 1px solid var(--rule); }
+  th:first-child { text-align: left; }
+  thead { background: var(--shade); color: var(--shade-text); }
+  h3 { font: 650 1.15rem/1.4 var(--display); margin-top: 1.5rem; }
+  @media screen {
+    fieldset:has([value="MC1R"]:checked) tr[data-receptor]:not([data-receptor="MC1R"]),
+    fieldset:has([value="MC3R"]:checked) tr[data-receptor]:not([data-receptor="MC3R"]),
+    fieldset:has([value="MC4R"]:checked) tr[data-receptor]:not([data-receptor="MC4R"]),
+    fieldset:has([value="MC5R"]:checked) tr[data-receptor]:not([data-receptor="MC5R"]) { display: none; }
+  }
+</style>
