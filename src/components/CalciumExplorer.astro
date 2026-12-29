@@ -1,0 +1,91 @@
+---
+import inventory from '../data/structure-provenance.json';
+import measurements from '../data/calcium.json';
+import { getReference } from '../data/references.ts';
+
+const receptors = {
+  '7F4D': 'MC1R', '7F4F': 'MC1R', '7F53': 'MC4R',
+  '7F54': 'MC4R', '7PIV': 'MC4R', '8INR': 'MC5R',
+};
+const models = (Object.keys(inventory) as (keyof typeof inventory)[]).map(id => {
+  const model = inventory[id];
+  const data = measurements[id];
+  const source = getReference('pdb-' + id.toLowerCase());
+  if (!source.verified || !data || data.sha256 !== model.sha256)
+    throw new Error('Check calcium coordinates for ' + id);
+  const ligand = model.alphaCarbons['7'] === 'DPN' ? 'Afamelanotide' : 'α-MSH';
+  return { id, model, data, ligand, receptor: receptors[id] };
+});
+---
+<section class="atlas-section" aria-labelledby="calcium">
+  <div class="atlas-section-head">
+    <h2 id="calcium">Calcium at the binding site</h2>
+    <a href="#structures">Bound peptides</a>
+  </div>
+  <p>Each of these six models places a calcium ion near oxygen atoms from both the peptide and the receptor. The backbone oxygen of Glu5 falls within 3.5 Å of calcium in all six.</p>
+  <fieldset>
+    <legend>Compare by receptor</legend>
+    {['All', 'MC1R', 'MC4R', 'MC5R'].map(value =>
+      <label><input type="radio" name="calcium-view" value={value} checked={value === 'All'} /> {value}</label>)}
+    <p class="key">Distance from Ca²⁺ to oxygen · each line runs from 0 to 3.5 Å</p>
+    <div class="plots">
+      {models.map(({ id, model, data, ligand, receptor }) => (
+        <article data-calcium={id} data-family={receptor}>
+          <h3>{receptor} · {ligand}</h3>
+          <a href={'#ref-pdb-' + id.toLowerCase()}>PDB {id}</a> · Ca²⁺ {data.ion} · {model.resolution} Å map
+          {(['peptide','receptor'] as const).map(group => (
+            <div class={group}>
+              <h4>{group === 'peptide' ? 'Peptide · chain ' + model.chain : 'Receptor · chain R'}</h4>
+              <dl>
+                {data[group].map(([atom, distance]) => (
+                  <div class="row">
+                    <dt>{atom}</dt>
+                    <dd>
+                      <svg aria-hidden="true" viewBox="0 0 110 12">
+                        <path d="M5 6H105 M5 3V9 M105 3V9" stroke="currentColor" fill="none" />
+                        <circle cx={5 + Number(distance) / 3.5 * 100} cy="6" r="4" fill="currentColor" />
+                      </svg>
+                      {Number(distance).toFixed(2)} Å
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+          {id === '7F4D' && <p>Phe7 is modelled. Its backbone oxygen lies outside the cut-off.</p>}
+          {id === '7F53' && <p>Glu5 has alternate positions. The distance shown uses position A.</p>}
+        </article>
+      ))}
+    </div>
+  </fieldset>
+  <details>
+    <summary>How to read the distances</summary>
+    <p>O identifies a backbone oxygen. OD1, OD2, OE1 and OE2 identify side-chain oxygens. Two oxygens from the same residue can appear separately.</p>
+    <p>Distances use the three-dimensional coordinates in each deposit, before projection. Only peptide and receptor oxygens with positive occupancy and a blank or A alternate location are included. The 3.5 Å cut-off is applied before rounding.</p>
+    <p>Proximity alone cannot establish a coordination bond. The two decimal places describe the calculation, not the precision of the experimental map. Missing atoms cannot be measured.</p>
+  </details>
+</section>
+<style>
+  fieldset { margin: 1.4rem 0; padding: 0; min-inline-size: 0; border: 0; font: .9rem/1.5 var(--display); }
+  legend, summary { font: 650 1rem/1.5 var(--display); }
+  label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-right: 1rem; cursor: pointer; }
+  input { accent-color: var(--violet); margin: 0; }
+  input:focus-visible, summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  .key { color: var(--muted); margin: .5rem 0 1rem; }
+  .plots { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1.6rem; }
+  article { border-top: 2px solid var(--ink); padding-top: .7rem; font-size: .875rem; }
+  h3 { font: 650 1.05rem/1.5 var(--display); margin: 0; }
+  h4 { font: 600 .88rem/1.5 var(--display); margin: 1rem 0 .35rem; }
+  dl, dd { margin: 0; }
+  .row { display: grid; grid-template-columns: 6.6rem 1fr; border-top: 1px solid var(--rule); padding: .35rem 0; }
+  dd { display: grid; grid-template-columns: 1fr 4rem; align-items: center; text-align: right; font-variant-numeric: tabular-nums; }
+  svg { width: 100%; }
+  .peptide svg { color: var(--violet); }
+  article p { margin-top: .8rem; color: var(--muted); }
+  summary { cursor: pointer; padding-block: .7rem; border-top: 1px solid var(--rule); }
+  @media screen {
+    fieldset:has([value="MC1R"]:checked) article:not([data-family="MC1R"]),
+    fieldset:has([value="MC4R"]:checked) article:not([data-family="MC4R"]),
+    fieldset:has([value="MC5R"]:checked) article:not([data-family="MC5R"]) { display: none; }
+  }
+</style>

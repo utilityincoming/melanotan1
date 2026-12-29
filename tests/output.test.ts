@@ -690,3 +690,28 @@ it('distinguishes alpha-carbon coverage from side-chain gaps and alternate posit
     assert.equal(block.includes('Glu5 and His6'), id === '7F53');
   }
 });
+
+it('links the calcium plots to six matching deposits and renders 38 oxygen distances', () => {
+  const html = read('atlas/index.html');
+  const block = html.split('id="calcium"')[1].split('</section>')[0];
+  const data = JSON.parse(readFileSync(join(root, 'src/data/calcium.json'), 'utf8'));
+  assert.ok(html.includes('href="#calcium"'));
+  assert.equal(block.match(/data-calcium="/g)?.length, 6);
+  assert.equal(block.match(/<circle\b/g)?.length, 38);
+  assert.equal(block.match(/name="calcium-view"/g)?.length, 4);
+  for (const [id, family, glu] of [
+    ['7F4D','MC1R','2.07'], ['7F4F','MC1R','2.70'], ['7F53','MC4R','2.39'],
+    ['7F54','MC4R','2.73'], ['7PIV','MC4R','2.68'], ['8INR','MC5R','2.70'],
+  ]) {
+    const row = block.split('data-calcium="' + id + '"')[1].split('</article>')[0];
+    assert.ok(row.includes('data-family="' + family + '"'));
+    assert.ok(row.includes('#ref-pdb-' + id.toLowerCase()));
+    assert.ok(row.includes('Glu5 O') && row.includes(glu + ' Å'));
+    assert.equal(data[id].peptide.length, id === '7F4D' ? 1 : 2);
+    for (const [label, value] of [...data[id].peptide, ...data[id].receptor]) {
+      assert.ok(value > 0 && value <= 3.5);
+      assert.ok(row.includes(label) && row.includes(value.toFixed(2) + ' Å'));
+    }
+  }
+  assert.ok(block.includes('outside the cut-off') && block.includes('position A'));
+});
