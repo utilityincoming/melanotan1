@@ -80,6 +80,48 @@ export function pageIssues(url, expected, live) {
   return issues;
 }
 
+// Bibliographic alternatives only. Never substitute a result for the cited URL.
+export function alternateRecord({ url, pmid }) {
+  if (!/^[1-9]\d{0,8}$/.test(String(pmid))) return;
+  return new URL(url).hostname === 'pubmed.ncbi.nlm.nih.gov'
+    ? 'https://europepmc.org/article/MED/' + pmid
+    : 'https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/';
+}
+
+export async function checkSources(records, offline, report, check = probe, wait = pause) {
+  const results = new Map();
+  const continuity = { eligible: 0, attempted: 0, responded: 0, withoutAlternative: 0 };
+  async function lookup(url) {
+    if (!results.has(url)) {
+      results.set(url, await check(url));
+      await wait(600);
+    }
+    return results.get(url);
+  }
+  for (const record of records) {
+    const state = age(record.verifiedOn);
+    if (!record.verified || state !== 'current') report(record.id, 'review verification date');
+    const url = alternateRecord(record);
+    if (url) continuity.eligible++;
+    if (offline) continue;
+    const result = await lookup(record.url);
+    if (result.state === 'reachable') continue;
+    const issue = { ...result };
+    if (url) {
+      continuity.attempted++;
+      issue.alternative = { url, ...await lookup(url) };
+      if (issue.alternative.state === 'reachable') continuity.responded++;
+    } else {
+      continuity.withoutAlternative++;
+    }
+    if (record.url.startsWith('https://')) {
+      issue.archiveLookup = 'https://web.archive.org/web/*/' + record.url.split('#')[0];
+    }
+    report(record.id, issue);
+  }
+  return { results, continuity };
+}
+
 export async function monitor(offline = false) {
   const records = JSON.parse(read('references.json')).references.filter(r => r.referencedIn.length);
   const pages = new Set();
@@ -128,18 +170,7 @@ export async function monitor(offline = false) {
       if (state !== 'current') report(path, state + ' editorial date');
     }
   }
-  const results = new Map();
-  for (const record of records) {
-    const state = age(record.verifiedOn);
-    if (!record.verified || state !== 'current') report(record.id, 'review verification date');
-    if (offline) continue;
-    if (!results.has(record.url)) {
-      results.set(record.url, await probe(record.url));
-      await pause(600);
-    }
-    const result = results.get(record.url);
-    if (result.state !== 'reachable') report(record.id, result);
-  }
+  const { results, continuity } = await checkSources(records, offline, report);
   let coverage;
   if (!offline) {
     const path = 'trial-status.json';
@@ -181,7 +212,7 @@ export async function monitor(offline = false) {
       f.pages = record.referencedIn.map(use => use.path);
     }
   }
-  const summary = { coverage, reviewedSignals, noticeKinds, affectedRecords: papers.size, redirectsResolved, categories, today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
+  const summary = { continuity, coverage, reviewedSignals, noticeKinds, affectedRecords: papers.size, redirectsResolved, categories, today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
   console.log(summary);
   if (!offline && !process.argv.includes('--summary-only')) {
     writeFileSync('editorial-report.json', JSON.stringify({ ...summary, findings }, null, 2), { mode: 0o600 });

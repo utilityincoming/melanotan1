@@ -1,6 +1,6 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { age, classify, pageIssues, probe } from '../scripts/editorial-monitor.mjs';
+import { alternateRecord, checkSources, age, classify, pageIssues, probe } from '../scripts/editorial-monitor.mjs';
 
 it('applies a strict UTC 180-day boundary and rejects bad dates', () => {
   assert.equal(age('2026-01-01', '2026-06-30'), 'current');
@@ -113,4 +113,40 @@ it('recognises only reviewed correction identities in their original scope', () 
     for (const change of [{kind:'RetractionIn'}, {kind:'ExpressionOfConcernIn'}, {notice:'999'}, {notice:null}, {source:'other'}])
       assert.equal(reviewedCorrection(r, {...event, ...change}, same), false);
   }
+});
+
+const paper = { id: 'paper', pmid: '123', url: 'https://doi.org/10.1234/example#section',
+  verified: true, verifiedOn: new Date().toISOString().slice(0, 10) };
+const pmUrl = 'https://pubmed.ncbi.nlm.nih.gov/123/';
+const noop = () => {};
+
+it('only numeric PMIDs generate an independent record link', () => {
+  assert.equal(alternateRecord(paper), pmUrl);
+  assert.equal(alternateRecord({ ...paper, url: pmUrl }), 'https://europepmc.org/article/MED/123');
+  assert.equal(alternateRecord({ ...paper, pmid: '../other' }), undefined);
+});
+
+it('offline inventory and healthy originals never trigger fallback requests', async () => {
+  const { continuity } = await checkSources([paper], true, assert.fail, assert.fail, noop);
+  assert.equal(continuity.eligible, 1);
+  const { results } = await checkSources([paper], false, assert.fail, url => {
+    assert.equal(url, paper.url);
+    return { state: 'reachable' };
+  }, noop);
+  assert.equal(results.size, 1);
+});
+
+it('alternate responses never clear missing originals or trigger archive requests', async () => {
+  const calls = [], issues = [];
+  const { continuity } = await checkSources([paper, { ...paper, id: 'other', pmid: null }],
+    false, (_, issue) => issues.push(issue), url => {
+      calls.push(url);
+      return { state: url === pmUrl ? 'reachable' : 'missing' };
+    }, noop);
+  assert.deepEqual(calls, [paper.url, pmUrl]);
+  assert.deepEqual(issues.map(i => i.state), ['missing', 'missing']);
+  assert.equal(issues[0].alternative.url, pmUrl);
+  assert.equal(issues[1].alternative, undefined);
+  assert.equal(issues[1].archiveLookup, 'https://web.archive.org/web/*/https://doi.org/10.1234/example');
+  assert.deepEqual(continuity, { eligible: 1, attempted: 1, responded: 1, withoutAlternative: 1 });
 });
