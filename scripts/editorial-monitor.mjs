@@ -1,3 +1,4 @@
+import { reviewedCorrection } from './correction-reviews.mjs';
 import { evidence, registryBaseline } from './evidence.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
@@ -83,7 +84,14 @@ export async function monitor(offline = false) {
   const records = JSON.parse(read('references.json')).references.filter(r => r.referencedIn.length);
   const pages = new Set();
   const findings = [];
-  const report = (target, issue) => findings.push({ target, issue });
+  let reviewedSignals = 0;
+  const report = (target, issue) => {
+    if (issue.state === 'notice' && reviewedCorrection(records.find(r => r.id === target), issue)) {
+      reviewedSignals++;
+      return;
+    }
+    findings.push({ target, issue });
+  };
   async function production(path, check) {
     const expected = read(path);
     if (offline) return check(expected, expected);
@@ -173,7 +181,7 @@ export async function monitor(offline = false) {
       f.pages = record.referencedIn.map(use => use.path);
     }
   }
-  const summary = { coverage, noticeKinds, affectedRecords: papers.size, redirectsResolved, categories, today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
+  const summary = { coverage, reviewedSignals, noticeKinds, affectedRecords: papers.size, redirectsResolved, categories, today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
   console.log(summary);
   if (!offline && !process.argv.includes('--summary-only')) {
     writeFileSync('editorial-report.json', JSON.stringify({ ...summary, findings }, null, 2), { mode: 0o600 });

@@ -99,3 +99,18 @@ it('binds the dated fallback to the cited ClinicalTrials.gov records', async () 
     assert.ok(studies.some(r => r.id.toUpperCase() === id && r.url.endsWith('/' + id)));
   }
 });
+
+import { reviewedCorrection, reviews } from '../scripts/correction-reviews.mjs';
+
+it('recognises only reviewed correction identities in their original scope', () => {
+  for (const r of reviews) {
+    const event = { state: 'notice', source: 'PubMed', kind: 'ErratumIn', notice: r.correctionPmid };
+    const same = () => r.scope;
+    assert.ok(reviewedCorrection(r, event, same));
+    assert.ok(reviewedCorrection(r, {state:'notice', source:'Crossref', kind:'correction', notice:r.correctionDoi}, same));
+    assert.equal(reviewedCorrection(r, event, () => 'changed'), false);
+    assert.equal(reviewedCorrection({...r, doi: 'changed'}, event, same), false);
+    for (const change of [{kind:'RetractionIn'}, {kind:'ExpressionOfConcernIn'}, {notice:'999'}, {notice:null}, {source:'other'}])
+      assert.equal(reviewedCorrection(r, {...event, ...change}, same), false);
+  }
+});
