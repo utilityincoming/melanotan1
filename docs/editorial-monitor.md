@@ -1,9 +1,17 @@
 # Editorial monitor
 
-Runs Mondays at 10:17 UTC and on manual dispatch from main. Pull requests touching the monitor run fixtures and an offline inventory check. No publish credentials are required. The build runs in the runner only. It cannot refresh a deployed stale marker or advance a check date.
+Every Monday at 10:17 UTC or on manual dispatch from main, Actions builds a clean copy and checks production. Pull requests run fixtures and an offline inventory only. The monitor never publishes, edits citations or advances dates.
 
-After npm ci and npm run build, run node scripts/editorial-monitor.mjs --offline for inventory and freshness checks. Omit --offline to compare production and probe cited URLs. The live command writes editorial-report.json in the working directory. Keep this file out of commits. Only private repositories retain the report in Actions, for 14 days. Public runs print counts only. Reproduce locally for details.
+Run npm ci and npm run build with Node 24 and Python 3 available as python. Run node scripts/editorial-monitor.mjs --offline for an inventory check. Omit --offline for live checks. Local results are plaintext in editorial-report.json. Keep this ignored file outside shared storage.
 
-Inspect failing checks first. Look up record IDs in src/data/references.ts and follow their usage links in references.json. Confirm persistent 404 or 410 responses manually. Redirects, restrictions and uncertain responses are advisory. Requests are serial, skip response bodies and never follow external redirects. A successful response establishes reachability only. This monitor does not detect retractions, changes in scientific conclusions or new regulatory decisions.
+## Reading a run
 
-Dates older than 180 days require editorial attention. Read the evidence before updating any dates. If a live page differs from the build, compare deployment revisions and inspect the served page before changing the source. A failure alone never authorises removal of a citation.
+* Compare coverage with the cited inventory. Missing identifiers require manual review. Incomplete lookups are inconclusive. A reachable URL establishes no scientific conclusion.
+* Check the original article against each PubMed or Crossref notice before revising copy. Related notices may appear in both indexes. Only incoming updates are considered. A notice is a review request, not an automatic withdrawal.
+* ClinicalTrials.gov statuses are compared with the last successful observation for the same NCT ID. Only public statuses go into the Actions cache. A cold or evicted cache starts a baseline (initial count). An unavailable study preserves its previous status. Changes between observations can be missed. A status change says nothing about efficacy.
+* Validate missing responses manually. The monitor retries 404 and 410 responses, follows at most five HTTPS redirects on the same host or approved publishing hosts, and reports restricted or unapproved destinations separately. An HTTP 200 landing page may still be a challenge page.
+* Production drift, invalid or overdue dates, persistent missing links, invalid targets, notices and trial changes fail the job for review. Other exceptions appear in aggregate counts. Actions uses --summary-only and never writes or uploads a findings report.
+
+## Local queue
+
+Each local finding includes its source ID, URL and affected pages where available. Review editorial-report.json privately before making changes. Local scans have a separate trial-status.json baseline and can differ from the hosted run. Archive any needed local findings before running again. No private queue is retained on GitHub.

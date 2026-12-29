@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { evidence } from './evidence.mjs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
 
 const origin = 'https://melanotan1.com';
@@ -19,24 +20,49 @@ export function classify(status) {
   return status >= 200 && status < 300 ? 'reachable' : 'uncertain';
 }
 
+// Cross-host redirects are limited to reviewed public publishing endpoints.
+const publishers = new Set([
+  'link.springer.com', 'onlinelibrary.wiley.com', 'academic.oup.com',
+  'linkinghub.elsevier.com', 'www.sciencedirect.com', 'pubs.acs.org',
+  'ojrd.biomedcentral.com', 'www.nature.com', 'doi.org',
+]);
+
 export async function probe(url, request = fetch, wait = pause) {
-  const target = new URL(url);
-  if (target.protocol !== 'https:' || target.username || target.password || target.port)
-    return { state: 'invalid' };
-  target.hash = '';
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const response = await request(target, {
-        redirect: 'manual', signal: AbortSignal.timeout(10000),
-        headers: { 'User-Agent': 'Melanotan1-LinkCheck/1.0 (+https://melanotan1.com/about/)' },
-      });
-      await response.body?.cancel();
-      const state = classify(response.status);
-      if (attempt || !['missing', 'uncertain'].includes(state)) return { state, status: response.status };
-    } catch {
-      if (attempt) return { state: 'uncertain' };
+  let target = new URL(url);
+  const original = target.hostname;
+  const hops = [];
+  const seen = new Set();
+  for (;;) {
+    target.hash = '';
+    if (target.protocol !== 'https:' || target.username || target.password || target.port ||
+        (target.hostname !== original && !publishers.has(target.hostname)))
+      return { state: hops.length ? 'unapproved-destination' : 'invalid', hops };
+    if (seen.has(target.href) || hops.length > 5) return { state: 'redirect-limit', hops };
+    seen.add(target.href);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await request(target, {
+          redirect: 'manual', signal: AbortSignal.timeout(10000),
+          headers: { 'User-Agent': 'Melanotan1-LinkCheck/1.0 (+https://melanotan1.com/about/)' },
+        });
+        await response.body?.cancel();
+        const { status } = response;
+        const state = classify(status);
+        if (state === 'redirect') {
+          const location = response.headers.get('location');
+          if (!location || ![301,302,303,307,308].includes(status)) return { state, status, hops };
+          const next = new URL(location, target);
+          hops.push({ status, host: next.hostname });
+          target = next;
+          await wait(600);
+          break;
+        }
+        if (attempt || !['missing','uncertain'].includes(state)) return { state, status, hops };
+      } catch {
+        if (attempt) return { state: 'uncertain', hops };
+      }
+      await wait(2000);
     }
-    await wait(2000);
   }
 }
 
@@ -106,10 +132,31 @@ export async function monitor(offline = false) {
     const result = results.get(record.url);
     if (result.state !== 'reachable') report(record.id, result);
   }
-  const summary = { today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
+  let coverage;
+  if (!offline) {
+    const path = 'trial-status.json';
+    const baseline = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+    const { next, counts } = await evidence(records, baseline, report);
+    coverage = counts;
+    writeFileSync(path, JSON.stringify(next, null, 2));
+  }
+  const redirectsResolved = [...results.values()].filter(r => r.state === 'reachable' && r.hops.length).length;
+  const categories = {};
+  for (const f of findings) {
+    const key = typeof f.issue === 'string' ? 'integrity' : f.issue.state;
+    categories[key] = (categories[key] || 0) + 1;
+    const record = records.find(r => r.id === f.target);
+    if (record) {
+      f.url = record.url;
+      f.pages = record.referencedIn.map(use => use.path);
+    }
+  }
+  const summary = { coverage, redirectsResolved, categories, today, offline, pages: pages.size, records: records.length, probes: results.size, exceptions: findings.length };
   console.log(summary);
-  if (!offline) writeFileSync('editorial-report.json', JSON.stringify({ ...summary, findings }, null, 2));
-  if (findings.some(f => typeof f.issue === 'string' || ['missing', 'invalid'].includes(f.issue.state))) process.exitCode = 1;
+  if (!offline && !process.argv.includes('--summary-only')) {
+    writeFileSync('editorial-report.json', JSON.stringify({ ...summary, findings }, null, 2), { mode: 0o600 });
+  }
+  if (findings.some(f => typeof f.issue === 'string' || ['missing', 'invalid', 'notice', 'trial-change'].includes(f.issue.state))) process.exitCode = 1;
 }
 
 if (import.meta.main) await monitor(process.argv.includes('--offline'));
