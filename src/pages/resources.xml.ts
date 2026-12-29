@@ -2,7 +2,11 @@ import type { APIRoute } from 'astro';
 import { site } from '../config.ts';
 
 export const GET: APIRoute = async () => {
-  const pages = [{ path: '/atlas/', lastmod: '2026-12-28' }, { path: '/glossary/', lastmod: '2026-12-28' }];
+  const pages = [
+    { path: '/atlas/', lastmod: '2026-12-28' },
+    { path: '/glossary/', lastmod: '2026-12-28' },
+    { path: '/melanotan-1-vs-afamelanotide/', lastmod: '2026-12-28' },
+  ];
   const urls = pages
     .map(
       (p) => `  <url><loc>${site.url}${p.path}</loc><lastmod>${p.lastmod}</lastmod></url>`,

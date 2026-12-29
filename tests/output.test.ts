@@ -39,7 +39,7 @@ it('takes sitemap lastmod from lastChecked', () => {
 
 it('allows crawling and excludes only unpublished pages', () => {
   for (const f of pages) {
-    const expected = f === '404.html' || f === 'melanotan-1-vs-afamelanotide/index.html';
+    const expected = f === '404.html';
     assert.equal(read(f).includes('<meta name="robots" content="noindex">'), expected, f);
   }
   assert.match(read('robots.txt'), /^Allow: \/$/m);
@@ -63,7 +63,7 @@ it('gives every page a title, a description, a social image and one h1', () => {
     assert.equal(card.readUInt32BE(16), 1200);
     assert.equal(card.readUInt32BE(20), 630);
     assert.equal(html.match(/<h1\b/g)?.length, 1, f);
-    if (f !== '404.html' && f !== 'melanotan-1-vs-afamelanotide/index.html') {
+    if (f !== '404.html') {
       const path = f.replace(/index\.html$/, '');
       assert.ok(html.includes(`<link rel="canonical" href="${site.url}/${path}">`), f);
     }
@@ -312,4 +312,21 @@ it('defines ten glossary terms and links each at most once per chapter', () => {
     assert.ok(links.length > 0);
     assert.equal(new Set(links).size, links.length, slug);
   }
+});
+
+it('publishes one canonical comparison with traceable answers and incoming links', () => {
+  const path = '/melanotan-1-vs-afamelanotide/';
+  const html = read(path.slice(1) + 'index.html');
+  assert.doesNotMatch(html, /draft|noindex/i);
+  assert.ok(read('resources.xml').includes(site.url + path + '</loc><lastmod>'));
+  for (const page of ['', 'atlas/', 'glossary/', 'references/', 'chapters/one-name-two-worlds/']) {
+    assert.ok(read(page + 'index.html').includes('href="' + path), page);
+  }
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]!);
+  assert.equal(data.url, site.url + path);
+  const citations = [...new Set([...html.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
+  assert.equal(citations.length, 5);
+  assert.deepEqual(data.citation.map((r: { '@id': string }) => r['@id']),
+    citations.map(id => site.url + '/references/#ref-' + id));
+  for (const answer of html.split('<h2 id="').slice(1, 4)) assert.ok(answer.includes('class="cite"'));
 });
