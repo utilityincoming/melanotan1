@@ -1,3 +1,4 @@
+import { archivedSource, archivedSources } from '../src/data/archived-sources.ts';
 import { captureFor, captureInventory } from '../scripts/archive.mjs';
 import { routes } from '../scripts/source-routes.mjs';
 import { it } from 'node:test';
@@ -213,4 +214,22 @@ it('accepts only exact, dated archive candidates and preserves the query', async
   assert.deepEqual(requested, [url, paper.url]);
   assert.equal(captures.get(url), link);
   assert.equal(counts.uncertain, 1);
+});
+
+it('checks reviewed captures after live routes and counts each citation once', async () => {
+  const records = archivedSources.map(({ id, original }) => ({ ...paper, id, url: original, pmid: null }));
+  const issues = [];
+  const { continuity, results } = await checkSources(records, false, (_, issue) => issues.push(issue),
+    url => ({ state: url.startsWith('https://web.archive.org/web/') ? 'reachable' : 'restricted' }), noop);
+  assert.equal(issues.length, 4);
+  assert.equal(results.size, 9);
+  assert.deepEqual(continuity, { eligible: 4, attempted: 4, responded: 4, withoutAlternative: 0 });
+  for (const [i, record] of records.entries()) {
+    assert.equal(issues[i].state, 'restricted');
+    assert.equal(issues[i].archive.state, 'reachable');
+    assert.equal(archivedSource({ ...record, url: record.url + '?new' }), undefined);
+    const target = issues[i].alternative?.url ?? record.url;
+    assert.ok(issues[i].archive.url.endsWith('/' + target));
+    assert.equal(issues[i].archive.date.replaceAll('-', ''), archivedSources[i].timestamp.slice(0, 8));
+  }
 });

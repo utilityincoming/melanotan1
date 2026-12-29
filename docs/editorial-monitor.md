@@ -43,3 +43,9 @@ The private report includes the kind and matching details. A successful index re
 After building, run `node scripts/editorial-monitor.mjs --archives` locally to check the Internet Archive availability API. It receives public URLs for the entire reviewed and unmapped group, independent of which links failed. The lookup does not request new captures. Offline runs and the default weekly job skip it.
 
 Only exact URL matches with a dated HTTP 200 capture are offered as `archiveCandidate` in local findings. Check the captured document manually for placeholders, date and content before relying on it. A rate limit stops this pass. Compare checked with total, and treat missing results as inconclusive. No capture changes a finding or replaces a source.
+
+### Reviewed captures
+
+The References index displays dated links from src/data/archived-sources.ts only for exact matches on verified citations. The date belongs to the capture. It does not replace the publication date or the recorded editorial check. The assessment report entry links to the archived PDF because the cited page is a document index.
+
+After a failed original and any live alternative, the monitor tries the reviewed capture. It counts a citation once, preserves the original issue and flags changes to the source mapping. The optional inventory never promotes a candidate automatically.
