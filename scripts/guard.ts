@@ -36,7 +36,7 @@ const chapters = glob('src/content/chapters/**/*.{md,mdx}');
 const timelineFile = 'src/data/timeline.ts';
 const configurationFile = 'src/config.ts';
 const { timeline } = await import(pathToFileURL(resolve(root, timelineFile)).href) as { timeline: TimelineEvent[] };
-const { site } = await import(pathToFileURL(resolve(root, configurationFile)).href) as { site: { launched: boolean; byline: string; correctionsEmail: string } };
+const { site } = await import(pathToFileURL(resolve(root, configurationFile)).href) as { site: { launched: boolean; byline: string; corrections: string } };
 
 const pages = glob('src/pages/**/*.astro');
 const others = [...glob('src/{components,layouts}/**/*.astro'), ...glob('src/data/*.ts'), 'src/config.ts'].filter(

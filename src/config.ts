@@ -18,6 +18,6 @@ export const site = {
    */
   byline: '' as string,
 
-  /** OWNER: address for corrections. Leave empty until one exists. */
-  correctionsEmail: '' as string,
+  /** TODO(owner): confirm the monitored corrections mailbox before sign-off. */
+  corrections: '' as string,
 };
