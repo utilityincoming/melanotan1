@@ -1,3 +1,4 @@
+import { reviewedRoute } from './source-routes.mjs';
 import { reviewedCorrection } from './correction-reviews.mjs';
 import { evidence, registryBaseline } from './evidence.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -82,6 +83,8 @@ export function pageIssues(url, expected, live) {
 
 // Never substitute an alternate record for the cited URL.
 export function alternateRecord({ url, pmid, type, id }) {
+  const route = reviewedRoute({ id, url });
+  if (route) return route.url;
   if (type === 'trial' && /^nct\d{8}$/.test(id) &&
       url === 'https://clinicaltrials.gov/study/' + id.toUpperCase())
     return 'https://clinicaltrials.gov/api/v2/studies/' + id.toUpperCase();
@@ -124,6 +127,8 @@ export async function checkSources(records, offline, report, check = probe, wait
     if (url) {
       continuity.attempted++;
       issue.alternative = { url, ...await lookup(url) };
+      const route = reviewedRoute(record);
+      if (route) Object.assign(issue.alternative, { kind: route.kind, match: route.match });
       if (issue.alternative.state === 'reachable') continuity.responded++;
     } else {
       continuity.withoutAlternative++;

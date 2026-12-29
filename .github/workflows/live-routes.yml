@@ -1,0 +1,35 @@
+name: Live resilience audit
+on:
+  push:
+    branches: [codex/live-routes-29]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { checkSources, probe, alternateRecord } from './scripts/editorial-monitor.mjs';
+          import { routes, reviewedRoute } from './scripts/source-routes.mjs';
+          import { setTimeout as wait } from 'node:timers/promises';
+          const records = JSON.parse(readFileSync('dist/references.json')).references.filter(r=>r.referencedIn.length && (reviewedRoute(r) || !alternateRecord(r)));
+          const {results,continuity} = await checkSources(records,false,()=>{});
+          let ok=0;
+          for (const {url} of routes) {
+            const result=results.get(url) || await probe(url);
+            if (result.state==='reachable') ok++;
+            await wait(600);
+          }
+          console.log({records:records.length, continuity, tested:routes.length, ok});
+          JS
