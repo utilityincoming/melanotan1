@@ -1,0 +1,143 @@
+{
+  "7F4D": {
+    "chain": "M",
+    "resolution": "3.00",
+    "revision": "2025-07-02",
+    "alphaCarbons": {
+      "2": "TYR",
+      "3": "SER",
+      "4": "MET",
+      "5": "GLU",
+      "6": "HIS",
+      "7": "PHE",
+      "8": "ARG",
+      "9": "TRP",
+      "10": "GLY",
+      "11": "LYS",
+      "12": "PRO",
+      "13": "VAL"
+    },
+    "partial": [
+      2
+    ],
+    "alternate": [],
+    "sha256": "ba65e26193a9c79030f41431f5b6e7a83577863f5707b645880cbaaac2562bc2"
+  },
+  "7F4F": {
+    "chain": "F",
+    "resolution": "2.90",
+    "revision": "2025-06-25",
+    "alphaCarbons": {
+      "2": "TYR",
+      "3": "SER",
+      "4": "NLE",
+      "5": "GLU",
+      "6": "HIS",
+      "7": "DPN",
+      "8": "ARG",
+      "9": "TRP",
+      "10": "GLY",
+      "11": "LYS",
+      "12": "PRO",
+      "13": "VAL"
+    },
+    "partial": [],
+    "alternate": [],
+    "sha256": "b82020c88478f79a11baacb29cc3741027a09db9daebcd8ed79c6b5cab51de53"
+  },
+  "7F53": {
+    "chain": "L",
+    "resolution": "3.00",
+    "revision": "2025-07-02",
+    "alphaCarbons": {
+      "1": "SER",
+      "2": "TYR",
+      "3": "SER",
+      "4": "MET",
+      "5": "GLU",
+      "6": "HIS",
+      "7": "PHE",
+      "8": "ARG",
+      "9": "TRP",
+      "10": "GLY",
+      "11": "LYS",
+      "12": "PRO",
+      "13": "VAL"
+    },
+    "partial": [],
+    "alternate": [
+      5,
+      6
+    ],
+    "sha256": "d6806cffaf2691304f7c81e2c5a06793d96daf416bd7b0d2e096be37f3b9a36e"
+  },
+  "7F54": {
+    "chain": "L",
+    "resolution": "3.00",
+    "revision": "2025-07-02",
+    "alphaCarbons": {
+      "1": "SER",
+      "2": "TYR",
+      "3": "SER",
+      "4": "NLE",
+      "5": "GLU",
+      "6": "HIS",
+      "7": "DPN",
+      "8": "ARG",
+      "9": "TRP",
+      "10": "GLY",
+      "11": "LYS",
+      "12": "PRO",
+      "13": "VAL"
+    },
+    "partial": [],
+    "alternate": [],
+    "sha256": "859bb5958eb82b46ab67355e6856815de835a428199929aa90b758d63606b52c"
+  },
+  "7PIV": {
+    "chain": "P",
+    "resolution": "2.86",
+    "revision": "2024-11-13",
+    "alphaCarbons": {
+      "1": "SER",
+      "2": "TYR",
+      "3": "SER",
+      "4": "NLE",
+      "5": "GLU",
+      "6": "HIS",
+      "7": "DPN",
+      "8": "ARG",
+      "9": "TRP",
+      "10": "GLY",
+      "11": "LYS",
+      "12": "PRO",
+      "13": "VAL"
+    },
+    "partial": [],
+    "alternate": [],
+    "sha256": "f4f3f79ab5404c0187595aeeff54b15bce691f4751a78ab5db8a718a4282cfc5"
+  },
+  "8INR": {
+    "chain": "L",
+    "resolution": "2.73",
+    "revision": "2024-10-23",
+    "alphaCarbons": {
+      "1": "SER",
+      "2": "TYR",
+      "3": "SER",
+      "4": "MET",
+      "5": "GLU",
+      "6": "HIS",
+      "7": "PHE",
+      "8": "ARG",
+      "9": "TRP",
+      "10": "GLY",
+      "11": "LYS",
+      "12": "PRO",
+      "13": "VAL"
+    },
+    "partial": [],
+    "alternate": [],
+    "sha256": "d1feced5e48de232226ed6f9b02cd75e2b48e1bdb941ce3c6bb7b7670d9f2056"
+  }
+}
