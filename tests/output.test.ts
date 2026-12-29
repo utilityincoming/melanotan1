@@ -587,3 +587,27 @@ it('pairs peptide traces with the deposited chains and original coordinate cover
     for (const path of ['structure', '3d-view']) assert.ok(row.includes('https://www.rcsb.org/' + path + '/' + id));
   }
 });
+
+it('overlays only matched receptor traces and preserves deposited coordinates', () => {
+  const html = read('atlas/index.html');
+  const overlay = html.split('id="structure-overlay"')[1].split('</fieldset>')[0];
+  assert.equal(overlay.match(/data-pair="/g)?.length, 3);
+  assert.equal(overlay.match(/name="pair"/g)?.length, 3);
+  assert.ok(!overlay.includes('8INR'));
+  for (const [native, analogue] of [['7F4D','7F4F'], ['7F53','7F54'], ['7F53','7PIV']]) {
+    const pair = overlay.split('data-pair="' + analogue + '"')[1].split('</figure>')[0];
+    const traces = [...pair.matchAll(/<polyline\b[^>]*points="([^"]+)"/g)];
+    assert.equal(traces.length, 2);
+    for (const [i, id] of [native, analogue].entries()) {
+      const single = html.split('data-model="' + id + '"')[1].split('</figure>')[0];
+      assert.ok(single.includes('points="' + traces[i][1] + '"'));
+      assert.ok(pair.includes('/structure/' + id));
+      const points = traces[i][1].split(' ');
+      for (const n of [4, 7]) {
+        const point = points[points.length - 14 + n].replace(',', ' ');
+        assert.ok(pair.includes('translate(' + point + ')'), id);
+      }
+    }
+    assert.ok(pair.includes('stroke-dasharray') && pair.includes('4 Nle · 7 D-Phe'));
+  }
+});
