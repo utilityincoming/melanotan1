@@ -5,20 +5,25 @@ import { alphaMsh, afamelanotide } from '../data/sequences.ts';
 import { allChapters, chapterPath, visibleChapters } from '../lib/chapters.ts';
 
 const chapters = await allChapters();
-const open = new Set((await visibleChapters()).map((c) => c.id));
+const visible = new Set((await visibleChapters()).map(c => c.id));
+const published = chapters.filter(c => c.data.status === 'published');
+const open = new Set(published.slice(0, 3).map(c => c.id));
 const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residue !== afamelanotide[i] }));
 ---
 
 <Base title={site.title} description={site.description} jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", "@id": site.url + "/#website", name: site.name, url: site.url + "/", description: site.description, inLanguage: "en" }}>
   <div class="opening">
+    <div class="opening-title">
     <h1>
       <span>It was once a plan for a safer tan.</span>{' '}
       <span>It became a medicine for people who cannot tolerate light.</span>
     </h1>
+    <p class="positioning">An independent history that sells nothing.</p>
+    </div>
     <div class="opening-visual">
       <figure class="horizon">
         <img src="/brand/horizon.svg" width="600" height="454" alt="" />
-        <figcaption>Light and shade — conceptual illustration.</figcaption>
+        <figcaption>A circular horizon divides light from shade to represent the skin’s pigment response to light.</figcaption>
       </figure>
       <div class="residue-index">
         <div class="residue-heading">
@@ -48,24 +53,26 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
         erythropoietic protoporphyria, or EPP, a rare inherited disorder in which light causes severe pain.
       </p>
       <p>This is that story in nine chapters, including the parts that did not work.</p>
+      <p><a href="/melanotan-1-vs-afamelanotide/">Melanotan-1 and afamelanotide (draft)</a></p>
     </div>
   </div>
 
   <section class="blind" aria-labelledby="chapters">
     <div class="archive-heading">
       <h2 id="chapters">Chapters</h2>
-      <p>{open.size} of {chapters.length} published</p>
+      <p>{published.length} published</p>
     </div>
     <ol>
       {
         chapters.map((c) => (
           <li class:list={['slat', { open: open.has(c.id) }]}>
             <span class="num" aria-hidden="true">{String(c.data.number).padStart(2, '0')}</span>
-            {open.has(c.id) ? (
+            {visible.has(c.id) ? (
               <div>
                 <h3>
-                  <a href={chapterPath(c)}>{c.data.title} <svg class="chapter-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a>
+                  <a class="stretched-link" href={chapterPath(c)}>{c.data.title} {open.has(c.id) && <svg class="chapter-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>}</a>
                 </h3>
+                {!open.has(c.id) && <span class="status">{c.data.status === 'published' ? 'Published' : 'In progress'}</span>}
                 <p>{c.data.description}</p>
               </div>
             ) : (

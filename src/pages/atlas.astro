@@ -16,7 +16,7 @@ const sources = sourceIds.map(getReference);
 if (sources.some((r) => !r.verified)) throw new Error('The molecular atlas requires verified sources');
 Astro.locals.citations = sourceIds;
 const jsonLd = { "@context": "https://schema.org", "@type": "WebPage", "@id": site.url + "/atlas/", name: "Molecular atlas", url: site.url + "/atlas/", isPartOf: { "@id": site.url + "/#website" }, citation: sources.map((r) => citationMetadata(r, site.url)) };
-const chapters = (await allChapters()).filter((c) => !c.data.draft);
+const chapters = (await allChapters()).filter((c) => c.data.status === 'published');
 const sequenceChapter = chapters.find((c) => c.id === 'two-substitutions');
 const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes(c.id));
 ---

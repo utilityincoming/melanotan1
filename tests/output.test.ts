@@ -12,9 +12,9 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 assert.ok(existsSync(dist), 'dist is missing: run npm run build first');
 const read = (f: string) => readFileSync(join(dist, f), 'utf8');
-const pages = globSync('**/*.html', { cwd: dist });
+const pages = globSync('**/*.html', { cwd: dist }).map(f => f.replaceAll('\\', '/'));
 const chapters = globSync('src/content/chapters/*.mdx', { cwd: root }).map((f) => ({
-  slug: f.split('/').pop()!.replace('.mdx', ''),
+  slug: f.replaceAll('\\', '/').split('/').pop()!.replace('.mdx', ''),
   data: readFrontmatter(readFileSync(join(root, f), 'utf8')).data,
 }));
 
@@ -23,7 +23,7 @@ it('has nine chapters, and builds pages and sitemap entries only for published o
   const sitemap = read('sitemap.xml');
   const home = read('index.html');
   for (const { slug, data } of chapters) {
-    const live = data.draft === false;
+    const live = data.status === 'published';
     assert.equal(existsSync(join(dist, 'chapters', slug, 'index.html')), live, slug);
     assert.equal(sitemap.includes(`/chapters/${slug}/`), live, slug);
     assert.equal(home.includes(`href="/chapters/${slug}/"`), live, slug);
@@ -31,18 +31,24 @@ it('has nine chapters, and builds pages and sitemap entries only for published o
   }
 });
 
-it('takes sitemap lastmod from reviewed', () => {
-  for (const { slug, data } of chapters.filter((c) => c.data.draft === false)) {
-    assert.ok(read('sitemap.xml').includes(`/chapters/${slug}/</loc><lastmod>${data.reviewed}</lastmod>`));
+it('takes sitemap lastmod from lastChecked', () => {
+  for (const { slug, data } of chapters.filter((c) => c.data.status === 'published')) {
+    assert.ok(read('sitemap.xml').includes(`/chapters/${slug}/</loc><lastmod>${data.lastChecked}</lastmod>`));
   }
 });
 
-it('follows the launch flag in noindex and robots.txt', () => {
+it('allows crawling and excludes only unpublished pages', () => {
   for (const f of pages) {
-    const expected = !site.launched || f === '404.html';
+    const expected = f === '404.html' || f === 'melanotan-1-vs-afamelanotide/index.html';
     assert.equal(read(f).includes('<meta name="robots" content="noindex">'), expected, f);
   }
-  assert.equal(read('robots.txt').includes('Sitemap:'), site.launched);
+  assert.match(read('robots.txt'), /^Allow: \/$/m);
+  for (const file of ['sitemap.xml', 'resources.xml']) {
+    assert.ok(read('robots.txt').includes('Sitemap: ' + site.url + '/' + file));
+  }
+  const xml = read('sitemap.xml');
+  assert.equal(xml.match(/<url>/g)?.length, 13);
+  assert.equal(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, 13);
 });
 
 it('gives every page a title, a description, a social image and one h1', () => {
@@ -50,9 +56,14 @@ it('gives every page a title, a description, a social image and one h1', () => {
     const html = read(f);
     assert.match(html, /<title>[^<]+<\/title>/, f);
     assert.match(html, /<meta name="description" content="[^"]{1,160}"/, f);
-    assert.ok(html.includes(`content="${site.url}/social.png"`), f);
+    const slug = f.replaceAll('\\', '/').match(/^chapters\/([^/]+)\//)?.[1];
+    const image = slug ? 'og/' + slug + '.png' : 'social.png';
+    assert.ok(html.includes(`content="${site.url}/${image}"`), f);
+    const card = readFileSync(join(dist, image));
+    assert.equal(card.readUInt32BE(16), 1200);
+    assert.equal(card.readUInt32BE(20), 630);
     assert.equal(html.match(/<h1\b/g)?.length, 1, f);
-    if (f !== '404.html') {
+    if (f !== '404.html' && f !== 'melanotan-1-vs-afamelanotide/index.html') {
       const path = f.replace(/index\.html$/, '');
       assert.ok(html.includes(`<link rel="canonical" href="${site.url}/${path}">`), f);
     }
@@ -60,11 +71,12 @@ it('gives every page a title, a description, a social image and one h1', () => {
 });
 
 it('ships one script, the analytics loader, and nothing inline or third-party', () => {
-  const scripts = globSync('**/*.js', { cwd: dist });
+  const scripts = globSync('**/*.js', { cwd: dist }).map(f => f.replaceAll('\\', '/'));
   assert.equal(scripts.length, 1, scripts.join(', '));
   assert.ok(read(scripts[0]!).includes('@vercel/analytics'));
   for (const f of pages) {
     const html = read(f);
+    assert.doesNotMatch(html, /data-cf-beacon|cloudflareinsights\.com/i, f);
     const tags = [...html.matchAll(/<script[^>]*>/g)].map((m) => m[0]);
     const loaders = tags.filter((t) => t !== '<script type="application/ld+json">');
     assert.deepEqual(loaders, [`<script type="module" src="/${scripts[0]}">`], f);
@@ -86,11 +98,11 @@ it('has a CSP that lets the analytics run and allows no other origin or inline c
   assert.doesNotMatch(csp, /unsafe|https?:|\*/);
 });
 
-it('marks chapters up as Article, with no medical schema and no invented author', () => {
+it('marks chapters up as ScholarlyArticle, with no medical schema and no invented author', () => {
   const html = read('chapters/two-substitutions/index.html');
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]!);
-  assert.equal(data['@type'], 'Article');
-  assert.equal('author' in data, Boolean(site.byline));
+  assert.equal(data['@type'], 'ScholarlyArticle');
+  assert.equal('author' in data, Boolean(site.author));
   for (const f of pages) assert.doesNotMatch(read(f), /"(?:Drug|MedicalWebPage)"/, f);
 });
 
@@ -136,8 +148,11 @@ it('renders source-linked evidence figures', () => {
 });
 
 it('completes all nine chapter pages', () => {
-  assert.deepEqual(chapters.filter(c => c.data.draft === false).map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  assert.ok(read('index.html').includes('9 of 9 published'));
+  assert.deepEqual(chapters.filter(c => c.data.status === 'published').map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const home = read('index.html');
+  assert.ok(home.includes('9 published'));
+  assert.equal(home.match(/class="slat open"/g)?.length, 3);
+  assert.equal(home.match(/class="status">Published/g)?.length, 6);
   const timeline = read('timeline/index.html');
   const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'implant-development', 'first-epp-study', 'epp-pilot', 'fda-import-alert', 'tga-tanning-warning', 'tga-mt2-testing'];
   const positions = events.map(id => timeline.indexOf(`id="event-${id}"`));
@@ -147,7 +162,7 @@ it('completes all nine chapter pages', () => {
 it('rejects repeated chapter metadata and verifies stable, chronological timeline events', () => {
   for (const { slug } of chapters) {
     const source = readFileSync(join(root, 'src/content/chapters', slug + '.mdx'), 'utf8');
-    assert.equal((source.match(/^draft: (true|false)$/gm) ?? []).length, 1, slug);
+    assert.equal((source.match(/^status: (published|draft)$/gm) ?? []).length, 1, slug);
     assert.equal((source.match(/^sources:$/gm) ?? []).length, 1, slug);
   }
   assert.equal(new Set(timeline.map(e => e.id)).size, timeline.length);
@@ -158,14 +173,17 @@ it('rejects repeated chapter metadata and verifies stable, chronological timelin
 });
 
 it('links chapter contents and navigates between published chapters, skipping drafts', () => {
-  const published = chapters.filter((c) => c.data.draft === false).sort((a, b) => Number(a.data.number) - Number(b.data.number));
+  const published = chapters.filter((c) => c.data.status === 'published').sort((a, b) => Number(a.data.number) - Number(b.data.number));
   for (const [i, c] of published.entries()) {
     const html = read(`chapters/${c.slug}/index.html`);
+    assert.ok(html.includes('href="/" aria-current="location"'), c.slug);
     const contents = html.match(/<nav class="chapter-contents"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(contents, c.slug);
     assert.match(contents, /href="#sources"/);
     const previous = published[i - 1];
     const next = published[i + 1];
+    assert.equal(html.includes('rel="prev"'), Boolean(previous));
+    assert.equal(html.includes('rel="next"'), Boolean(next));
     if (previous) assert.ok(html.includes(`href="/chapters/${previous.slug}/" rel="prev"`), c.slug);
     if (next) assert.ok(html.includes(`href="/chapters/${next.slug}/" rel="next"`), c.slug);
     assert.ok(html.includes('class="source-kind"'), c.slug);
@@ -174,7 +192,7 @@ it('links chapter contents and navigates between published chapters, skipping dr
 
 it('exposes a source-linked molecular atlas without changing chapter publication or launch gates', () => {
   const html = read('atlas/index.html');
-  assert.ok(read('sitemap.xml').includes(`${site.url}/atlas/</loc>`));
+  assert.ok(read('resources.xml').includes(`${site.url}/atlas/</loc>`));
   assert.ok(read('index.html').includes('href="/atlas/"'));
   assert.ok(html.includes('href="/atlas/" aria-current="page"'));
   assert.deepEqual([...html.matchAll(/<text class="aa"[^>]*>([^<]+)</g)].map((m) => m[1]),
@@ -190,7 +208,7 @@ it('exposes a source-linked molecular atlas without changing chapter publication
   for (const term of ['–CH₂–CH₂–S–CH₃','–CH₂–CH₂–CH₂–CH₃','L-phenylalanine','D-phenylalanine','400–410 nm','not an absorption or action spectrum','not the intact peptide']) {
     assert.ok(html.includes(term), term);
   }
-  for (const {slug} of chapters.filter((c) => c.data.draft)) {
+  for (const {slug} of chapters.filter((c) => c.data.status === 'draft')) {
     assert.ok(!html.includes(`href="/chapters/${slug}/"`), slug);
   }
   const band = /<rect x="([^"]+)" y="33" width="([^"]+)" height="38" class="spectrum-focus"/.exec(html);
@@ -245,8 +263,16 @@ it('adds stable citation metadata and distinct substance identity without clinic
   }
   const html = read('atlas/index.html');
   for (const value of ['16197727','QW68W3J66U','1XCC161YKC','do not imply approval']) assert.ok(html.includes(value));
-  for (const c of chapters.filter((c) => c.data.draft === false)) {
+  for (const c of chapters.filter((c) => c.data.status === 'published')) {
     const article = parse(`chapters/${c.slug}/index.html`);
+    assert.equal(article['@type'], 'ScholarlyArticle');
+    assert.equal(article.publisher.name, site.name);
+    assert.equal(article.publisher['@type'], 'Organization');
+    assert.equal(article.mainEntityOfPage.breadcrumb['@type'], 'BreadcrumbList');
+    assert.deepEqual(article.mainEntityOfPage.breadcrumb.itemListElement, [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site.url + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Chapter ' + c.data.number, item: article.url },
+    ]);
     assert.equal(article['@id'], site.url + '/chapters/' + c.slug + '/#article');
     assert.deepEqual(article.citation.map((r: {'@id':string}) => r['@id']),
       (c.data.sources as string[]).map((id) => site.url + '/references/#ref-' + id));
@@ -268,4 +294,22 @@ it('records the Canadian monograph and Australian date discrepancy without subst
     assert.ok(record.verified && record.referencedIn.some((u: { path: string }) => u.path.includes('/chapters/approval/')), id);
   }
   assert.ok(!data.references.find((r: { id: string }) => r.id === 'fda-snapshot').verified);
+});
+
+it('ships variable faces with swap and a single Latin plus alpha subset per style', () => {
+  const css = globSync('**/*.css', { cwd: dist }).map(read).join('');
+  const faces = css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+  assert.equal(faces.length, 3);
+  for (const face of faces) assert.match(face, /font-display:\s*swap/);
+  assert.doesNotMatch(css, /greek[^)]*\.woff/i);
+});
+
+it('defines ten glossary terms and links each at most once per chapter', () => {
+  assert.equal(read('glossary/index.html').match(/<dt id=/g)?.length, 10);
+  for (const { slug, data } of chapters) {
+    if (data.status !== 'published') continue;
+    const links = read('chapters/' + slug + '/index.html').match(/href="\/glossary\/#[^"]+"/g) ?? [];
+    assert.ok(links.length > 0);
+    assert.equal(new Set(links).size, links.length, slug);
+  }
 });

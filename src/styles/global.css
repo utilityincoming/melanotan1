@@ -1,3 +1,31 @@
+@font-face {
+  font-family: 'Literata Variable';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/roman.woff2') format('woff2');
+  unicode-range: U+0000-017F, U+0300-036F, U+03B1, U+2000-209F, U+20AC, U+2122, U+2190-2193, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Literata Variable';
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/italic.woff2') format('woff2');
+  unicode-range: U+0000-017F, U+0300-036F, U+03B1, U+2000-209F, U+20AC, U+2122, U+2190-2193, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('/fonts/archivo.woff2') format('woff2');
+  unicode-range: U+0000-017F, U+0300-036F, U+03B1, U+2000-209F, U+20AC, U+2122, U+2190-2193, U+2212, U+FEFF, U+FFFD;
+}
+
 /* Horizon / The Light Archive. A publication about light, not a product.
  * Violet is a functional scientific and navigation accent; shade is charcoal.
  */
@@ -155,8 +183,8 @@ h2 {
 }
 .wordmark img {
   display: block;
-  width: 1.8rem;
-  height: 1.8rem;
+  width: 28px;
+  height: 28px;
 }
 
 .site-header ul {
@@ -367,10 +395,11 @@ figcaption {
   display: grid;
   justify-items: center;
   gap: 0.35rem;
-  font-size: 0.7rem;
+  font-size: .78rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.residue span { white-space: nowrap; }
 .residue::before {
   content: '';
   width: 100%;
@@ -418,6 +447,7 @@ figcaption {
   background: var(--shade);
 }
 .slat {
+  position: relative;
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr);
   gap: 0 0.8rem;
@@ -447,7 +477,6 @@ figcaption {
   font-size: 0.8rem;
 }
 .slat.open {
-  position: relative;
   background: var(--light);
   color: var(--on-light);
   border-bottom-color: var(--rule);
@@ -476,12 +505,12 @@ figcaption {
   width: 1.1em;
   height: 1.1em;
 }
-.slat.open a::after {
+.slat .stretched-link::after {
   content: '';
   position: absolute;
   inset: 0;
 }
-.slat.open a:focus-visible {
+.slat .stretched-link:focus-visible {
   outline: none;
 }
 .slat.open:focus-within {
@@ -806,7 +835,7 @@ article .sources {
   width: fit-content;
   color: var(--umber);
   font-family: var(--display);
-  font-size: 0.74rem;
+  font-size: .8rem;
   font-weight: 650;
   margin-bottom: 0.3rem;
 }
@@ -844,12 +873,16 @@ article .sources {
   border-bottom: 2px solid var(--violet);
   font-variant-numeric: tabular-nums;
 }
-.timeline-events { margin: 0; padding: 0; list-style: none; }
+.timeline-events { margin: 0; padding-inline-start: 2.2rem; list-style: decimal; }
 .timeline-event { padding: 1.2rem 0; border-bottom: 1px solid var(--rule); }
-.timeline-event h3 { font-size: 1.2rem; }
+.timeline-event::marker { font-family: var(--display); color: var(--muted); }
+.timeline-event h3 { margin-top: 0.35rem; font-size: 1.2rem; }
 @media (min-width: 48rem) {
-  .timeline-event { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 2rem; }
+  .timeline-event { position: relative; padding-left: 14rem; }
+  .timeline-event time { position: absolute; left: 0; width: 12rem; }
+  .timeline-event h3 { margin-top: 0; }
 }
+
 @media print {
   .chapter-contents, .index-links { display: none; }
   .evidence-figure { break-inside: avoid; }
@@ -906,7 +939,7 @@ article .sources {
 .spectrum-visible { fill: var(--ground); stroke: var(--muted); }
 .spectrum-focus { fill: var(--violet); stroke: var(--ink); }
 .spectrum-tick { stroke: var(--ink); stroke-width: 1.15; fill: none; }
-.spectrum-key { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin-top: 0.8rem; font-size: 0.76rem; }
+.spectrum-key { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin-top: 0.8rem; font-size: .8rem; }
 .spectrum-key span { display: inline-flex; gap: 0.35rem; align-items: center; }
 .spectrum-key i { display: inline-block; width: 0.8rem; height: 0.68rem; flex-shrink: 0; }
 .key-uv { background: var(--band); border: 1px solid var(--violet); }
@@ -948,3 +981,48 @@ article .sources {
 .methodology-list { margin-block: 1rem 1.4rem; border-top: 1px solid var(--rule); }
 .methodology-list dt { font: 650 0.92rem/1.5 var(--display); padding-top: 0.75rem; }
 .methodology-list dd { margin: 0; padding: 0.3rem 0 0.75rem; border-bottom: 1px solid var(--rule); font-size: 0.9rem; }
+
+.checked.stale time { color: var(--umber); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.slat:not(.open) a { color: inherit; }
+.slat:not(.open):focus-within { outline: 3px solid var(--shade-text); outline-offset: -5px; }
+.slat:not(.open) p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.neighbors .next { margin-inline-start: auto; text-align: right; }
+
+.opening-title { grid-area: title; min-width: 0; }
+.positioning { margin: 0.85rem 0 0; color: var(--muted); font-size: .85rem; }
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: color-mix(in srgb, var(--ink) 75%, var(--ground));
+    --rule: color-mix(in srgb, var(--ink) 60%, var(--ground));
+  }
+}
+@media (forced-colors: active) {
+  .residue::before { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .residue.changed::before { outline: 3px double Highlight; outline-offset: 0; }
+  .bar-track { fill: Canvas; stroke: CanvasText; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .bar-value, .bar-value.treatment { fill: CanvasText; }
+  .slat:focus-within, .slat .stretched-link:focus-visible::after {
+    outline: 3px solid Highlight;
+    outline-offset: -5px;
+  }
+}

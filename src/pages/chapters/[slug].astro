@@ -15,7 +15,7 @@ import {
 
 export async function getStaticPaths() {
   const visible = await visibleChapters();
-  const published = visible.filter((c) => !c.data.draft);
+  const published = visible.filter((c) => c.data.status === 'published');
   return visible.map((chapter) => {
     const previous = published.findLast((c) => c.data.number < chapter.data.number);
     const next = published.find((c) => c.data.number > chapter.data.number);
@@ -34,22 +34,35 @@ Astro.locals.citations = data.sources;
 
 const url = new URL(chapterPath(chapter), Astro.site).href;
 const published = data.published && isoDate(data.published);
-const reviewed = data.reviewed && isoDate(data.reviewed);
+const lastChecked = data.lastChecked && isoDate(data.lastChecked);
+const today = Date.parse(isoDate(new Date()));
+const stale = data.lastChecked && today - data.lastChecked.getTime() > 180 * 86_400_000;
+const imagePath = `/og/${chapter.id}.png`;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Article',
+  '@type': 'ScholarlyArticle',
+  publisher: { '@type': 'Organization', name: site.name, url: site.url + '/' },
   headline: data.title,
   description: data.description,
   url,
-  mainEntityOfPage: url,
-  image: new URL('/social.png', Astro.site).href,
+  mainEntityOfPage: {
+    '@type': 'WebPage', '@id': url,
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: site.url + '/' },
+        { '@type': 'ListItem', position: 2, name: 'Chapter ' + data.number, item: url },
+      ],
+    },
+  },
+  image: new URL(imagePath, Astro.site).href,
   inLanguage: 'en',
   datePublished: published,
-  dateModified: reviewed,
+  dateModified: lastChecked,
   isPartOf: { '@type': 'WebSite', '@id': `${site.url}/#website`, name: site.name, url: `${site.url}/` },
   '@id': url + '#article',
   citation: data.sources.map((id) => citationMetadata(getReference(id), site.url)),
-  ...(site.byline && { author: { '@type': 'Person', name: site.byline } }),
+  ...(site.author && { author: { '@type': 'Person', name: site.author.name, url: site.author.url } }),
 };
 const neighbors = [
   { chapter: previous, label: 'Previous published', rel: 'prev' },
@@ -61,19 +74,23 @@ const neighbors = [
   title={`${data.title} · melanotan-1`}
   description={data.description}
   type="article"
+  imagePath={imagePath}
+  imageAlt={data.description}
+  noindex={data.status === 'draft'}
   jsonLd={jsonLd}
   published={published}
-  modified={reviewed}
+  modified={lastChecked}
 >
   <article class="chapter-article" id="article">
     <header class="chapter-head">
       <p class="chapter-num">Chapter {data.number} of 9</p>
       <h1>{data.title}</h1>
-      {site.byline && <p class="byline">By {site.byline}</p>}
+      {site.author && <p class="byline">Written by {site.author.name} · {site.author.credential}</p>}
       {
-        data.reviewed && (
-          <p class="checked">
-            Last checked against its sources on <time datetime={reviewed}>{longDate(data.reviewed)}</time>
+        data.lastChecked && (
+          <p class:list={['checked', { stale }]}>
+            {stale && <span class="visually-hidden">may be out of date. </span>}
+            Last checked against its sources on <time datetime={lastChecked}>{longDate(data.lastChecked)}</time>
           </p>
         )
       }
@@ -99,7 +116,7 @@ const neighbors = [
       </ol>
     </section>
   </article>
-  <nav class="neighbors" aria-label="Chapters">
+  {(previous || next) && <nav class="neighbors" aria-label="Chapters">
     {
       neighbors.map(
         ({ chapter: c, label, rel }) =>
@@ -113,5 +130,5 @@ const neighbors = [
           ),
       )
     }
-  </nav>
+  </nav>}
 </Base>

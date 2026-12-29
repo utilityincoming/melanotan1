@@ -3,21 +3,19 @@ import { site } from '../config.ts';
 import { chapterPath, isoDate, visibleChapters } from '../lib/chapters.ts';
 
 export const GET: APIRoute = async () => {
-  // Only chapters have a `reviewed` date, so only they carry a lastmod.
-  const pages: { path: string; lastmod?: string }[] = [
-    { path: '/' },
-    ...(await visibleChapters()).map((c) => ({
+  const pages = [
+    { path: '/', lastmod: '2026-12-28' },
+    ...(await visibleChapters()).filter(c => c.data.status === 'published').map((c) => ({
       path: chapterPath(c),
-      lastmod: c.data.reviewed && isoDate(c.data.reviewed),
+      lastmod: isoDate(c.data.lastChecked!),
     })),
-    { path: '/atlas/' },
-    { path: '/timeline/' },
-    { path: '/references/' },
-    { path: '/about/' },
+    { path: '/timeline/', lastmod: '2026-12-28' },
+    { path: '/references/', lastmod: '2026-12-28' },
+    { path: '/about/', lastmod: '2026-12-28' },
   ];
   const urls = pages
     .map(
-      (p) => `  <url><loc>${site.url}${p.path}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}</url>`,
+      (p) => `  <url><loc>${site.url}${p.path}</loc><lastmod>${p.lastmod}</lastmod></url>`,
     )
     .join('\n');
   return new Response(

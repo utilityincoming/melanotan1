@@ -1,13 +1,12 @@
 ---
 import Analytics from '@vercel/analytics/astro';
-import '@fontsource-variable/literata/standard.css';
-import '@fontsource-variable/literata/standard-italic.css';
-import '@fontsource-variable/archivo/standard.css';
 import '../styles/global.css';
 import { site } from '../config.ts';
 
 interface Props {
   title: string;
+  imagePath?: string;
+  imageAlt?: string;
   description: string;
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
@@ -19,7 +18,10 @@ interface Props {
 
 const { title, description, type = 'website', jsonLd, published, modified, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL('/social.png', Astro.site).href;
+const image = new URL(Astro.props.imagePath ?? '/social.png', Astro.site).href;
+const pathname = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (href: string) => pathname === href ? 'page'
+  : href === '/' && pathname.startsWith('/chapters/') ? 'location' : undefined;
 const nav = [
   { href: '/', label: 'Chapters' },
   { href: '/atlas/', label: 'Atlas' },
@@ -36,9 +38,13 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {(noindex || !site.launched) && <meta name="robots" content="noindex" />}
+    {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f0e9" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1b21" />
     <meta name="color-scheme" content="light dark" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content={type} />
@@ -48,7 +54,7 @@ const nav = [
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="melanotan-1 — an independent scientific history. An abstract circular horizon divided by light and shade." />
+    <meta property="og:image:alt" content={Astro.props.imageAlt ?? 'melanotan-1 — an independent scientific history. An abstract circular horizon divided by light and shade.'} />
     <meta name="twitter:card" content="summary_large_image" />
     {published && <meta property="article:published_time" content={published} />}
     {modified && <meta property="article:modified_time" content={modified} />}
@@ -66,7 +72,7 @@ const nav = [
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="wordmark" href="/">
-        <img src="/favicon.svg" alt="" width="32" height="32" />
+        <img src="/brand/mark-28.png" srcset="/brand/mark-56.png 2x, /brand/mark-112.png 4x" alt="" width="28" height="28" />
         <span>melanotan-1</span>
       </a>
       <nav aria-label="Main">
@@ -74,7 +80,7 @@ const nav = [
           {
             nav.map((n) => (
               <li>
-                <a href={n.href} aria-current={Astro.url.pathname === n.href ? 'page' : undefined}>
+                <a href={n.href} aria-current={current(n.href)}>
                   {n.label}
                 </a>
               </li>
@@ -89,9 +95,11 @@ const nav = [
         Nothing here is medical advice. Questions about any condition or treatment belong with a clinician.
       </p>
       <p>
-        An independent history that sells nothing. Not affiliated with CLINUVEL, the University of
+        Not affiliated with CLINUVEL, the University of
         Arizona or any regulator. Scenesse is a trademark of its owner.
       </p>
+      {site.corrections && <p>Corrections <a href={`mailto:${site.corrections}`}>{site.corrections}</a></p>}
+      <a href="/glossary/">Glossary</a>
     </footer>
     {/* The only client JavaScript on the site. Left out of `astro dev`. */}
     {import.meta.env.PROD && <Analytics />}

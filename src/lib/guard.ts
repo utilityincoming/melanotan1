@@ -357,7 +357,7 @@ export function checkCitations(
 export function guardChapter(file: string, text: string, ctx: GuardContext): GuardResult {
   const { data, line, body, scannable } = readFrontmatter(text);
   // Same default as the content schema: absent means draft.
-  if (data.draft !== false) return { problems: [], waiversUsed: [], waiversUnused: [] };
+  if (data.status !== 'published') return { problems: [], waiversUsed: [], waiversUnused: [] };
 
   const problems: Problem[] = [];
 

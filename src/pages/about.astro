@@ -66,13 +66,8 @@ import { site } from '../config.ts';
       When a chapter is wrong, we correct it and update the date it was last checked. If a correction
       changes the meaning, the chapter says what changed.
       {
-        site.correctionsEmail ? (
-          <>
-            {' '}
-            To report an error, write to <a href={`mailto:${site.correctionsEmail}`}>{site.correctionsEmail}</a>.
-          </>
-        ) : (
-          ' A contact address for corrections will be added before launch.'
+        site.corrections && (
+          <>{' '}To report an error, write to <a href={`mailto:${site.corrections}`}>{site.corrections}</a>.</>
         )
       }
     </p>

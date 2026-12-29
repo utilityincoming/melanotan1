@@ -10,17 +10,17 @@ const chapters = defineCollection({
       title: z.string().min(1),
       description: z.string().min(1).max(160),
       // Defaults to draft so that a forgotten field cannot publish a page.
-      draft: z.boolean().default(true),
+      status: z.enum(['published', 'draft']).default('draft'),
       published: z.coerce.date().optional(),
-      reviewed: z.coerce.date().optional(),
+      lastChecked: z.iso.date().transform(value => new Date(value)).optional(),
       sources: z.array(z.string()).default([]),
       guardWaivers: z
         .array(z.object({ text: z.string().min(1), reason: z.string().min(1) }))
         .default([]),
     })
     .strict()
-    .refine((c) => c.draft || (c.published && c.reviewed && c.sources.length > 0), {
-      message: 'A published chapter needs published, reviewed and at least one source.',
+    .refine((c) => c.status === 'draft' || (c.published && c.lastChecked && c.sources.length > 0), {
+      message: 'A published chapter needs published, lastChecked and at least one source.',
     }),
 });
 

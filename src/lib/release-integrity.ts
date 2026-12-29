@@ -6,7 +6,7 @@ export function chapterMetadataProblems(file: string, source: string): Problem[]
   const { body } = readFrontmatter(source);
   // Metadata belongs only to the opening frontmatter. An appended draft often
   // starts at description:, then repeats draft/sources, without another opener.
-  const reserved = /^(?:draft:\s*(?:true|false)\s*$|(?:published|reviewed):\s*\d{4}-\d{2}-\d{2}\s*$|sources:\s*$|number:\s*\d+\s*$)/gm;
+  const reserved = /^(?:status:\s*(?:draft|published)\s*$|(?:published|lastChecked):\s*["']?\d{4}-\d{2}-\d{2}["']?\s*$|sources:\s*$|number:\s*\d+\s*$)/gm;
   return [...body.matchAll(reserved)].map((match) => ({
     check: 'integrity',
     file,
@@ -57,11 +57,11 @@ export function timelineProblems(events: readonly { id: string; date: string; so
   return problems;
 }
 
-export function launchProblems(settings: { launched: boolean; byline: string; correctionsEmail: string }, chapters: readonly { draft: unknown }[]): string[] {
+export function launchProblems(settings: { launched: boolean; byline: string; corrections: string }, chapters: readonly { draft: unknown }[]): string[] {
   if (!settings.launched) return [];
   const problems: string[] = [];
   if (chapters.length !== 9 || chapters.some(({ draft }) => draft !== false)) problems.push('launch requires all nine chapters to be published');
   if (!settings.byline.trim()) problems.push('launch requires an owner-approved byline');
-  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(settings.correctionsEmail)) problems.push('launch requires an owner-confirmed corrections email');
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(settings.corrections)) problems.push('launch requires an owner-confirmed corrections email');
   return problems;
 }

@@ -32,30 +32,28 @@ const periods = [...new Set(timeline.map((event) => Math.floor(Number(event.date
     {periods.map((decade) => (
       <section class="timeline-period" aria-labelledby={`decade-${decade}`}>
         <h2 id={`decade-${decade}`}>{decade}s</h2>
-        <ol class="timeline-events">
+        <ol class="timeline-events" start={timeline.findIndex(e => Math.floor(Number(e.date.slice(0, 4)) / 10) * 10 === decade) + 1}>
           {
             timeline.filter((e) => Math.floor(Number(e.date.slice(0, 4)) / 10) * 10 === decade).map((e) => (
               <li class="timeline-event" id={`event-${e.id}`}>
                 <time datetime={e.date}>{e.label}</time>
-                <div>
-                  <h3>{e.title}</h3>
-                  <p>{e.text}</p>
-                  <p class="event-sources">
-                    {e.companyStatement && <strong class="tag">Company statement</strong>}
-                    {e.sources.length > 1 ? 'Sources: ' : 'Source: '}
-                    {e.sources.map((id, i) => {
-                      const r = getReference(id);
-                      return (
-                        <>
-                          {i > 0 && '; '}
-                          <a href={`/references/#ref-${id}`}>
-                            {shortName(r)}
-                          </a>
-                        </>
-                      );
-                    })}
-                  </p>
-                </div>
+                <h3>{e.title}</h3>
+                <p>{e.text}</p>
+                <p class="event-sources">
+                  {e.companyStatement && <strong class="tag">Company statement</strong>}
+                  {e.sources.length > 1 ? 'Sources: ' : 'Source: '}
+                  {e.sources.map((id, i) => {
+                    const r = getReference(id);
+                    return (
+                      <>
+                        {i > 0 && '; '}
+                        <a href={`/references/#ref-${id}`}>
+                          {shortName(r)}
+                        </a>
+                      </>
+                    );
+                  })}
+                </p>
               </li>
             ))
           }
