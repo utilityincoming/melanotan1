@@ -26,12 +26,12 @@ const stereoisomers = [
       {stereoisomers.map((item) => (
         <div class="stereo-item">
           <svg viewBox="0 0 160 148" role="img" aria-label={`${item.name}, Fischer projection: carboxyl above, benzyl below, ${item.left} left, ${item.right} right.`}>
-            <path d="M80 34V61M80 87V114M30 74H64M96 74H130" class="stereo-bonds" />
+            <path d="M80 34V61M80 87V114M40 74H64M96 74H120" class="stereo-bonds" />
             <g class="stereo-text">
               <text x="80" y="25">COOH</text>
               <text x="80" y="80">C</text>
-              <text x="18" y="80">{item.left}</text>
-              <text x="142" y="80">{item.right}</text>
+              <text x="20" y="80">{item.left}</text>
+              <text x="140" y="80">{item.right}</text>
               <text x="80" y="133">CH₂Ph</text>
             </g>
           </svg>

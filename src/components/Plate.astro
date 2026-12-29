@@ -10,8 +10,8 @@ interface Props {
 const { id, class: className, title, caption, plateNumber = Astro.locals.plateNumber } = Astro.props;
 if (!plateNumber) throw new Error('Missing plate number for ' + id);
 ---
-<figure class:list={['plate', className]} id={id}>
-  <div class="plate-head">
+<figure class:list={['plate', className]} id={id} aria-labelledby={id + "-heading"}>
+  <div class="plate-head" id={id + "-heading"}>
     <span class="plate-number">Plate {plateNumber}</span>
     <strong>{title}</strong>
     <span class="plate-caption">{caption}</span>

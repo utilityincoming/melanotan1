@@ -13,7 +13,7 @@ if (!Number.isFinite(maximum) || maximum <= 0 || values.some((d) => !Number.isFi
 ---
 <div class="evidence-panel">
   <p class="evidence-panel-title">{label}</p>
-  <div class="evidence-axis" aria-hidden="true"><span>0 {unit}</span><span>{maximum} {unit}</span></div>
+  <div class="evidence-axis" aria-hidden="true"><span>0 {unit}</span><span>{maximum / 2} {unit}</span><span>{maximum} {unit}</span></div>
   <ul class="evidence-bars">
     {values.map((d) => (
       <li>

@@ -4,7 +4,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { it } from 'node:test';
 import { site } from '../src/config.ts';
-import { afamelanotide, alphaMsh } from '../src/data/sequences.ts';
+import { afamelanotide, alphaMsh, melanotanII } from '../src/data/sequences.ts';
 import { readFrontmatter } from '../src/lib/guard.ts';
 import { timeline } from '../src/data/timeline.ts';
 
@@ -143,6 +143,23 @@ it('uses the Horizon identity and a residue index derived from the two sequences
   const social = readFileSync(join(dist, 'social.png'));
   assert.equal(social.readUInt32BE(16), 1200);
   assert.equal(social.readUInt32BE(20), 630);
+});
+
+it('keeps plate names and molecular labels tied to their diagrams', () => {
+  const topology = read('chapters/two-melanotans/index.html');
+  const labels = (id: string) => {
+    const svg = topology.match(new RegExp('<svg[^>]*aria-labelledby="' + id + '-title ' + id + '-desc"[^]*?</svg>'))?.[0];
+    assert.ok(svg, id);
+    return [...svg.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(m => m[1]);
+  };
+  assert.deepEqual(labels('linear'), ['Nle 4', 'D-Phe 7']);
+  assert.deepEqual(labels('ring'), melanotanII);
+  for (const page of pages) {
+    for (const [figure, id] of read(page).matchAll(/<figure class="plate\b[^"]*" id="([^"]+)"[^]*?<\/figure>/g)) {
+      assert.ok(figure.includes(`aria-labelledby="${id}-heading"`), page);
+      assert.ok(figure.includes(`id="${id}-heading"`), page);
+    }
+  }
 });
 
 it('renders source-linked evidence figures', () => {

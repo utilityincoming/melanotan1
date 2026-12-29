@@ -2,29 +2,47 @@
 import Plate from './Plate.astro';
 import Cite from './Cite.astro';
 import { afamelanotide, alphaMsh, melanotanII as cyclic } from '../data/sequences.ts';
+
+const linearX = (index: number) => 18 + index * 22;
+const positions = [[30,104], [96,104], [138,176], [222,176], [268,104], [222,32], [138,32]] as const;
+const ring = cyclic.map((name, i) => {
+  const [x, y] = positions[i]!;
+  return { name, x, y, width: name === 'D-Phe' ? 66 : 54 };
+});
 ---
 <Plate id="melanotan-topology" class="topology" title="Two molecular architectures" caption="Residue connectivity">
-  <svg viewBox="0 0 352 230" role="img" aria-labelledby="topology-title topology-desc">
-    <title id="topology-title">Linear melanotan-1 and side-chain-cyclized melanotan-II</title>
-    <desc id="topology-desc">Melanotan-1 has thirteen residues: {afamelanotide.join(', ')}. Melanotan-II has seven residues: {cyclic.join(', ')}. The first norleucine lies outside a ring closed by a side-chain link (dashed arc) between aspartic acid and lysine. This is a schematic of connectivity, not a three-dimensional conformation.</desc>
-    <text class="heading" x="12" y="20">Melanotan-1 · 13 residues</text>
-    <path class="backbone" d="M20 55H332" />
-    {afamelanotide.map((_, i) => <circle class:list={['residue', { substitution: afamelanotide[i] !== alphaMsh[i] }]} cx={20 + i * 26} cy="55" r="7" />)}
-    <text x="12" y="80" class="annotation">Linear backbone · Nle⁴ and D-Phe⁷ highlighted</text>
-    <g class="position-labels">
-      {afamelanotide.map((name, i) => name !== alphaMsh[i] &&
-        <text x={20 + i * 26} y="41" text-anchor="middle">{name}</text>)}
-    </g>
-    <path class="separator" d="M12 96H340" />
-    <text class="heading" x="12" y="121">Melanotan-II · 7 residues</text>
-    <path class="backbone" d="M26 194H326" />
-    <path class="bridge" d="M76 181C76 149 326 149 326 181" />
-    <text x="201" y="140" text-anchor="middle" class="annotation">Asp–Lys side-chain link</text>
-    {cyclic.map((name, i) => <g>
-      <rect class="unit" x={6 + i * 50} y="181" width="40" height="26" rx="12" />
-      <text class="residue-name" x={26 + i * 50} y="198" text-anchor="middle">{name}</text>
-    </g>)}
-  </svg>
+  <div class="architecture">
+    <p>Melanotan-1 <span>13 residues</span></p>
+    <svg viewBox="0 0 300 72" role="img" aria-labelledby="linear-title linear-desc">
+      <title id="linear-title">Linear backbone of melanotan-1</title>
+      <desc id="linear-desc">{afamelanotide.join(', ')}. Diamonds mark substitutions at positions 4 and 7.</desc>
+      <path class="backbone" d="M18 48H282" />
+      {afamelanotide.map((name, i) => (
+        <g transform={`translate(${linearX(i)} 48)`}>
+          {name === alphaMsh[i] ? <circle class="node" r="7" /> : (
+            <>
+              <path class="substitution" d="M0 -10L10 0L0 10L-10 0Z" />
+              <text y="-25">{name} {i + 1}</text>
+            </>
+          )}
+        </g>
+      ))}
+    </svg>
+    <p>Melanotan-II <span>7 residues</span></p>
+    <svg viewBox="0 0 300 208" role="img" aria-labelledby="ring-title ring-desc">
+      <title id="ring-title">Side-chain ring of melanotan-II</title>
+      <desc id="ring-desc">{cyclic.join(', ')}. The first norleucine lies outside the ring closed by the dashed link between aspartic acid and lysine.</desc>
+      <polyline class="backbone" points={ring.map(({x, y}) => x + ',' + y).join(' ')} />
+      <path class="bridge" d="M96 104Q86 32 138 32" />
+      {ring.map(({name, x, y, width}) => (
+        <g>
+          <rect class="node" x={x - width / 2} y={y - 17} width={width} height="34" rx="17" />
+          <text x={x} y={y + 6}>{name}</text>
+        </g>
+      ))}
+    </svg>
+    <div class="link-key">Asp–Lys side-chain link</div>
+  </div>
   <Fragment slot="legend">
     Solid lines represent the peptide backbone; the dashed arc represents the additional side-chain connection.
     Terminal acetyl and amide groups are omitted from this connectivity schematic.
@@ -32,13 +50,21 @@ import { afamelanotide, alphaMsh, melanotanII as cyclic } from '../data/sequence
   </Fragment>
 </Plate>
 <style>
-  :global(.topology) .position-labels text { font-size: 14px; font-weight: 650; fill: var(--violet); }
-  :global(.topology) svg { display: block; width: 100%; max-width: 36rem; margin: 1rem auto; }
-  :global(.topology) text { fill: var(--ink); font-family: inherit; font-size: 11px; }
-  :global(.topology) .heading { font-size: 15px; font-weight: 600; }
-  :global(.topology) .annotation { fill: var(--muted); }
-  :global(.topology) .backbone, :global(.topology) .separator { stroke: var(--rule); stroke-width: 1.5; fill: none; }
-  :global(.topology) .residue, :global(.topology) .unit { stroke: var(--ink); fill: var(--ground); stroke-width: 1.1; }
-  :global(.topology) .substitution { fill: var(--violet); stroke: var(--violet); }
-  :global(.topology) .bridge { stroke: var(--violet); stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; }
+  .architecture { max-width: 21rem; margin-inline: auto; font-family: var(--display); }
+  .architecture p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin: 0; font: 650 1rem/1.4 var(--display); }
+  .architecture p + svg + p { border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .architecture span { color: var(--muted); font: 400 .85rem var(--display); }
+  svg { display: block; width: 100%; margin: .75rem auto; }
+  text { fill: var(--ink); font-size: 17px; font-weight: 600; text-anchor: middle; }
+  .backbone, .bridge { stroke: var(--muted); stroke-width: 2; fill: none; }
+  .node { stroke: var(--ink); fill: var(--ground); stroke-width: 1.5; }
+  .substitution { fill: var(--violet); }
+  .bridge { stroke: var(--violet); stroke-dasharray: 5 4; }
+  .link-key { display: flex; align-items: center; gap: .6rem; font-size: .85rem; }
+  .link-key::before { content: ''; width: 2rem; border-top: 2px dashed var(--violet); }
+  @media (forced-colors: active) {
+    .node { forced-color-adjust: none; stroke: CanvasText; fill: Canvas; }
+    .substitution { fill: CanvasText; }
+    .backbone, .bridge { stroke: CanvasText; }
+  }
 </style>
