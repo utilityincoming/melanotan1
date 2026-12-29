@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - 'scripts/editorial-monitor.mjs'
+      - 'scripts/evidence.mjs'
+      - 'scripts/editorial-recipient.pem'
       - 'tests/editorial-monitor.test.mjs'
       - '.github/workflows/editorial-monitor.yml'
 permissions:
@@ -31,11 +33,20 @@ jobs:
       - run: npm run test:output
       - if: github.event_name == 'pull_request'
         run: node scripts/editorial-monitor.mjs --offline
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: node scripts/editorial-monitor.mjs
-      - if: always() && github.event.repository.private && hashFiles('editorial-report.json') != ''
-        uses: actions/upload-artifact@v4
+      - name: Restore public registry statuses
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/cache/restore@v4
         with:
-          name: editorial-exceptions
-          path: editorial-report.json
-          retention-days: 14
+          path: trial-status.json
+          key: trials-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: trials-v1-
+      - name: Check live evidence
+        id: live
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: node scripts/editorial-monitor.mjs --summary-only
+      - name: Preserve the last known public trial statuses
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.live.outcome != 'skipped' && hashFiles('trial-status.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: trial-status.json
+          key: trials-v1-${{ github.run_id }}-${{ github.run_attempt }}

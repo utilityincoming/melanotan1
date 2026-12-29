@@ -4,3 +4,6 @@ dist/
 .vercel/
 .env*
 .DS_Store
+/editorial-report.json
+/trial-status.json
+/
