@@ -1,7 +1,7 @@
 ---
 import FaqAnswer from './FaqAnswer.astro';
 import Cite from './Cite.astro';
-import { pigmentStudy } from '../data/insights.ts';
+import { costStudy, pigmentStudy } from '../data/insights.ts';
 ---
 <section class="dosage-faq" aria-labelledby="questions">
   <h2 id="questions">Frequently asked questions</h2>
@@ -73,7 +73,7 @@ import { pigmentStudy } from '../data/insights.ts';
   </FaqAnswer>
   <FaqAnswer id="implant-cost" question="How much does afamelanotide (Scenesse) cost?">
     <p>Montana’s October 2026 fee schedule lists $2,943.42 per milligram under billing code J7352. For a 16 mg implant, that works out to <strong>$47,094.72</strong>. Six implants at that rate would total about $282,568 for the drug alone.<Cite id="mt-asc-2026 fda-label-2024" /></p>
-    <p>That calculation uses one state’s rate. Ask your insurer and treatment center for an estimate of your share for the implant and placement. The manufacturer offers assistance to some privately insured patients with EPP.<Cite id="scenesse-assistance" /></p>
+    <p>That calculation uses one state’s rate. <a href={costStudy.path + '#patient'}>See what to ask about your bill</a>. Ask your insurer and treatment center for an estimate of your share for the implant and placement. The manufacturer offers assistance to some privately insured patients with EPP.<Cite id="scenesse-assistance" /></p>
   </FaqAnswer>
   <FaqAnswer id="verify-source" question="Where can you buy Melanotan 1, and how do you vet a source?">
     <p>For EPP, ask your clinician about access to Scenesse through a trained provider. In the US, you can check a pharmacy’s license with its state board of pharmacy.<Cite id="fda-label-2024 fda-pharmacy-license" /></p>

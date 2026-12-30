@@ -32,5 +32,22 @@ export const pigmentStudy = {
   ],
 };
 
-export const insights = [pigmentStudy, dosageGuide];
+export const costStudy = {
+  path: '/scenesse-cost-melanotan-1-price/',
+  title: 'Why does a $47,000 implant share a name with a $37 vial?',
+  seoTitle: 'Scenesse Cost | The $47,000 Implant and the $37 Vial',
+  description: 'What does Scenesse cost? Trace Montana’s fee for one implant, compare a proposed price in England and examine a hypothetical $37 Melanotan 1 listing.',
+  excerpt: 'One figure comes from a state fee schedule. The other is an imaginary listing. What would a patient actually pay?',
+  jump: { id: 'billing-unit', label: 'Follow the billing code' },
+  published: '2026-12-29',
+  lastChecked: '2026-12-29',
+  sources: [
+    'mt-asc-2026', 'fda-label-2024', 'ugwu-1997', 'tga-melanotan-2025',
+    'ema-product-information', 'nice-hst27-2023',
+    'fda-cgmp-facts', 'fda-orphan-afamelanotide', 'fda-orphan-incentives',
+    'langendonk-2015', 'scenesse-assistance',
+  ],
+};
+
+export const insights = [costStudy, pigmentStudy, dosageGuide];
 export type Insight = (typeof insights)[number];

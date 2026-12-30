@@ -24,9 +24,10 @@ try {
     }
   }
 
+  const cost = '/scenesse-cost-melanotan-1-price/';
   const guide = '/melanotan-1-dosage-guide/';
   const pigment = '/why-pigmentation-outlasts-afamelanotide/';
-  const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide, pigment];
+  const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide, pigment, cost];
   const chapterPaths = [];
   const missing = production ? '/chapters/missing-page-check/' : '/404.html';
   paths.push('/references/', '/about/', '/glossary/', missing);
@@ -114,9 +115,20 @@ try {
           assert.equal(await reports.count(), 6);
           await page.emulateMedia({ media: 'screen' });
         }
-        for (const href of [guide, pigment]) {
+        for (const href of [guide, pigment, cost]) {
           assert.ok(await page.locator('h2 a[href="' + href + '"]').isVisible());
         }
+      }
+      if (path === cost) {
+        const fee = page.locator('figure.fee');
+        assert.equal(await fee.locator('dd').count(), 3);
+        await page.locator('a[href="#billing-unit"]').click();
+        assert.ok(await page.locator('#billing-unit:target').isVisible());
+        assert.ok(await fee.getByText('$47,094.72', { exact: true }).isVisible());
+        for (const row of await fee.locator('dl div').all()) {
+          assert.ok(await row.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        }
+        assert.ok(await page.locator('a[href="' + guide + '#implant-cost"]').isVisible());
       }
       if (path === pigment) {
         const chart = page.locator('.pigment-data');

@@ -4,10 +4,11 @@ import { clinicalSources } from '../data/clinical-evidence.ts';
 import { getReference } from '../data/references.ts';
 import { citationMetadata } from '../lib/provenance.ts';
 import Base from '../layouts/Base.astro';
+import PricePlate from '../components/PricePlate.astro';
 import PigmentPlate from '../components/PigmentPlate.astro';
 import VialPlate from '../components/VialPlate.astro';
 import { site } from '../config.ts';
-import { dosageGuide, insights } from '../data/insights.ts';
+import { costStudy, dosageGuide, insights } from '../data/insights.ts';
 import { longDate } from '../lib/chapters.ts';
 
 const description = 'Compare afamelanotide studies from early pigmentation research to FDA approval. Explore the Scenesse implant, trial outcomes and Melanotan 1 vial claims.';
@@ -32,7 +33,7 @@ const jsonLd = {
     </header>
     {insights.map((item) => (
       <article class="insight-feature">
-        {item === dosageGuide ? <VialPlate /> : <PigmentPlate />}
+        {item === costStudy ? <PricePlate /> : item === dosageGuide ? <VialPlate /> : <PigmentPlate />}
         <div>
           <p class="insight-meta"><time datetime={item.published}>{longDate(new Date(item.published))}</time> · {item.sources.length} sources</p>
           <h2><a href={item.path}>{item.title}</a></h2>
