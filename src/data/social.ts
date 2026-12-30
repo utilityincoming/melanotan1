@@ -36,6 +36,11 @@ export const covers = [
     alt: 'AI-generated illustration of two doorways, one dark and one sunlit.',
   },
   {
+    slug: 'scenesse-cost-melanotan-1-price', section: 'Insights', art: 'plate',
+    lines: ['The cost of', 'Scenesse'],
+    alt: 'An illustrated implant crosses a fee schedule in front of a vermilion sun.',
+  },
+  {
     slug: 'melanotan-1-dosage-guide', section: 'Insights', art: 'plate',
     lines: ['Melanotan 1', 'dosage guide'],
     alt: 'An illustrated vial against a vermilion disc.',

@@ -6,7 +6,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { it } from 'node:test';
 import { clinicalEvidence, clinicalSources } from '../src/data/clinical-evidence.ts';
-import { dosageGuide, pigmentStudy } from '../src/data/insights.ts';
+import { costStudy, dosageGuide, pigmentStudy } from '../src/data/insights.ts';
 import { site } from '../src/config.ts';
 import { afamelanotide, alphaMsh, melanotanII } from '../src/data/sequences.ts';
 import { readFrontmatter } from '../src/lib/guard.ts';
@@ -1029,4 +1029,37 @@ it('connects the clinical comparison to reports, citations and related reading',
   for (const chapter of ['the-implant', 'approval']) {
     assert.ok(read('chapters/' + chapter + '/index.html').includes('href="' + dosageGuide.path + '#'));
   }
+});
+
+it('keeps the Scenesse billing example, citations and article links in agreement', () => {
+  const { path, sources } = costStudy;
+  const html = read(path.slice(1) + 'index.html');
+  const hub = read('insights/index.html');
+  const schema = (page: string) => JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]!);
+  const article = schema(html);
+  assert.equal(article['@type'], 'Article');
+  assert.equal(article.url, site.url + path);
+  assert.equal(article.headline, costStudy.title);
+  assert.equal(article.image, site.url + '/og' + path.slice(0, -1) + '.png');
+  assert.ok(schema(hub).hasPart.some((p: { url: string }) => p.url === article.url));
+  assert.ok(read('resources.xml').includes('<loc>' + article.url + '</loc>'));
+  for (const from of ['insights/', 'references/', dosageGuide.path.slice(1), pigmentStudy.path.slice(1)]) {
+    assert.ok(read(from + 'index.html').includes('href="' + path), from);
+  }
+  const cited = [...new Set([...html.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
+  assert.deepEqual(cited, sources);
+  assert.deepEqual(article.citation.map((c: { '@id': string }) => c['@id']),
+    sources.map(id => site.url + '/references/#ref-' + id));
+  const refs = JSON.parse(read('references.json')).references as { id: string; referencedIn: { path: string }[] }[];
+  for (const id of sources) {
+    assert.ok(html.includes('id="ref-' + id + '"'));
+    assert.ok(refs.find(r => r.id === id)?.referencedIn.some(u => u.path === article.url + '#ref-' + id), id);
+  }
+  const fee = html.split('class="fee"')[1]!.split('</figure>')[0]!;
+  assert.match(fee, /J7352/);
+  const amounts = [...fee.matchAll(/<dd\b[^>]*>([^<]+)<\/dd>/g)].map(m => m[1]);
+  const total = (294342 * 16 / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  assert.deepEqual(amounts, ['$2,943.42', '× 16', total]);
+  assert.match(html, /thought experiment/);
+  assert.ok(html.includes('£13,209') && html.includes('excluding VAT'));
 });

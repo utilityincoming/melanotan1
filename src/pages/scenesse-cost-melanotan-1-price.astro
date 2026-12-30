@@ -1,0 +1,85 @@
+---
+import Insight from '../layouts/Insight.astro';
+import PricePlate from '../components/PricePlate.astro';
+import Cite from '../components/Cite.astro';
+import { costStudy, dosageGuide } from '../data/insights.ts';
+
+Astro.locals.citations = costStudy.sources;
+---
+<Insight guide={costStudy}>
+  <PricePlate slot="art" />
+  <p>On page 134 of a Montana fee schedule, between codes J7351 and J7353, sits a number that looks surprisingly small for Scenesse. It’s <strong>$2,943.42</strong>. The next thing to read is the unit.<Cite id="mt-asc-2026" /></p>
+
+  <nav class="index-links" aria-label="In this article">
+    <a href="#billing-unit">The calculation</a>
+    <a href="#same-name">The $37 example</a>
+    <a href="#england">A second price</a>
+    <a href="#development">Development costs</a>
+    <a href="#patient">A patient’s bill</a>
+  </nav>
+
+  <h2 id="billing-unit">The price of one milligram</h2>
+  <p>Montana Healthcare Programs lists afamelanotide under J7352, a billing code for one milligram of the implant. The US prescribing information gives the other half of the calculation. A finished Scenesse implant contains 16 milligrams of afamelanotide.<Cite id="mt-asc-2026 fda-label-2024" /></p>
+
+  <figure class="fee">
+    <figcaption>Montana · Ambulatory surgical centers · October 2026</figcaption>
+    <dl>
+      <div><dt>J7352 · Rate per milligram</dt><dd>$2,943.42</dd></div>
+      <div><dt>Milligrams in one implant</dt><dd>× 16</dd></div>
+      <div><dt>One implant at this rate</dt><dd>$47,094.72</dd></div>
+    </dl>
+    <p>One implant accounts for sixteen billing units. The schedule gives no patient balance.<Cite id="mt-asc-2026 fda-label-2024" /></p>
+  </figure>
+
+  <p>That’s where the rounded $47,000 in the headline comes from. A fee schedule tells a provider which rate to look up. It can’t tell us whether an insurer paid a particular claim, what the clinic paid to acquire the implant or how much a patient owes.</p>
+
+  <h2 id="same-name">Where did the $37 come from?</h2>
+  <p>We chose it for a thought experiment. Imagine an online listing for a vial marked “Melanotan 1, 10 mg” at $37. We haven’t measured a market average or sampled the contents of a vial.</p>
+
+  <p>The shared name has a history. Researchers used <a href="/melanotan-1-vs-afamelanotide/">Melanotan I for the peptide now called afamelanotide</a>. That explains why a search for a prescription medicine can turn up the old research name. It leaves the contents of any particular listing an open question.<Cite id="ugwu-1997 fda-label-2024 tga-melanotan-2025" /></p>
+
+  <p>Give the listing the benefit of the doubt for a moment. Suppose an independent lab confirmed the identity and amount of the peptide in that vial. Would the powder now be interchangeable with Scenesse?</p>
+
+  <p>No. The manufacturer combines afamelanotide with a polymer to form a sterile rod. The polymer helps control how the drug reaches the body. Even a perfect measurement of the powder would tell us nothing about how a different formulation releases it. <a href="/chapters/the-implant/#three-clocks">Chapter 6 follows that release over time</a>.<Cite id="fda-label-2024 ema-product-information" /></p>
+
+  <h2 id="england">What if we compare the same implant?</h2>
+  <p>In July 2023, England’s National Institute for Health and Care Excellence (NICE) recorded a figure of <strong>£13,209 per implant</strong>, excluding VAT. At the time of that appraisal, the company had yet to launch the product in England. The company supplied the proposed price.<Cite id="nice-hst27-2023" /></p>
+
+  <p>Here we can hold the product constant. The comparison still has a problem. One figure is a company proposal in England in 2023. The other is a state payment rate in the US in 2026. Converting pounds to dollars would leave those differences intact.</p>
+
+  <p>NICE also asked what patients gained for the money. The committee acknowledged how difficult it was to capture the benefits of time outdoors in its economic analysis. Even its more optimistic estimates fell outside the range it normally accepted for highly specialized treatments.<Cite id="nice-hst27-2023" /></p>
+
+  <h2 id="development">Can development costs explain the difference?</h2>
+  <p>Consider the work behind one batch. A laboratory tests samples. The FDA’s manufacturing standards also cover the materials that go into the batch, the controls on production and the investigation of unexpected results. A certificate for one sample can’t document all that work.<Cite id="fda-cgmp-facts" /></p>
+
+  <p>Then there’s the cost of studying a treatment for a rare disease. If a development program costs the same amount and reaches fewer people, the cost per person rises. For Scenesse, the public record gives us a chronology but no complete ledger.</p>
+
+  <dl class="label-reading">
+    <dt>17 July 2008 · Orphan designation</dt>
+    <dd>The FDA designated afamelanotide for the treatment of erythropoietic porphyrias. Designation can qualify a sponsor for clinical trial tax credits and fee exemptions.<Cite id="fda-orphan-afamelanotide fda-orphan-incentives" /></dd>
+    <dt>8 October 2019 · US approval</dt>
+    <dd>The FDA approved Scenesse to increase pain-free light exposure for adults with a history of phototoxic reactions from erythropoietic protoporphyria (EPP). In two randomized trials, patients kept diaries of sunlight exposure and pain.<Cite id="fda-orphan-afamelanotide langendonk-2015" /></dd>
+    <dt>8 October 2026 · Orphan exclusivity end date</dt>
+    <dd>The FDA lists this date for the protected EPP use. It tells us when that specific protection ended. It gives no date for a competing product to arrive or for a price to fall.<Cite id="fda-orphan-afamelanotide" /></dd>
+  </dl>
+
+  <p>How much did development cost after incentives? What did the manufacturer receive for each implant after discounts? Without those figures, subtracting $37 from $47,094.72 can’t tell us the company’s margin.</p>
+
+  <h2 id="patient">What would a patient actually pay?</h2>
+  <p>For someone with EPP, the useful comparison is between the treatment center’s estimate and the insurer’s coverage decision. Ask the center to separate the implant from the procedure and any facility charge. Then ask the insurer how much of each charge falls to you under your plan.</p>
+  <p>The manufacturer describes assistance for some people with confirmed EPP who have employer-sponsored or individually purchased private insurance. Eligibility and the amount of assistance require an individual check.<Cite id="scenesse-assistance" /></p>
+  <p class="insight-takeaway">The most useful number on page 134 may be J7352. It gives the treatment center and the insurer a common starting point for an estimate.</p>
+  <p>Continue to the <a href={dosageGuide.path + '#implant-cost'}>cost and coverage FAQ</a> or <a href="/insights/#clinical-evidence">compare the studies behind approval</a>.</p>
+</Insight>
+
+<style>
+  .fee { margin: 2rem 0; padding: clamp(1rem, 3vw, 1.65rem); background: var(--unit); border-block: 1px solid var(--rule); font-family: var(--display); }
+  .fee figcaption { margin: 0; font: 600 .85rem/1.5 var(--display); color: var(--violet); }
+  .fee dl { margin: 1rem 0; }
+  .fee dl div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; padding-block: .65rem; border-top: 1px dotted var(--rule); }
+  .fee dd { margin: 0 0 0 auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fee dl div:last-child { border-top: 2px solid var(--ink); font-weight: 600; }
+  .fee dl div:last-child dd { font-size: 1.45rem; }
+  .fee p { margin: 0; font: 440 .92rem/1.5 var(--display); color: var(--muted); }
+  @media print { .fee { break-inside: avoid; } }
+</style>

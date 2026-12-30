@@ -4,7 +4,7 @@ import DosageFaq from '../components/DosageFaq.astro';
 import ImplantEvidence from '../components/ImplantEvidence.astro';
 import Cite from '../components/Cite.astro';
 import VialPlate from '../components/VialPlate.astro';
-import { dosageGuide, pigmentStudy } from '../data/insights.ts';
+import { costStudy, dosageGuide, pigmentStudy } from '../data/insights.ts';
 
 Astro.locals.citations = dosageGuide.sources;
 ---
@@ -14,7 +14,7 @@ Astro.locals.citations = dosageGuide.sources;
 
   <p>Montana’s October 2026 fee schedule puts the drug at about <strong>$47,095 per implant</strong>.<Cite id="mt-asc-2026" /> Now imagine a grey-market listing offering a 10 mg vial of “Melanotan 1” for <strong>$37</strong>. Is the same medicine really a thousand times cheaper?</p>
 
-  <p>The two prices describe different products. The state sets a payment rate for a finished implant. The seller names a price for powder whose contents we can’t verify. The surprising part is that both products come in vials.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
+  <p>The two prices describe different products. Montana publishes a <a href={costStudy.path + '#billing-unit'}>payment rate for the finished implant</a>. The seller names a price for powder whose contents we can’t verify. The surprising part is that both products come in vials.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
 
   <nav class="index-links" aria-label="In this article">
     <a href="#vial">Inside the vial</a>
