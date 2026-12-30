@@ -6,6 +6,7 @@ export const GET: APIRoute = async () => {
   const pages = [
     { path: '/insights/', lastmod: insights.map(i => i.lastChecked).sort().at(-1) },
     ...insights.map(({ path, lastChecked }) => ({ path, lastmod: lastChecked })),
+    { path: '/illustrations/', lastmod: '2026-12-29' },
     { path: '/atlas/', lastmod: '2026-12-28' },
     { path: '/glossary/', lastmod: '2026-12-28' },
     { path: '/melanotan-1-vs-afamelanotide/', lastmod: '2026-12-28' },

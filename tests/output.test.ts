@@ -334,6 +334,37 @@ it('gives each published chapter two illustrated views with chapter-local citati
   }
 });
 
+it('pairs each illustration with its chapter, caption sources and return link', () => {
+  const html = read('illustrations/index.html');
+  assert.ok(read('resources.xml').includes(site.url + '/illustrations/</loc>'));
+  assert.ok(read('index.html').split('<main')[1]!.split('</main>')[0]!.includes('href="/illustrations/"'));
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  const records = [...html.matchAll(/<fieldset\b[^>]*id="(figure-[^"]+)"[^>]*>([^]*?)<\/fieldset>/g)];
+  const published = chapters.filter(c => c.data.status === 'published').sort((a,b) => Number(a.data.number) - Number(b.data.number));
+  assert.equal(records.length, published.length);
+  for (const [i, { slug, data }] of published.entries()) {
+    const [, id, group] = records[i]!;
+    const path = '/chapters/' + slug + '/';
+    const chapter = read(path.slice(1) + 'index.html');
+    assert.ok(chapter.includes('href="/illustrations/#' + id + '"'), slug);
+    assert.ok(chapter.includes('href="#visual-note"'), slug);
+    assert.ok(html.includes('href="' + path + '#visual-note"'), slug);
+    const views = [...group!.matchAll(/<figcaption\b[^>]*>([^]*?)<\/figcaption>/g)];
+    assert.equal(views.length, 2, slug);
+    for (const [, caption] of views) {
+      const links = [...caption!.matchAll(/<a href="([^"]+)"[^>]*>(\d+)<\/a>/g)];
+      assert.ok(links.length, slug);
+      for (const [, href, n] of links) {
+        const source = (data.sources as string[])[Number(n) - 1];
+        assert.ok(source, slug);
+        assert.equal(href, path + '#ref-' + source);
+        assert.ok(chapter.includes('id="ref-' + source + '"'));
+      }
+    }
+  }
+});
+
 it('links chapter contents and navigates between published chapters, skipping drafts', () => {
   const published = chapters.filter((c) => c.data.status === 'published').sort((a, b) => Number(a.data.number) - Number(b.data.number));
   for (const [i, c] of published.entries()) {

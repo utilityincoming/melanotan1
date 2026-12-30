@@ -57,7 +57,10 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
   <section class="chapter-index" aria-labelledby="chapters">
     <div class="archive-heading">
       <h2 id="chapters" tabindex="-1">Chapters</h2>
-      <p>{published.length} published</p>
+      <div class="archive-options">
+        <p>{published.length} published</p>
+        <a href="/illustrations/">Browse illustrations <span aria-hidden="true">→</span></a>
+      </div>
     </div>
     {parts.map((part, i) => (
       <section class="story-part" aria-labelledby={part.id}>
