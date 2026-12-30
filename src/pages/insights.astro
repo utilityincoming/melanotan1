@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import VialPlate from '../components/VialPlate.astro';
+import { site } from '../config.ts';
+import { dosageGuide, insights } from '../data/insights.ts';
+import { longDate } from '../lib/chapters.ts';
+
+const description = 'Short investigations into afamelanotide, from the wording on the Scenesse label to what the original human trials measured.';
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage',
+  name: 'Insights', description, url: site.url + '/insights/',
+  isPartOf: { '@id': site.url + '/#website' },
+  hasPart: insights.map(i => ({ '@type': 'Article', '@id': site.url + i.path + '#article', headline: i.title, url: site.url + i.path })),
+};
+---
+<Base title="Insights · Melanotan-1" description={description} jsonLd={jsonLd}>
+  <section class="insight-index" aria-labelledby="insights">
+    <header>
+      <h1 id="insights">Insights</h1>
+      <p>Questions from the <a href="/#chapters">nine chapters</a>, answered from the papers and product labels.</p>
+    </header>
+    {insights.map((item) => (
+      <article class="insight-feature">
+        {item === dosageGuide && <VialPlate />}
+        <div>
+          <p class="insight-meta"><time datetime={item.published}>{longDate(new Date(item.published))}</time> · {item.sources.length} sources</p>
+          <h2><a href={item.path}>{item.title}</a></h2>
+          <p>{item.excerpt}</p>
+          {item === dosageGuide && <a class="insight-meta" href={item.path + '#trials'}>Go to the human studies →</a>}
+        </div>
+      </article>
+    ))}
+  </section>
+</Base>

@@ -1,3 +1,4 @@
+import { insights } from '../data/insights.ts';
 import { comparisonSources } from '../data/comparison.ts';
 import { atlasSources } from '../data/atlas.ts';
 import { references } from '../data/references.ts';
@@ -12,6 +13,7 @@ export async function publicSourceUsage() {
     ...chapters.map((c) => ({ path: chapterPath(c) + '#sources', title: c.data.title, sources: c.data.sources })),
     { path: '/atlas/#sources', title: 'Molecular atlas', sources: atlasSources },
     { path: '/melanotan-1-vs-afamelanotide/#sources', title: 'Melanotan-1 and afamelanotide', sources: comparisonSources },
+    ...insights.map(({ path, title, sources }) => ({ path: path + '#sources', title, sources })),
     ...timeline.map((e) => ({ path: '/timeline/#event-' + e.id, title: e.title, sources: e.sources })),
   ]);
 }

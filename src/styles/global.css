@@ -1519,3 +1519,47 @@ article.chapter-article { max-width: none; padding-inline: 0; }
   .comparison-split :is(dl > div:nth-child(2), td:first-child) { border-bottom: 2px solid var(--rule); }
 }
 
+/* Insights share the chapter reading measure, outside the numbered sequence. */
+.insight-index, article.insight {
+  max-width: 68rem;
+  padding: clamp(2rem, 5vw, 4rem) var(--gutter) 0;
+  margin-inline: auto;
+}
+.insight-index header { margin-bottom: 2rem; }
+.insight-index header p { max-width: var(--measure); }
+.insight-feature {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  padding: 0 0 2rem;
+  max-width: none;
+  border-bottom: 1px solid var(--rule);
+}
+.insight-index .insight-feature {
+  grid-template-columns: 1fr 1.25fr;
+  padding-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+.vial-plate { display: block; width: 100%; height: auto; }
+.insight-index h1, .insight-feature :is(h1, h2) {
+  font: 420 clamp(2rem, 4.4vw, 3.6rem)/1.1 var(--body);
+  letter-spacing: -.045em;
+}
+.insight-feature h2 a { color: inherit; text-decoration-color: var(--violet); }
+.insight-meta { font: 550 .86rem/1.5 var(--display); }
+p.insight-meta { color: var(--muted); margin: 0 0 1rem; }
+.insight > :is(.prose, .sources) { max-width: var(--measure); margin: 2.5rem auto 0; }
+.insight h3 { margin: 1.7rem 0 .55rem; font-size: 1.1rem; }
+.label-reading { margin: 1.5rem 0; padding: 1.3rem; background: var(--unit); border-top: 3px solid var(--sun); }
+.label-reading dt { font: 650 .9rem/1.4 var(--display); color: var(--violet); }
+.label-reading dd { margin: .4rem 0 0; }
+.label-reading dd + dt { border-top: 1px solid var(--rule); margin-top: 1rem; padding-top: 1rem; }
+.insight-takeaway { border-left: 3px solid var(--sun); padding-left: 1rem; font: italic 1.3rem/1.45 var(--body); }
+.insight details { border-top: 1px solid var(--rule); }
+.insight summary { padding: .9rem 0; cursor: pointer; font: 590 1rem/1.4 var(--display); }
+.insight summary::marker { color: var(--violet); }
+@media (max-width: 44rem) {
+  .insight-feature, .insight-index .insight-feature { grid-template-columns: minmax(0, 1fr); }
+  .vial-plate { max-height: 13rem; background: var(--night); }
+}

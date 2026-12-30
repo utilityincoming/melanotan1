@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { it } from 'node:test';
+import { dosageGuide } from '../src/data/insights.ts';
 import { site } from '../src/config.ts';
 import { afamelanotide, alphaMsh, melanotanII } from '../src/data/sequences.ts';
 import { readFrontmatter } from '../src/lib/guard.ts';
@@ -742,4 +743,33 @@ it('links the calcium plots to six matching deposits and renders 38 oxygen dista
     }
   }
   assert.ok(block.includes('outside the cut-off') && block.includes('position A'));
+});
+
+it('publishes the Insights guide with a single canonical and traceable citations in reading order', () => {
+  const hub = read('insights/index.html');
+  const guide = read(dosageGuide.path.slice(1) + 'index.html');
+  const resources = read('resources.xml');
+  assert.ok(read('index.html').includes('href="/insights/"'));
+  assert.ok(hub.includes('href="' + dosageGuide.path + '"'));
+  assert.ok(read('chapters/one-name-two-worlds/index.html').includes('href="' + dosageGuide.path + '"'));
+  for (const path of ['/insights/', dosageGuide.path]) {
+    assert.equal(resources.split('<loc>' + site.url + path + '</loc>').length, 2);
+    assert.ok(!read('sitemap.xml').includes('<loc>' + site.url + path + '</loc>'));
+  }
+  const data = JSON.parse(guide.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)![1]!);
+  assert.equal(data['@type'], 'Article');
+  assert.equal(data.url, site.url + dosageGuide.path);
+  assert.equal(data.headline, dosageGuide.title);
+  assert.equal(data.dateModified, dosageGuide.lastChecked);
+  const cited = [...new Set([...guide.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
+  assert.deepEqual(cited, dosageGuide.sources);
+  assert.deepEqual(data.citation.map((c: { '@id': string }) => c['@id']),
+    cited.map(id => site.url + '/references/#ref-' + id));
+  const refs = JSON.parse(read('references.json')).references as { id: string; referencedIn: { path: string }[] }[];
+  for (const id of cited) {
+    assert.ok(guide.includes('id="ref-' + id + '"'));
+    assert.ok(refs.find(r => r.id === id)?.referencedIn.some(u => u.path === data.url + '#ref-' + id), id);
+  }
+  assert.match(guide, /1999 open-label study/);
+  assert.doesNotMatch(guide, /U-100|bacteriostatic|2 mg per day/i);
 });
