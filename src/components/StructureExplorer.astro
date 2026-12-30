@@ -1,4 +1,5 @@
 ---
+import { boundPeptide } from '../data/boundPeptide.ts';
 import provenance from '../data/structure-provenance.json';
 import contactData from '../data/structure-contacts.json';
 import { getReference, structureViewer } from '../data/references.ts';
@@ -14,8 +15,7 @@ const models = [
     points: [[1.76,-5.88],[1.16,-6.71],[0.19,-3.18],[0.78,-2.77],[0.0,0.0],[2.66,2.84],[6.09,1.85],[9.24,0.0],[6.89,-2.1],[8.99,-5.19],[12.71,-5.45],[14.25,-5.33]] },
   { id: '7F53', receptor: 'MC4R', chain: 'L', resolution: '3.00', sequence: alphaMsh,
     points: [[2.24,-5.91],[2.55,-3.1],[0.83,-3.97],[-0.66,-1.46],[0.43,-1.76],[0.0,0.0],[2.15,3.16],[5.69,2.05],[8.76,0.0],[6.5,-2.88],[8.89,-5.36],[12.64,-4.91],[14.2,-4.84]] },
-  { id: '7F54', receptor: 'MC4R', chain: 'L', resolution: '3.00', sequence: afamelanotide,
-    points: [[3.79,-10.81],[4.13,-7.22],[1.59,-6.22],[0.3,-3.11],[0.71,-2.69],[0.0,0.0],[2.54,2.8],[5.99,1.81],[9.15,0.0],[6.9,-2.54],[9.29,-5.45],[13.08,-5.15],[14.43,-6.32]] },
+  boundPeptide,
   { id: '7PIV', receptor: 'MC4R', chain: 'P', resolution: '2.86', sequence: afamelanotide,
     points: [[4.75,-3.05],[2.96,-6.33],[0.88,-6.49],[0.78,-3.0],[0.33,-2.72],[0.0,0.0],[2.77,2.7],[6.3,1.91],[9.37,0.0],[6.91,-2.21],[8.19,-5.51],[11.98,-5.94],[12.52,-6.49]] },
   { id: '8INR', receptor: 'MC5R', chain: 'L', resolution: '2.73', sequence: alphaMsh,

@@ -773,3 +773,27 @@ it('publishes the Insights guide with a single canonical and traceable citations
   assert.match(guide, /1999 open-label study/);
   assert.doesNotMatch(guide, /U-100|bacteriostatic|2 mg per day/i);
 });
+
+it('maps every residue selector to its matching position in deposited model 7F54', () => {
+  const html = read('atlas/index.html');
+  const explorer = html.split('id="residues"')[1]!.split('</fieldset>')[0]!;
+  const model = html.split('data-model="7F54"')[1]!.split('</figure>')[0]!;
+  const trace = model.match(/<polyline[^>]+points="([^"]+)"/)![1]!;
+  assert.ok(explorer.includes('points="' + trace + '"'));
+  const points = trace.split(' ');
+  const labels = [...explorer.matchAll(/<label([^>]*)>(.*?)<\/label>/gs)];
+  assert.equal(labels.length, afamelanotide.length);
+  assert.equal(points.length, labels.length);
+  assert.equal(explorer.match(/\bchecked\b/g)?.length, 1);
+  assert.ok(explorer.includes('href="#ref-pdb-7f54"'));
+  for (const [i, code] of afamelanotide.entries()) {
+    const id = 'residue-' + String(i + 1).padStart(2, '0');
+    const [, attrs, label] = labels[i]!;
+    assert.equal(attrs!.includes('is-substitution'), code !== alphaMsh[i]);
+    assert.ok(label!.includes('aria-describedby="' + id + '"'));
+    assert.ok(label!.includes('<strong>' + code + '</strong>'));
+    const panel = explorer.split('id="' + id + '"')[1]!.split('</svg>')[0]!;
+    assert.ok(panel.includes('translate(' + points[i]!.replace(',', ' ') + ')'));
+    assert.ok(panel.includes('href="#bound-trace"'));
+  }
+});

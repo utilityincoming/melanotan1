@@ -1,0 +1,68 @@
+---
+import Cite from './Cite.astro';
+import { alphaMsh } from '../data/sequences.ts';
+import { boundPeptide as model } from '../data/boundPeptide.ts';
+
+const names = {
+  Ser: 'Serine', Tyr: 'Tyrosine', Met: 'Methionine', Nle: 'Norleucine',
+  Glu: 'Glutamic acid', His: 'Histidine', Phe: 'L-phenylalanine', 'D-Phe': 'D-phenylalanine',
+  Arg: 'Arginine', Trp: 'Tryptophan', Gly: 'Glycine', Lys: 'Lysine', Pro: 'Proline', Val: 'Valine',
+};
+if (model.points.length !== alphaMsh.length || model.sequence.length !== alphaMsh.length)
+  throw new Error('The residue explorer requires a complete alpha-carbon trace');
+
+const positions = model.sequence.map((code, i) => {
+  const original = alphaMsh[i]!;
+  const changed = original !== code;
+  const number = String(i + 1).padStart(2, '0');
+  const [x, y] = model.points[i]!;
+  return { code, original, changed, number, x, y };
+});
+---
+<fieldset class="residue-explorer" id="residues">
+  <legend>Explore the sequence</legend>
+  <p class="reader-guide">Select a residue to locate it in the bound peptide. Underlines mark the two changes from α-MSH.<Cite id="todorovic-2016 fda-label-2019" /></p>
+  <svg class="trace-key" width="0" height="0" aria-hidden="true">
+    <defs>
+      <g id="bound-trace">
+        <polyline points={model.points.map(p => p.join(',')).join(' ')} fill="none" stroke="currentColor" stroke-width=".12" />
+        {positions.map(({ x, y }) => <circle cx={x} cy={y} r=".2" fill="currentColor" />)}
+      </g>
+    </defs>
+  </svg>
+  <div class="residue-picker">
+    {positions.map(({ code, original, number, changed, x, y }, i) => (
+      <Fragment>
+        <label class:list={['pick-residue', { 'is-substitution': changed }]}>
+          <input class="visually-hidden" type="radio" name="residue" value={i + 1}
+            checked={i === 6} aria-describedby={`residue-${number}`} />
+          <span class="visually-hidden">Position </span>
+          <span class="position-no">{number}</span>
+          <strong>{code}</strong>
+          <span class="visually-hidden">{changed ? 'substitution' : 'unchanged'}</span>
+        </label>
+        <div class="residue-detail" id={`residue-${number}`}>
+          <div>
+            <p class="residue-status">Position {number} · {changed ? 'Substitution' : 'Unchanged'}</p>
+            <h3>{changed ? `${original} → ${code}` : names[code]}</h3>
+            {changed ? (
+              <p>{i === 3 ? 'Norleucine replaces methionine.' : 'Phenylalanine changes from the L form to the D form.'}
+                {' '}<a href={i === 3 ? '#position-four' : '#position-seven'}>See the chemistry</a></p>
+            ) : (
+              <p>Both α-MSH and afamelanotide have {names[code].toLowerCase()} at position {i + 1}.
+                {' '}<a href="#sequence-comparison">Compare the chains</a></p>
+            )}
+          </div>
+          <svg viewBox="-1.5 -12.5 18 17" role="img" aria-label={`${code} at position ${i + 1} on the afamelanotide trace in ${model.id}`}>
+            <use href="#bound-trace" />
+            <g transform={`translate(${x} ${y})`} class="trace-point">
+              <circle r=".84" stroke="currentColor" stroke-width=".11" fill="none" />
+              <circle r=".32" fill="currentColor" />
+            </g>
+          </svg>
+        </div>
+      </Fragment>
+    ))}
+  </div>
+  <p class="trace-note"><a href="#structures">PDB {model.id}</a> · Afamelanotide (chain {model.chain}) bound to {model.receptor}. The line joins the peptide’s alpha carbons in a flat projection. The receptor is omitted.<Cite id="pdb-7f54" /></p>
+</fieldset>

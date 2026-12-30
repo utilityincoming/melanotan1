@@ -135,6 +135,24 @@ try {
         assert.equal(await art.getAttribute('alt'), '');
         await art.scrollIntoViewIfNeeded();
         await art.evaluate(img => img.decode());
+        const options = page.locator('.pick-residue');
+        assert.equal(await options.count(), 13);
+        assert.deepEqual(await page.locator('.atlas-story li a').evaluateAll(links =>
+          links.map(a => a.getAttribute('href'))), chapterPaths);
+        await options.nth(3).click();
+        for (let i = 0; i < 13; i++) {
+          const index = (3 + i) % 13;
+          const current = options.nth(index).locator('input');
+          assert.ok(await current.isChecked());
+          const panel = page.locator('.residue-detail:visible');
+          assert.equal(await panel.count(), 1);
+          assert.equal(await panel.getAttribute('id'), await current.getAttribute('aria-describedby'));
+          assert.ok(await panel.locator('svg').isVisible());
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          await current.press('ArrowRight');
+        }
+        await options.nth(6).click();
+        assert.equal(await page.locator('.residue-detail:visible h3').innerText(), 'Phe → D-Phe');
         await page.evaluate(() => window.scrollTo(0, 0));
       }
     }
