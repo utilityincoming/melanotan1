@@ -12,6 +12,6 @@ export const GET: APIRoute = async ({ params }) => {
   const sheet = sharp('scripts/art/chapters.webp');
   const { width, height } = await sheet.metadata();
   const image = await sheet.extract(panel(params.slug!, width, height))
-    .resize(360, 160).webp({ quality: 80 }).toBuffer();
+    .resize(360, 160).greyscale().webp({ quality: 80 }).toBuffer();
   return new Response(new Uint8Array(image), { headers: { 'Content-Type': 'image/webp' } });
 };

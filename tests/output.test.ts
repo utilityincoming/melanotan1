@@ -143,15 +143,24 @@ it('draws both sequences correctly, differing at positions 4 and 7 only', () => 
   assert.deepEqual(drawn, alphaMsh.flatMap((r, i) => [r, afamelanotide[i]]));
 });
 
-it('uses the sunrise identity and a residue index derived from the two sequences', () => {
+it('uses the First Light identity and a residue index derived from the two sequences', () => {
   const home = read('index.html');
   assert.ok(read('atlas/index.html').includes('/brand/horizon.svg'));
   assert.ok(!home.includes('/brand/horizon.svg'));
   assert.ok(home.includes('<h1>Melanotan-1</h1>'));
   assert.match(home, /class="begin" href="\/chapters\/the-signal\/"/);
-  for (const page of [home, read('atlas/index.html')]) {
-    const glass = page.match(/<img [^>]*class="glass-strand"[^>]*>/)?.[0];
-    assert.ok(glass && /\salt(?:="")?(?=\s|>)/.test(glass) && glass.includes('srcset='));
+  assert.ok(!home.includes('glass-strand'));
+  const glass = read('atlas/index.html').match(/<img [^>]*class="glass-strand"[^>]*>/)?.[0];
+  assert.ok(glass && /\salt(?:="")?(?=\s|>)/.test(glass) && glass.includes('srcset='));
+  const chronology = read('timeline/index.html');
+  for (const id of ['two-substitutions', 'tanning-patent', 'eu-authorization', 'us-approval']) {
+    assert.ok(chronology.includes(`id="pick-${id}"`));
+    assert.ok(chronology.includes(`href="#event-${id}"`));
+  }
+  for (const size of [192, 512]) {
+    const png = readFileSync(join(dist, 'brand/icon-' + size + '.png'));
+    assert.equal(png.readUInt32BE(16), size);
+    assert.equal(png.readUInt32BE(20), size);
   }
   assert.match(home, /href="\/#chapters"/);
   const front = home.match(/<figure class="frontispiece">[^]*?<\/figure>/)?.[0];
@@ -490,7 +499,7 @@ it('keeps first-use order, title punctuation and page metadata intact', () => {
   assert.doesNotMatch(last, /(?:U\.S\.|jabs’\?)<\/a>\./);
   const home = read('index.html');
   assert.ok(home.includes('name="description" content="' + site.description + '"'));
-  assert.ok(home.includes('property="og:image:alt" content="Melanotan-1. AI-generated portrait in a shaft of golden sunlight."'));
+  assert.ok(home.includes('property="og:image:alt" content="Melanotan-1. A history of light. AI-generated profile against a vermilion sun."'));
   assert.match(read('chapters/what-came-next/index.html'), /class="bar-value" width="14"/);
   const about = read('about/index.html').split('id="corrections"')[1]!.split('</p>')[0]!;
   assert.equal(about.includes('mailto:' + site.corrections), Boolean(site.corrections));

@@ -24,7 +24,7 @@ try {
     }
   }
 
-  for (const path of ['/', '/chapters/the-arizona-idea/', '/atlas/', '/chapters/a-different-patient/']) {
+  for (const path of ['/', '/chapters/the-arizona-idea/', '/atlas/', '/timeline/', '/chapters/a-different-patient/']) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response?.status(), 200, path);
     await page.evaluate(() => document.fonts.ready);
@@ -50,7 +50,7 @@ try {
       console.log(path, width, state);
       assert.ok(state.loaded && state.shared);
       assert.match(state.body, /Literata/);
-      assert.match(state.heading, path === '/' || path === '/atlas/' ? /Literata/ : /Archivo/);
+      assert.match(state.heading, ['/', '/atlas/', '/timeline/'].includes(path) ? /Literata/ : /Archivo/);
       for (const font of ['Literata', 'Archivo']) assert.ok(state.fonts.some(name => name.includes(font)), font);
       const mobile = width <= 768;
       assert.equal(state.navigation, mobile ? 'none' : 'flex');
@@ -75,7 +75,20 @@ try {
         }
         await page.locator('.frontispiece img').evaluate(img => img.decode());
       }
-      if (path === '/' || path === '/atlas/') {
+      if (path === '/timeline/') {
+        const picker = page.locator('.year-picker');
+        for (const year of ['1980', '1986', '2014', '2019']) {
+          await picker.getByText(year, { exact: true }).click();
+          const active = picker.locator('.year-panel:visible');
+          assert.equal(await active.count(), 1);
+          const href = await active.locator('a').getAttribute('href');
+          assert.equal(await page.locator(href + ' time').getAttribute('datetime').then(date => date.slice(0, 4)), year);
+        }
+        await picker.locator('input:checked').press('ArrowLeft');
+        assert.equal(await picker.locator('input:checked + label').textContent(), '2014');
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
+      if (path === '/atlas/') {
         const art = page.locator('img.glass-strand');
         assert.equal(await art.getAttribute('alt'), '');
         await art.scrollIntoViewIfNeeded();
