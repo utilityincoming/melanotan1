@@ -1,4 +1,8 @@
 ---
+import ClinicalEvidence from '../components/ClinicalEvidence.astro';
+import { clinicalSources } from '../data/clinical-evidence.ts';
+import { getReference } from '../data/references.ts';
+import { citationMetadata } from '../lib/provenance.ts';
 import Base from '../layouts/Base.astro';
 import PigmentPlate from '../components/PigmentPlate.astro';
 import VialPlate from '../components/VialPlate.astro';
@@ -6,19 +10,25 @@ import { site } from '../config.ts';
 import { dosageGuide, insights } from '../data/insights.ts';
 import { longDate } from '../lib/chapters.ts';
 
-const description = 'Short investigations into afamelanotide, from the wording on the Scenesse label to what the original human trials measured.';
+const description = 'Compare afamelanotide studies from early pigmentation research to FDA approval. Explore the Scenesse implant, trial outcomes and Melanotan 1 vial claims.';
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'CollectionPage',
   name: 'Insights', description, url: site.url + '/insights/',
   isPartOf: { '@id': site.url + '/#website' },
+  citation: clinicalSources.map(id => citationMetadata(getReference(id), site.url)),
   hasPart: insights.map(i => ({ '@type': 'Article', '@id': site.url + i.path + '#article', headline: i.title, url: site.url + i.path })),
 };
 ---
-<Base title="Insights · Melanotan-1" description={description} jsonLd={jsonLd}>
+<Base title="Melanotan 1 Insights | Afamelanotide Studies and FDA Approval" description={description} jsonLd={jsonLd}>
   <section class="insight-index" aria-labelledby="insights">
     <header>
       <h1 id="insights">Insights</h1>
       <p>Questions from the <a href="/#chapters">nine chapters</a>, answered from the papers and product labels.</p>
+      <nav class="index-links" aria-label="Explore Insights">
+        <a href="#clinical-evidence">Compare clinical evidence</a>
+        <a href={dosageGuide.path + '#questions'}>Dosage FAQ</a>
+        <a href="/references/">Reference library</a>
+      </nav>
     </header>
     {insights.map((item) => (
       <article class="insight-feature">
@@ -31,5 +41,6 @@ const jsonLd = {
         </div>
       </article>
     ))}
+    <ClinicalEvidence />
   </section>
 </Base>

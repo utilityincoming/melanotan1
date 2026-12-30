@@ -1,0 +1,17 @@
+---
+interface Props { id: string; question: string }
+const { id, question } = Astro.props;
+---
+<details>
+  <summary>{question}</summary>
+  <!-- A fragment inside the disclosure lets the browser reveal its ancestors. -->
+  <div id={id}>
+    <slot />
+    <a href={'#' + id} aria-label={'Link to this answer — ' + question}>Link to this answer</a>
+  </div>
+</details>
+<style>
+  div { scroll-margin-top: 8rem; padding-bottom: 1.2rem; }
+  details:has(div:target) summary { color: var(--violet); }
+  div > a { display: inline-block; padding-block: .35rem; font: 550 .88rem/1.4 var(--display); }
+</style>

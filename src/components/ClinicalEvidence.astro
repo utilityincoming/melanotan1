@@ -1,0 +1,111 @@
+---
+import { clinicalEvidence } from '../data/clinical-evidence.ts';
+import { getReference, shortName } from '../data/references.ts';
+import { referencePath } from '../lib/provenance.ts';
+---
+<section class="clinical" aria-labelledby="clinical-evidence">
+  <p class="eyebrow">Clinical evidence · 1991–2019</p>
+  <h2 id="clinical-evidence">From skin color to time in sunlight</h2>
+  <p>In 1991 researchers measured skin color. Years later, people with erythropoietic protoporphyria (EPP) recorded hours outdoors without pain. What changed between those studies?</p>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Choose reports to compare by publication or approval year</legend>
+      <div class="years">
+        {clinicalEvidence.map(r => (
+          <label>
+            <input type="checkbox" id={'pick-' + r.year} aria-controls={'report-' + r.year}
+              checked={r.year === 1991 || r.year === 2015} />
+            <span>{r.year}</span>
+            {r.label}
+          </label>
+        ))}
+      </div>
+      <div class="tools">
+        <span>Try 2015 and 2019 for two accounts of one trial.</span>
+        <button type="reset">Reset selection</button>
+      </div>
+    </fieldset>
+    <div class="reports" aria-live="polite" aria-relevant="additions">
+      <p class="empty">Select a year above to read a report.</p>
+      {clinicalEvidence.map(r => (
+        <article id={'report-' + r.year} aria-labelledby={'question-' + r.year}>
+          <span class="year">{r.year}</span>
+          <h3 id={'question-' + r.year}>{r.title}</h3>
+          <dl>
+            <div><dt>Participants</dt><dd>{r.people}</dd></div>
+            <div><dt>Formulation</dt><dd>{r.product}</dd></div>
+            <div><dt>Measure</dt><dd>{r.measure}</dd></div>
+            <div><dt>Finding</dt><dd>{r.finding}</dd></div>
+            <div><dt>Limits</dt><dd>{r.limit}</dd></div>
+          </dl>
+          <ul aria-label={'Sources for ' + r.year}>
+            {r.sources.map(id => {
+              const source = getReference(id);
+              return <li><a href={source.url}>{id === 'fda-label-2019' ? 'FDA label' : id === 'fda-approval-letter-2019' ? 'FDA approval letter' : shortName(source)}</a> · <a href={referencePath(id)} aria-label={'Library record for ' + source.title}>Record</a></li>;
+            })}
+          </ul>
+          <a class="follow" href={r.path}>{r.link} →</a>
+        </article>
+      ))}
+    </div>
+  </form>
+  <a class="history" href="/timeline/">Explore the full historical timeline →</a>
+</section>
+
+<style>
+  .clinical { margin: 3.2rem auto 2rem; border-top: 3px solid var(--sun); padding-top: 1.3rem; }
+  .clinical > h2 { margin: .6rem 0 1rem; font: 430 clamp(1.85rem,4vw,3.1rem)/1.13 var(--body); letter-spacing: -.04em; }
+  .clinical > p { max-width: 39rem; }
+  fieldset { min-inline-size: 0; border: 0; padding: 1.2rem; margin: 1.5rem 0 0; background: var(--night); color: var(--paper); font: 500 .95rem/1.4 var(--display); }
+  legend { float: left; padding: 0 0 1rem; width: 100%; }
+  .years { clear: both; display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem 0; }
+  label { display: grid; justify-items: center; position: relative; cursor: pointer; padding: .4rem 0; color: var(--light); font-size: .85rem; }
+  label::before { content: ""; position: absolute; top: 1.02rem; left: 0; right: 0; border-top: 1px solid var(--shade-line); }
+  label:first-child::before { left: 50%; }
+  label:last-child::before { right: 50%; }
+  label span { font-size: clamp(1.05rem, 2.2vw, 1.4rem); font-weight: 650; margin-top: .35rem; }
+  input { position: relative; width: 1.25rem; height: 1.25rem; margin: 0; cursor: pointer; accent-color: var(--sun); color-scheme: dark; }
+  label:has(:checked) { color: var(--sun); }
+  label:focus-within, button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+  .tools { border-top: 1px solid var(--shade-line); margin-top: .8rem; padding-top: .55rem; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; font-size: .88rem; }
+  button { min-height: 2.75rem; background: transparent; color: var(--paper); padding: 0; border: 0; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .22em; }
+  button:hover { color: var(--sun); }
+  .reports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  article { display: grid; grid-template-rows: subgrid; grid-row: span 9; row-gap: .9rem; min-width: 0; padding: clamp(1rem,3vw,1.65rem); background: var(--unit); border-bottom: 1px solid var(--rule); }
+  .empty { grid-column: 1 / -1; }
+  .year { color: var(--violet); font: 650 1rem/1 var(--display); }
+  h3 { margin: 0; font: 480 clamp(1.32rem,2.5vw,1.68rem)/1.2 var(--body); letter-spacing: -.025em; }
+  dl { display: grid; grid-template-rows: subgrid; grid-row: span 5; margin: 0; }
+  dt, .follow, ul, .history { font: 580 .9rem/1.4 var(--display); }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-size: .96rem; line-height: 1.55; }
+  ul { list-style: none; margin: 0; padding: .85rem 0 0; border-top: 1px solid var(--rule); }
+  li + li { margin-top: .5rem; }
+  .history { display: inline-block; padding: 1.3rem 0; }
+  .empty { display: none; }
+  @supports selector(:has(*)) {
+    @media screen {
+      form:has(#pick-1991:not(:checked)) #report-1991,
+      form:has(#pick-1997:not(:checked)) #report-1997,
+      form:has(#pick-2009:not(:checked)) #report-2009,
+      form:has(#pick-2014:not(:checked)) #report-2014,
+      form:has(#pick-2015:not(:checked)) #report-2015,
+      form:has(#pick-2019:not(:checked)) #report-2019 { display: none; }
+      form:not(:has(:checked)) .empty { display: block; }
+    }
+  }
+  @supports not selector(:has(*)) { fieldset { display: none; } }
+  @media (max-width: 42rem) {
+    .years { grid-template-columns: repeat(3, 1fr); }
+    label:nth-child(4)::before { left: 50%; }
+    label:nth-child(3)::before { right: 50%; }
+    .reports { grid-template-columns: minmax(0, 1fr); }
+    fieldset { padding: 1rem .75rem; }
+  }
+  @media print {
+    fieldset, .history { display: none; }
+    .reports, article, dl { display: block; }
+    article { break-inside: avoid; }
+    dt { margin-top: .4rem; }
+  }
+</style>

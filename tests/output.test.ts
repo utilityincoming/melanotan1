@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { it } from 'node:test';
+import { clinicalEvidence, clinicalSources } from '../src/data/clinical-evidence.ts';
 import { dosageGuide, pigmentStudy } from '../src/data/insights.ts';
 import { site } from '../src/config.ts';
 import { afamelanotide, alphaMsh, melanotanII } from '../src/data/sequences.ts';
@@ -845,13 +846,17 @@ it('publishes the Insights guide with a single canonical and traceable citations
     assert.ok(faq.includes('href="#' + topic + '"'));
     assert.ok(faq.includes('<h3 id="' + topic + '"'));
   }
-  const answers = [...faq.matchAll(/<details id="([^"]+)"[^>]*>(.*?)<\/details>/gs)];
+  const answers = [...faq.matchAll(/<details\b[^>]*>(.*?)<\/details>/gs)].map(m => m[1]!);
   assert.equal(answers.length, 18);
-  assert.equal(new Set(answers.map(answer => answer[1])).size, 18);
-  for (const [, , answer] of answers) {
-    assert.match(answer!, /<summary>[^<]+\?<\/summary>/);
-    assert.match(answer!, /href="#ref-/);
+  const fragments = new Set<string>();
+  for (const answer of answers) {
+    assert.match(answer, /<summary\b[^>]*>[^<]+\?<\/summary>/);
+    const fragment = answer.match(/<\/summary>\s*<div\b[^>]*\bid="([^"]+)"/)?.[1];
+    assert.ok(fragment && answer.includes('href="#' + fragment + '"'));
+    fragments.add(fragment);
+    assert.match(answer, /href="#ref-/);
   }
+  assert.equal(fragments.size, 18);
   assert.ok(faq.includes('href="' + pigmentStudy.path + '"'));
   assert.ok(faq.includes('href="tel:+18002221222"'));
   assert.ok(faq.includes('J7352') && faq.includes('$47,094.72'));
@@ -969,4 +974,34 @@ it('connects the pigment article, the seven CUV028 measurements and their source
   ]);
   assert.deepEqual([...chart.matchAll(/<rect width="(\d+)" height="14" fill="var\(--sun\)"/g)].map(m => Number(m[1])),
     [0, 20, 88, 164, 272, 232, 152]);
+});
+
+it('connects the clinical comparison to reports, citations and related reading', () => {
+  const hub = read('insights/index.html');
+  const graph = JSON.parse(hub.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]!);
+  assert.deepEqual(graph.citation.map((c: { '@id': string }) => c['@id']),
+    clinicalSources.map(id => site.url + '/references/#ref-' + id));
+  assert.deepEqual(clinicalEvidence.map(row => row.year), [1991, 1997, 2009, 2014, 2015, 2019]);
+  const records = JSON.parse(read('references.json')).references as {
+    id: string; verified: boolean; referencedIn: { path: string }[];
+  }[];
+  for (const row of clinicalEvidence) {
+    const report = hub.split('id="report-' + row.year + '"')[1]!.split('</article>')[0]!;
+    assert.ok(hub.includes('aria-controls="report-' + row.year + '"'));
+    assert.equal((report.match(/<dt\b/g) ?? []).length, 5);
+    for (const id of row.sources) {
+      assert.ok(report.includes('href="/references/#ref-' + id + '"'));
+      const ref = records.find(r => r.id === id);
+      assert.ok(ref?.verified && ref.referencedIn.some(u => u.path === site.url + '/insights/#clinical-evidence'));
+    }
+    const url = new URL(row.path, site.url);
+    assert.ok(report.includes('href="' + row.path + '"'));
+    assert.ok(read(url.pathname.slice(1) + 'index.html').includes('id="' + url.hash.slice(1) + '"'), row.path);
+  }
+  for (const path of [dosageGuide.path, pigmentStudy.path, '/references/', '/chapters/approval/']) {
+    assert.ok(read(path.slice(1) + 'index.html').includes('href="/insights/#clinical-evidence"'), path);
+  }
+  for (const chapter of ['the-implant', 'approval']) {
+    assert.ok(read('chapters/' + chapter + '/index.html').includes('href="' + dosageGuide.path + '#'));
+  }
 });
