@@ -54,6 +54,7 @@ import { referencePath } from '../lib/provenance.ts';
 
 <style>
   .clinical { margin: 3.2rem auto 2rem; border-top: 3px solid var(--sun); padding-top: 1.3rem; }
+  .clinical .eyebrow { color: var(--violet); }
   .clinical > h2 { margin: .6rem 0 1rem; font: 430 clamp(1.85rem,4vw,3.1rem)/1.13 var(--body); letter-spacing: -.04em; }
   .clinical > p { max-width: 39rem; }
   fieldset { min-inline-size: 0; border: 0; padding: 1.2rem; margin: 1.5rem 0 0; background: var(--night); color: var(--paper); font: 500 .95rem/1.4 var(--display); }
@@ -71,7 +72,7 @@ import { referencePath } from '../lib/provenance.ts';
   button { min-height: 2.75rem; background: transparent; color: var(--paper); padding: 0; border: 0; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .22em; }
   button:hover { color: var(--sun); }
   .reports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-  article { display: grid; grid-template-rows: subgrid; grid-row: span 9; row-gap: .9rem; min-width: 0; padding: clamp(1rem,3vw,1.65rem); background: var(--unit); border-bottom: 1px solid var(--rule); }
+  article { margin: 0; max-width: none; display: grid; grid-template-rows: subgrid; grid-row: span 9; row-gap: .9rem; min-width: 0; padding: clamp(1rem,3vw,1.65rem); background: var(--unit); border-bottom: 1px solid var(--rule); }
   .empty { grid-column: 1 / -1; }
   .year { color: var(--violet); font: 650 1rem/1 var(--display); }
   h3 { margin: 0; font: 480 clamp(1.32rem,2.5vw,1.68rem)/1.2 var(--body); letter-spacing: -.025em; }

@@ -1,10 +1,10 @@
 ---
+// Keep the fragment inside the disclosure so browsers reveal its ancestors.
 interface Props { id: string; question: string }
 const { id, question } = Astro.props;
 ---
 <details>
   <summary>{question}</summary>
-  <!-- A fragment inside the disclosure lets the browser reveal its ancestors. -->
   <div id={id}>
     <slot />
     <a href={'#' + id} aria-label={'Link to this answer — ' + question}>Link to this answer</a>
