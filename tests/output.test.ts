@@ -851,7 +851,7 @@ it('publishes the Insights guide with a single canonical and traceable citations
   const fragments = new Set<string>();
   for (const answer of answers) {
     assert.match(answer, /<summary\b[^>]*>[^<]+\?<\/summary>/);
-    const fragment = answer.match(/<\/summary>\s*<div\b[^>]*\bid="([^"]+)"/)?.[1];
+    const fragment = answer.split('</summary>')[1]?.match(/<div\b[^>]*\bid="([^"]+)"/)?.[1];
     assert.ok(fragment && answer.includes('href="#' + fragment + '"'));
     fragments.add(fragment);
     assert.match(answer, /href="#ref-/);
