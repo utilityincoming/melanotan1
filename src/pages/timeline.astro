@@ -1,17 +1,31 @@
 ---
+import '../styles/timeline.css';
 import { Image } from 'astro:assets';
 import sonoran from '../assets/sonoran.webp';
 import MolecularHistory from '../components/MolecularHistory.astro';
 import Base from '../layouts/Base.astro';
 import { getReference, shortName } from '../data/references.ts';
 import { statusAsOf, timeline } from '../data/timeline.ts';
-import { longDate } from '../lib/chapters.ts';
-const highlights = ['two-substitutions', 'tanning-patent', 'eu-authorization', 'us-approval'].map(id => {
-  const event = timeline.find(e => e.id === id);
-  if (!event) throw new Error('Missing timeline highlight ' + id);
-  return event;
+import { allChapters, chapterPath, longDate } from '../lib/chapters.ts';
+
+const chapters = (await allChapters()).filter(c => c.data.status === 'published');
+const entries = timeline.map(event => {
+  const chapter = event.chapter && chapters.find(c => c.id === event.chapter);
+  if (event.chapter && !chapter) throw new Error('Missing timeline chapter for ' + event.id);
+  const year = event.date.slice(0, 4);
+  return { ...event, chapter, year, decade: Math.floor(Number(year) / 10) * 10 };
 });
-const periods = [...new Set(timeline.map((event) => Math.floor(Number(event.date.slice(0, 4)) / 10) * 10))];
+const periods = [...new Set(entries.map(e => e.decade))].map(decade => ({
+  decade,
+  events: entries.filter(e => e.decade === decade),
+}));
+const highlights = [
+  'tadpoles', 'two-substitutions', 'tanning-patent', 'first-epp-study', 'eu-authorization', 'us-approval',
+].map(id => {
+  const event = entries.find(e => e.id === id);
+  if (!event?.chapter) throw new Error('Missing illustrated milestone ' + id);
+  return { ...event, chapter: event.chapter };
+});
 ---
 
 <Base
@@ -21,75 +35,99 @@ const periods = [...new Set(timeline.map((event) => Math.floor(Number(event.date
   <section class="timeline-feature" aria-labelledby="timeline-heading">
     <div class="sonoran">
       <Image src={sonoran} width={1600} widths={[640, 960, 1280, 1600]}
-        sizes="100vw" format="webp" quality={76} loading="eager"
+        sizes="(min-width: 83rem) 83rem, (max-width: 34rem) 145vw, 100vw"
+        format="webp" quality={76} loading="eager" fetchpriority="high"
         alt="Illustration of the sun setting over the mountains and saguaros of southern Arizona." />
-      <h1 id="timeline-heading">Timeline</h1>
+      <header>
+        <p class="eyebrow">{entries[0]!.year} — {entries.at(-1)!.year}</p>
+        <h1 id="timeline-heading">Timeline</h1>
+      </header>
     </div>
     <fieldset class="year-picker">
-      <legend class="visually-hidden">Explore four milestones by year</legend>
-      {highlights.map((event, i) => (
+      <legend class="visually-hidden">Explore six milestones by year</legend>
+      {highlights.map(event => (
         <Fragment>
-          <input class="visually-hidden" type="radio" name="milestone" id={'pick-' + event.id} checked={i === 0} />
-          <label for={'pick-' + event.id}>{event.date.slice(0, 4)}</label>
+          <input class="visually-hidden" type="radio" name="milestone" id={'pick-' + event.id}
+            aria-describedby={'milestone-' + event.id} checked={event.id === 'two-substitutions'} />
+          <label for={'pick-' + event.id}>{event.year}</label>
           <div class="year-panel">
-            <h2>{event.title}</h2>
-            <p>{event.text}</p>
-            <a href={'#event-' + event.id}>View dated entry and sources <span aria-hidden="true">↓</span></a>
+            <div class="milestone-art">
+              <img src={`/art/covers/${event.chapter.id}.webp`} alt="" width="500" height="330"
+                loading={event.id === 'two-substitutions' ? 'eager' : 'lazy'} />
+            </div>
+            <div class="milestone-text">
+              <p class="event-kind" data-kind={event.category}>{event.category}</p>
+              <h2 id={'milestone-' + event.id}>{event.title}</h2>
+              <p>{event.text}</p>
+              <div class="milestone-links">
+                <a href={'#event-' + event.id}>Entry and sources <span aria-hidden="true">↓</span></a>
+                <a href={chapterPath(event.chapter)}>Chapter {String(event.chapter.data.number).padStart(2, '0')} · {event.chapter.data.title} <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
           </div>
         </Fragment>
       ))}
     </fieldset>
   </section>
-  <div class="page-head wide">
-    <h2>Full chronology</h2>
-    <p>
-      Every event has a source. Approvals and trial results are as of{' '}
-      <time datetime={statusAsOf}>{longDate(new Date(statusAsOf))}</time>. This list is not complete: an
-      event appears only once its source has been opened and checked.
-    </p>
-    <p>
-      EPP is erythropoietic protoporphyria, a rare inherited disorder in which light causes severe pain.
-    </p>
-    <p>
-      Approvals and results for Scenesse apply to that medicine only. They say nothing about unapproved
-      products sold as melanotan-1.
-    </p>
-    <MolecularHistory />
-    <nav class="index-links" aria-label="Timeline decades">
-      {periods.map((decade) => <a href={`#decade-${decade}`}>{decade}s</a>)}
-    </nav>
-  </div>
+
   <div class="timeline chronology">
-    {periods.map((decade) => (
-      <section class="timeline-period" aria-labelledby={`decade-${decade}`}>
-        <h2 id={`decade-${decade}`}>{decade}s</h2>
-        <ol class="timeline-events" start={timeline.findIndex(e => Math.floor(Number(e.date.slice(0, 4)) / 10) * 10 === decade) + 1}>
-          {
-            timeline.filter((e) => Math.floor(Number(e.date.slice(0, 4)) / 10) * 10 === decade).map((e) => (
+    <header class="chronology-head">
+      <h2 id="chronology">Full chronology</h2>
+      <p>{entries.length} events · Checked <time datetime={statusAsOf}>{longDate(new Date(statusAsOf))}</time></p>
+    </header>
+    <nav class="decade-nav" aria-label="Timeline decades" id="decades">
+      {periods.map(({ decade, events }) => (
+        <a href={`#decade-${decade}`}>
+          {decade}s <span>{events.length}<span class="visually-hidden"> {events.length === 1 ? 'event' : 'events'}</span></span>
+        </a>
+      ))}
+    </nav>
+    <div class="timeline-record">
+      <div class="timeline-context">
+        <p>Each entry links to a checked source. The chronology is selective. Approval and trial information reflects the date above.</p>
+        <p>EPP is erythropoietic protoporphyria, a rare inherited disorder in which light causes severe pain.
+          Approvals and results for Scenesse apply to that medicine only. They say nothing about unapproved products sold as melanotan-1.</p>
+      </div>
+      {periods.map(({ decade, events }) => (
+        <section class="timeline-period" aria-labelledby={`decade-${decade}`}>
+          <header>
+            <h3 id={`decade-${decade}`}>{decade}s</h3>
+            <a href="#decades">Decades ↑</a>
+          </header>
+          <ol class="timeline-events" role="list">
+            {events.map(e => (
               <li class="timeline-event" id={`event-${e.id}`}>
-                <time datetime={e.date}>{e.label}</time>
-                <h3>{e.title}</h3>
-                <p>{e.text}</p>
-                <p class="event-sources">
+                <div class="event-meta">
+                  <a href={`#event-${e.id}`} aria-label={`Link to ${e.title}, ${e.label}`}><time datetime={e.date}>{e.label}</time></a>
+                  <span class="event-kind" data-kind={e.category}>{e.category}</span>
                   {e.companyStatement && <strong class="tag">Company statement</strong>}
-                  {e.sources.length > 1 ? 'Sources: ' : 'Source: '}
-                  {e.sources.map((id, i) => {
-                    const r = getReference(id);
-                    return (
-                      <>
-                        {i > 0 && '; '}
-                        <a href={`/references/#ref-${id}`}>
-                          {shortName(r)}
-                        </a>
-                      </>
-                    );
-                  })}
-                </p>
+                </div>
+                <h4>{e.title}</h4>
+                <p>{e.text}</p>
+                <div class="event-sources">
+                  <strong>{e.sources.length > 1 ? 'Sources' : 'Source'}</strong>
+                  {e.sources.map(id => (
+                    <a href={`/references/#ref-${id}`}>{shortName(getReference(id))}</a>
+                  ))}
+                </div>
+                {e.chapter && (
+                  <a class="event-chapter" href={chapterPath(e.chapter)}>
+                    <img src={`/art/${e.chapter.id}.webp`} width="360" height="160" alt="" loading="lazy" />
+                    <span>Chapter {String(e.chapter.data.number).padStart(2, '0')}</span>
+                    {e.chapter.data.title} <span aria-hidden="true">→</span>
+                  </a>
+                )}
               </li>
-            ))
-          }
-        </ol>
-      </section>
-    ))}
+            ))}
+          </ol>
+        </section>
+      ))}
+      <a class="timeline-return" href="#timeline-heading">Back to milestones ↑</a>
+    </div>
+    <section class="timeline-molecules" aria-labelledby="timeline-molecules">
+      <h2 id="timeline-molecules">Three molecular milestones</h2>
+      <MolecularHistory />
+      <a href="/atlas/#residues">Explore the sequence in the Molecular Atlas →</a>
+    </section>
   </div>
 </Base>

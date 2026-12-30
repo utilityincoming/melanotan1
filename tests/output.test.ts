@@ -827,3 +827,28 @@ it('separates release, plasma, pigmentation and the FDA diary endpoint on all th
     }
   }
 });
+
+it('keeps dated records, references and chapter routes intact in the timeline', () => {
+  const html = read('timeline/index.html');
+  const events = [...html.matchAll(/<li class="timeline-event" id="event-([^"]+)">([^]*?)<\/li>/g)];
+  assert.deepEqual(events.map(m => m[1]), timeline.map(e => e.id));
+  const decades = new Set(timeline.map(e => e.date.slice(0, 3) + '0'));
+  for (const decade of decades) {
+    assert.ok(html.includes('href="#decade-' + decade + '"'));
+    assert.ok(html.includes('id="decade-' + decade + '"'));
+  }
+  for (const [i, e] of timeline.entries()) {
+    const entry = events[i]![2]!;
+    assert.ok(entry.includes('href="#event-' + e.id + '"'));
+    assert.ok(entry.includes('<time datetime="' + e.date + '">' + e.label + '</time>'));
+    assert.ok(entry.includes('data-kind="' + e.category + '"'));
+    assert.equal(entry.includes('Company statement'), !!e.companyStatement);
+    assert.deepEqual([...entry.matchAll(/href="\/references\/#ref-([^"]+)"/g)].map(m => m[1]), e.sources);
+    if (e.chapter) {
+      assert.ok(entry.includes('href="/chapters/' + e.chapter + '/"'));
+      assert.ok(entry.includes('src="/art/' + e.chapter + '.webp"'));
+    }
+  }
+  assert.equal(html.match(/name="milestone"/g)?.length, 6);
+  assert.ok(html.includes('href="/atlas/#residues"'));
+});
