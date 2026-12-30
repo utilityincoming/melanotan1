@@ -457,6 +457,26 @@ it('ships variable faces with swap and a single Latin plus alpha subset per styl
   assert.doesNotMatch(css, /greek[^)]*\.woff/i);
 });
 
+it('connects the guide indexes, evidence categories and footer to their destinations', () => {
+  const glossary = read('glossary/index.html');
+  const about = read('about/index.html');
+  for (const [, id] of glossary.matchAll(/<dt id="([^"]+)"/g)) {
+    assert.ok(glossary.includes('href="#' + id + '"'), id);
+  }
+  assert.equal(glossary.match(/class="guide-context"/g)?.length, 10);
+  for (const kind of ['paper', 'trial', 'regulator', 'company', 'registry', 'patent']) {
+    assert.ok(about.includes('href="/references/#references-' + kind + '"'), kind);
+  }
+  for (const f of pages) {
+    const html = read(f);
+    const footer = html.split('<footer class="site-footer">')[1]?.split('</footer>')[0];
+    assert.ok(footer, f);
+    for (const path of ['#top', '/glossary/', '/insights/', '/about/#corrections', '/about/#medical']) {
+      assert.ok(footer.includes('href="' + path + '"'), f + ' ' + path);
+    }
+  }
+});
+
 it('defines ten glossary terms and links each at most once per chapter', () => {
   assert.equal(read('glossary/index.html').match(/<dt id=/g)?.length, 10);
   for (const { slug, data } of chapters) {

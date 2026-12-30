@@ -1,0 +1,43 @@
+---
+import '../styles/guide.css';
+
+interface Props {
+  label: string;
+  indexTitle: string;
+  links: { id: string; title: string }[];
+  cover?: string;
+}
+const { label, indexTitle, links, cover } = Astro.props;
+---
+<header class="guide-cover">
+  <div class="guide-intro">
+    <div>
+      <p class="eyebrow">{label}</p>
+      <h1><slot name="title" /></h1>
+      <p class="guide-deck"><slot name="deck" /></p>
+    </div>
+    <div class:list={['guide-art', { 'guide-photo': cover }]} aria-hidden="true">
+      {cover ? (
+        <img src={`/art/covers/${cover}.webp`} alt="" width="500" height="330" fetchpriority="high" />
+      ) : (
+        <svg viewBox="0 0 500 330" width="500" height="330">
+          <g fill="none" stroke="currentColor" stroke-opacity=".48">
+            <circle cx="250" cy="165" r="156" />
+            <path d="M35 165H465M250 0V330M70 265H430M70 65H430" />
+          </g>
+          <circle cx="250" cy="165" r="135" fill="var(--sun)" />
+          <text x="248" y="236" text-anchor="middle" fill="var(--night)">α</text>
+        </svg>
+      )}
+    </div>
+  </div>
+</header>
+<div class="guide-layout">
+  <nav class="guide-index" aria-labelledby="guide-index">
+    <h2 id="guide-index" tabindex="-1">{indexTitle}</h2>
+    {links.map(({ id, title }) => <a href={'#' + id}>{title}</a>)}
+  </nav>
+  <div class="guide-content">
+    <slot />
+  </div>
+</div>

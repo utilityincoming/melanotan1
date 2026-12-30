@@ -1,6 +1,7 @@
 ---
 import { createHash } from 'node:crypto';
 import theme from '../styles/global.css?inline';
+import Wordmark from '../components/Wordmark.astro';
 import MainLinks from '../components/MainLinks.astro';
 import Analytics from '@vercel/analytics/astro';
 import { site } from '../config.ts';
@@ -68,18 +69,17 @@ const image = new URL(Astro.props.imagePath ?? '/social.png', Astro.site).href;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class="site-header" id="top" tabindex="-1">
       <div class="masthead">
-        <a class="wordmark" href="/">
-          <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
-            <path fill="currentColor" d="M35 63.86A32 32 0 1 1 46 60.78L46 10 35 10 12 24 12 36 35 22Z" transform="translate(2 2) scale(.9375)"/>
-          </svg>
-          <span>Melanotan-1</span>
-        </a>
+        <Wordmark />
         <nav aria-label="Main">
           <MainLinks />
           <details class="menu">
-            <summary><span class="visually-hidden">Menu</span></summary>
+            <summary>
+              <span class="menu-label">Menu</span>
+              <span class="close-label">Close</span>
+              <span class="menu-icon" aria-hidden="true"></span>
+            </summary>
             <MainLinks />
           </details>
         </nav>
@@ -87,18 +87,43 @@ const image = new URL(Astro.props.imagePath ?? '/social.png', Astro.site).href;
     </header>
     <main id="main"><slot /></main>
     <footer class="site-footer">
-      <p>
-        Nothing here is medical advice. Questions about any condition or treatment belong with a clinician.
-      </p>
-      <p>
-        Not affiliated with CLINUVEL, the University of
-        Arizona or any regulator. Scenesse is a trademark of its owner.
-      </p>
-      {site.corrections && <p>Corrections <a href={`mailto:${site.corrections}`}>{site.corrections}</a></p>}
-      <nav class="index-links" aria-label="Further reading">
-        <a href="/insights/">Insights</a>
-        <a href="/glossary/">Glossary</a>
-      </nav>
+      <div class="footer-inner">
+        <div class="footer-signature">
+          <Wordmark />
+          <a class="footer-top" href="#top">Back to top ↑</a>
+        </div>
+        <div class="footer-columns">
+          <nav aria-label="Explore">
+            <h2>Explore</h2>
+            <a href="/#chapters">Chapters</a>
+            <a href="/atlas/">Atlas</a>
+            <a href="/timeline/">Timeline</a>
+          </nav>
+          <nav aria-label="Further reading">
+            <h2>Further reading</h2>
+            <a href="/references/">Reference library</a>
+            <a href="/glossary/">Glossary</a>
+            <a href="/insights/">Insights</a>
+          </nav>
+          <nav aria-label="About the site">
+            <h2>Publication</h2>
+            <a href="/about/">About this site</a>
+            <a href="/about/#editorial">Editorial policy</a>
+            <a href="/about/#corrections">Corrections</a>
+          </nav>
+          <nav aria-label="Policies">
+            <h2>Policies</h2>
+            <a href="/about/#independence">Independence</a>
+            <a href="/about/#privacy">Privacy</a>
+            <a href="/about/#medical">Medical disclaimer</a>
+          </nav>
+        </div>
+        <div class="footer-notes">
+          <p>Nothing here is medical advice. Questions about any condition or treatment belong with a clinician.</p>
+          <p>Not affiliated with CLINUVEL, the University of Arizona or any regulator. Scenesse is a trademark of its owner.</p>
+          {site.corrections && <p>Corrections <a href={`mailto:${site.corrections}`}>{site.corrections}</a></p>}
+        </div>
+      </div>
     </footer>
     {/* The only client JavaScript on the site. Left out of `astro dev`. */}
     {import.meta.env.PROD && <Analytics />}
