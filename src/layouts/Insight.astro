@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import ReferenceItem from '../components/ReferenceItem.astro';
+import { socialCover } from '../data/social.ts';
 import { site } from '../config.ts';
 import type { Insight } from '../data/insights.ts';
 import { getReference } from '../data/references.ts';
@@ -13,6 +14,7 @@ const sources = guide.sources.map(id => getReference(id));
 const url = site.url + guide.path;
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Article', '@id': url + '#article',
+  image: new URL(socialCover(guide.path)?.path ?? '/social.png', site.url).href,
   url, mainEntityOfPage: url, headline: guide.title, description: guide.description,
   inLanguage: 'en', articleSection: 'Insights',
   isPartOf: { '@type': 'CollectionPage', url: site.url + '/insights/', name: 'Insights' },

@@ -4,6 +4,7 @@ import theme from '../styles/global.css?inline';
 import Wordmark from '../components/Wordmark.astro';
 import MainLinks from '../components/MainLinks.astro';
 import Analytics from '@vercel/analytics/astro';
+import { socialCover } from '../data/social.ts';
 import { site } from '../config.ts';
 
 interface Props {
@@ -23,7 +24,9 @@ const { title, description, type = 'website', jsonLd, published, modified, noind
 // Change the cache key only when the processed stylesheet changes.
 const themeVersion = createHash('sha256').update(theme).digest('hex').slice(0, 16);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL(Astro.props.imagePath ?? '/social.png', Astro.site).href;
+const cover = socialCover(Astro.url.pathname);
+const image = new URL(Astro.props.imagePath ?? cover?.path ?? '/social.png', Astro.site).href;
+const imageAlt = Astro.props.imageAlt ?? cover?.alt ?? 'Melanotan-1. A history of light. AI-generated profile against a vermilion sun.';
 ---
 
 <!doctype html>
@@ -53,8 +56,11 @@ const image = new URL(Astro.props.imagePath ?? '/social.png', Astro.site).href;
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={Astro.props.imageAlt ?? 'Melanotan-1. A history of light. AI-generated profile against a vermilion sun.'} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     {published && <meta property="article:published_time" content={published} />}
     {modified && <meta property="article:modified_time" content={modified} />}
     {

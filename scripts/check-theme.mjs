@@ -28,10 +28,16 @@ try {
   const pigment = '/why-pigmentation-outlasts-afamelanotide/';
   const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide, pigment];
   const chapterPaths = [];
-  paths.push('/references/', '/about/', '/glossary/');
+  const missing = production ? '/chapters/missing-page-check/' : '/404.html';
+  paths.push('/references/', '/about/', '/glossary/', missing);
   for (const path of paths) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
-    assert.equal(response?.status(), 200, path);
+    assert.equal(response?.status(), path === missing && production ? 404 : 200, path);
+    if (path === missing) {
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+      assert.equal(await page.locator('.missing nav a').count(), 2);
+      assert.ok(await page.locator('.missing .eclipse').isVisible());
+    }
     if (path === '/') {
       const chapters = await page.locator('.chapter-index .slat a').evaluateAll(links =>
         links.map(a => a.getAttribute('href')));
