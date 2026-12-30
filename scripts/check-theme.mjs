@@ -152,25 +152,49 @@ try {
         assert.ok(await note.locator('#desire').isHidden());
         const report = page.locator('.lab-sheet');
         const active = report.locator('.readings > section:visible');
-        await page.locator('a[href="#lab-report"]').click();
+        await page.locator('.index-links a[href="#lab-report"]').click();
         assert.ok(await report.locator('#lab-report:target').isVisible());
         assert.equal(await active.getAttribute('id'), 'read-area');
-        await report.locator('#select-area').press('ArrowDown');
-        assert.equal(await active.getAttribute('id'), 'read-content');
-        for (const id of ['identity', 'sterility', 'equivalence', 'content', 'area']) {
-          const row = report.locator('label:has(#select-' + id + ')');
-          await row.click();
+        const finding = id => report.locator('nav a[href="#read-' + id + '"]');
+        const checkFinding = async id => {
+          const target = 'read-' + id;
+          assert.equal(new URL(page.url()).hash, '#' + target);
           assert.equal(await active.count(), 1);
-          assert.equal(await active.getAttribute('id'), 'read-' + id);
-          assert.equal(await report.locator('input:checked').getAttribute('aria-controls'), 'read-' + id);
+          assert.equal(await active.getAttribute('id'), target);
+          assert.equal(await finding(id).getAttribute('aria-controls'), target);
+          assert.ok(await finding(id).evaluate(el => getComputedStyle(el).boxShadow !== 'none'));
           assert.ok(await active.locator('.cite a').first().isVisible());
-          assert.ok(await row.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+          assert.ok(await finding(id).evaluate(el => el.scrollWidth <= el.clientWidth + 1));
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        };
+        await finding('content').press('Enter');
+        await checkFinding('content');
+        for (const id of ['identity', 'sterility', 'equivalence', 'area']) {
+          await finding(id).click();
+          await checkFinding(id);
+        }
+        await page.goBack();
+        await checkFinding('equivalence');
+        await page.goForward();
+        await checkFinding('area');
+        if (width === 390 || width === 1440) {
+          await page.goto(origin + analysis + '#read-sterility');
+          await page.reload();
+          await checkFinding('sterility');
+          assert.ok(await active.evaluate(el => {
+            const top = el.getBoundingClientRect().top;
+            return top >= 0 && top < innerHeight;
+          }));
+        }
+        if (width < 784) {
+          await report.locator('.return').click();
+          assert.ok(await report.locator('#lab-report:target').isVisible());
+          assert.equal(await active.getAttribute('id'), 'read-area');
         }
         if (width === 1440) {
           await page.emulateMedia({ media: 'print' });
           assert.equal(await active.count(), 5);
-          assert.ok(await report.locator('fieldset').isHidden());
+          assert.ok(await report.locator('nav').isHidden());
           assert.ok(await report.locator('.sheet-note').isVisible());
           await page.emulateMedia({ media: 'screen' });
         }

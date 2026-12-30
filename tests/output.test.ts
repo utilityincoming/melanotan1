@@ -1129,8 +1129,16 @@ it('keeps the fictional COA distinct from sources and links each finding to its 
   assert.equal(article.image, site.url + '/og' + path.slice(0, -1) + '.png');
   assert.ok(schema(read('insights/index.html')).hasPart.some((item: { url: string }) => item.url === article.url));
   assert.ok(read('resources.xml').includes('<loc>' + article.url + '</loc>'));
-  for (const from of ['/insights/', '/references/', dosageGuide.path, costStudy.path]) {
-    assert.ok(read(from.slice(1) + 'index.html').includes('href="' + path + '#lab-report"'), from);
+  const entryPoints = [
+    ['/insights/', 'lab-report'],
+    ['/references/', 'read-area'],
+    ['/references/', 'read-identity'],
+    [dosageGuide.path, 'read-content'],
+    [dosageGuide.path, 'read-sterility'],
+    [costStudy.path, 'read-equivalence'],
+  ] as const;
+  for (const [from, fragment] of entryPoints) {
+    assert.ok(read(from.slice(1) + 'index.html').includes('href="' + path + '#' + fragment + '"'), from + fragment);
   }
   const cited = [...new Set([...html.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
   assert.deepEqual(cited, sources);
@@ -1151,10 +1159,11 @@ it('keeps the fictional COA distinct from sources and links each finding to its 
   assert.ok(note.includes('href="/chapters/two-melanotans/#the-second-road-desire"'));
   assert.match(report, /Fictional sample/);
   assert.match(html, /All results are invented/);
-  assert.equal((report.match(/type="radio"/g) ?? []).length, 5);
+  assert.equal((report.match(/href="#read-/g) ?? []).length, 5);
   for (const key of ['area', 'content', 'identity', 'sterility', 'equivalence']) {
-    assert.ok(report.includes('aria-controls="read-' + key + '"'));
+    assert.ok(report.includes('href="#read-' + key + '" aria-controls="read-' + key + '"'));
     const panel = report.split('id="read-' + key + '"')[1]!.split('</section>')[0]!;
+    assert.match(panel, /Fictional sample/);
     assert.match(panel, /href="#ref-/);
     if (key === 'area' || key === 'content') {
       const percent = key === 'area' ? 99 : 84;
