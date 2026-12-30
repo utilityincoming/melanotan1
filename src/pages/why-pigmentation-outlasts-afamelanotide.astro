@@ -1,0 +1,92 @@
+---
+import Insight from '../layouts/Insight.astro';
+import Cite from '../components/Cite.astro';
+import PigmentPlate from '../components/PigmentPlate.astro';
+import { dosageGuide, pigmentStudy } from '../data/insights.ts';
+
+Astro.locals.citations = pigmentStudy.sources;
+
+// EMA assessment report p. 44, CUV028 Table 4. Preserve the published changes
+// separately because means and changes were rounded independently.
+const visits = [
+  { day: 1,  mean: 3.54, sd: 0.68, change: 0.00 },
+  { day: 3,  mean: 3.59, sd: 0.72, change: 0.05 },
+  { day: 5,  mean: 3.75, sd: 0.64, change: 0.22 },
+  { day: 7,  mean: 3.94, sd: 0.56, change: 0.41 },
+  { day: 15, mean: 4.21, sd: 0.59, change: 0.68 },
+  { day: 30, mean: 4.12, sd: 0.59, change: 0.58 },
+  { day: 60, mean: 3.91, sd: 0.56, change: 0.38 },
+];
+---
+<Insight guide={pigmentStudy}>
+  <PigmentPlate slot="art" />
+
+  <p>After healthy volunteers received an afamelanotide implant, researchers followed them with two tests. One measured the drug in blood plasma. The other estimated how much pigment was in the skin.<Cite id="ema-assessment-2014" /></p>
+  <p>By about two weeks, the first test could no longer measure the drug in any participant. On day 60, the second still showed more pigment on the forehead and cheek, on average, than before the implant.<Cite id="ema-assessment-2014" /></p>
+  <p><strong>How can skin still show the effect of a drug that a blood test can no longer measure?</strong> Afamelanotide prompts skin cells to make eumelanin. That pigment can remain in neighboring cells after the amount of drug in circulation has fallen.<Cite id="fda-label-2024 correia-2018 hurbain-2018" /></p>
+
+  <nav class="index-links" aria-label="In this article">
+    <a href="#blood">Blood test</a>
+    <a href="#pigment">Inside the skin</a>
+    <a href="#seven-visits">Seven visits</a>
+    <a href="#pain">Pain and light</a>
+  </nav>
+
+  <h2 id="blood">What did the blood test miss?</h2>
+  <p>The two observations come from the same implant study, CUV038. The European Medicines Agency describes the plasma results on page 41 of its assessment report. The laboratory could reliably put a number on concentrations down to 0.025 nanograms per milliliter. Below that limit, the test could no longer say how much afamelanotide was in the sample.<Cite id="ema-assessment-2014" /></p>
+  <p>That leaves room for a small amount of drug in plasma. It also leaves a more interesting question unanswered. What had the skin already made?</p>
+  <p>Turn to Figure 5 on page 45. The researchers plotted estimated melanin density at six sites on the body. Follow the forehead line from the start to day 60. It rises, then falls partway back. Follow the outer forearm instead and the line barely moves. Even within this small study, the answer depended on where the instrument touched the skin.<Cite id="ema-assessment-2014" /></p>
+
+  <h2 id="pigment">The cell next door</h2>
+  <p>A <a href="/glossary/#melanocyte">melanocyte</a> makes pigment. Afamelanotide binds predominantly to a receptor called <a href="/glossary/#mc1r">MC1R</a> on these cells and increases production of <a href="/glossary/#eumelanin">eumelanin</a>, a brown-black pigment. This can happen without exposure to ultraviolet light.<Cite id="fda-label-2024" /></p>
+  <p>The melanocyte passes pigment to surrounding cells called keratinocytes. What happens to it there? In 2018, Maria Correia and colleagues studied how cells took up pigment in the laboratory. They found melanin in compartments that showed little of the intense digestive activity found elsewhere in the cell.<Cite id="correia-2018" /></p>
+  <p>In a separate study, Ilse Hurbain and colleagues used electron microscopy to look inside human skin. They found clusters of pigment enclosed by a membrane. The clusters had features consistent with storage. The way pigment was distributed also varied with skin color.<Cite id="hurbain-2018" /></p>
+  <p class="insight-takeaway">The cell that holds the pigment can be a different cell from the one that received the signal.</p>
+  <p>These studies give us a plausible reason pigment can persist. Neither group studied patients receiving afamelanotide. They cannot tell us how much of the color on day 60 came from stored pigment or how much came from continued production.</p>
+
+  <h3>Was it really eumelanin?</h3>
+  <p>A separate experiment went beyond measuring reflected light. In an early study of seven volunteers, Robert Dorr and colleagues took small forearm skin samples before a course of Melanotan I injections and again a week after it ended. A chemical marker of eumelanin was higher at follow-up. The team found no statistically significant change in the marker for the red-yellow pigment pheomelanin.<Cite id="dorr-2000" /></p>
+  <p>Those samples help identify what changed in the skin. The volunteers received an experimental injectable preparation, so the timing of that finding belongs to that experiment.</p>
+
+  <h2 id="seven-visits">What a fading response looks like</h2>
+  <p>A second implant study, CUV028, lets us read the numbers directly. Researchers compared two manufacturing processes. The chart follows the 12 healthy adults who received implants made by the final process. The same group contributed measurements at seven visits.<Cite id="ema-assessment-2014" /></p>
+
+  <figure class="pigment-data" aria-labelledby="pigment-caption">
+    <figcaption id="pigment-caption">
+      <strong>Change in melanin density from day 1</strong>
+      CUV028 · Group 2 · 12 adults at each visit
+    </figcaption>
+    <ol aria-label="Reported mean change in melanin density units">
+      {visits.map(({ day, change }) => (
+        <li>
+          <span>Day {day}</span>
+          <svg viewBox="0 0 320 14" width="320" height="14" aria-hidden="true" preserveAspectRatio="none">
+            <rect width="320" height="14" fill="currentColor" opacity=".18" />
+            <rect width={Math.round(change * 400)} height="14" fill="var(--sun)" />
+          </svg>
+          <span>{change > 0 ? '+' : ''}{change.toFixed(2)}</span>
+        </li>
+      ))}
+    </ol>
+    <p>Each bar starts at zero. The full width is 0.80 units. Rows show visits at unequal intervals.</p>
+  </figure>
+  <details class="pigment-values">
+    <summary>See the study values and how to read them</summary>
+    <table>
+      <caption>EMA assessment report, Table 4, page 44. Group 2, lot MIL504.<Cite id="ema-assessment-2014" /></caption>
+      <thead><tr><th scope="col">Day</th><th scope="col">Mean</th><th scope="col">SD</th><th scope="col">Change</th></tr></thead>
+      <tbody>
+        {visits.map(({ day, mean, sd, change }) => (
+          <tr><td>{day}</td><td>{mean.toFixed(2)}</td><td>{sd.toFixed(2)}</td><td>{change.toFixed(2)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p>SD means standard deviation, a measure of how much the readings varied among participants. The chart uses the report’s change column. Subtracting two rounded means can give a slightly different result. The units describe skin pigment. They tell us nothing about the fraction of drug remaining.</p>
+  </details>
+  <p>The highest recorded group average was on day 15. By day 60 the average had fallen, yet it was still above the starting value. The researchers sampled only on particular days. We can’t tell exactly when the response peaked between visits, or predict when one person’s skin will return to its usual color.<Cite id="ema-assessment-2014" /></p>
+
+  <h2 id="pain">Can skin color tell us how long relief lasts?</h2>
+  <p>No. In the US trial for <a href="/glossary/#epp">erythropoietic protoporphyria (EPP)</a>, participants recorded time in direct sunlight and whether they experienced pain. Researchers counted sunlight hours on pain-free days. A skin reading alone could never supply that information.<Cite id="fda-label-2024" /></p>
+  <p>A change in color can tell us that the skin responded. It cannot tell us how much afamelanotide is circulating today, how long someone can stay in the light without pain, or when treatment is due. The US label advises patients to continue protecting themselves from sunlight and other light during treatment.<Cite id="fda-label-2024" /></p>
+  <p>Explore <a href={dosageGuide.path + '#implant-evidence'}>the four ways researchers measured the response</a> or return to <a href="/chapters/the-implant/#three-clocks">the story of the implant</a>.</p>
+</Insight>

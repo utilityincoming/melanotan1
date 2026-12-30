@@ -1,0 +1,20 @@
+---
+/** Decorative print. The individual grains carry no quantitative meaning. */
+const rows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+---
+<svg class="insight-plate" viewBox="0 0 400 320" width="400" height="320" aria-hidden="true" focusable="false">
+  <rect width="400" height="320" fill="var(--night)" />
+  <circle cx="200" cy="153" r="121" fill="var(--sun)" />
+  <circle cx="200" cy="153" r="137" stroke="var(--paper)" stroke-opacity=".42" fill="none" />
+  <path d="M0 159Q100 114 200 159T400 159V320H0Z" fill="var(--night)" />
+  <path d="M0 159Q100 114 200 159T400 159" stroke="var(--paper)" fill="none" stroke-width="2" />
+  {rows.map(row => (
+    <path fill="none" stroke={row < 4 ? 'var(--sun)' : 'var(--paper)'}
+      stroke-linecap="round" stroke-width={9 - row * .8}
+      d={Array.from({ length: 31 }, (_, i) => {
+        const x = 5 + i * 13 + (row % 2) * 6;
+        const y = 172 + 14 * row - 22 * Math.sin(x * Math.PI / 200);
+        return `M${x} ${y.toFixed(1)}h0`;
+      }).join(' ')} />
+  ))}
+</svg>

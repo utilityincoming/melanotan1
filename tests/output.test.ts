@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { it } from 'node:test';
-import { dosageGuide } from '../src/data/insights.ts';
+import { dosageGuide, pigmentStudy } from '../src/data/insights.ts';
 import { site } from '../src/config.ts';
 import { afamelanotide, alphaMsh, melanotanII } from '../src/data/sequences.ts';
 import { readFrontmatter } from '../src/lib/guard.ts';
@@ -851,4 +851,37 @@ it('keeps dated records, references and chapter routes intact in the timeline', 
   }
   assert.equal(html.match(/name="milestone"/g)?.length, 6);
   assert.ok(html.includes('href="/atlas/#residues"'));
+});
+
+it('connects the pigment article, the seven CUV028 measurements and their sources', () => {
+  const { path, title, sources } = pigmentStudy;
+  const html = read(path.slice(1) + 'index.html');
+  const hub = read('insights/index.html');
+  const parse = (s: string) => JSON.parse(s.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)![1]!);
+  const article = parse(html);
+  assert.equal(article['@type'], 'Article');
+  assert.equal(article.headline, title);
+  assert.equal(article.url, site.url + path);
+  assert.ok(parse(hub).hasPart.some((p: { url: string }) => p.url === article.url));
+  for (const page of ['insights/', dosageGuide.path.slice(1), 'chapters/the-implant/', 'chapters/the-signal/']) {
+    assert.ok(read(page + 'index.html').includes('href="' + path), page);
+  }
+  assert.ok(read('resources.xml').includes(site.url + path + '</loc>'));
+  const order = [...new Set([...html.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
+  assert.deepEqual(order, sources);
+  assert.deepEqual(article.citation.map((c: { '@id': string }) => c['@id']),
+    sources.map(id => site.url + '/references/#ref-' + id));
+  for (const id of sources) assert.ok(html.includes('id="ref-' + id + '"'), id);
+  assert.match(html, /CUV038/);
+  const chart = html.split('class="pigment-data"')[1]!.split('</figure>')[0]!;
+  assert.match(chart, /CUV028/);
+  const rows = [...html.split('<tbody>')[1]!.split('</tbody>')[0]!.matchAll(/<tr>(.*?)<\/tr>/gs)];
+  assert.deepEqual(rows.map(row => [...row[1]!.matchAll(/<td>(.*?)<\/td>/g)].map(cell => cell[1])), [
+    ['1', '3.54', '0.68', '0.00'], ['3', '3.59', '0.72', '0.05'],
+    ['5', '3.75', '0.64', '0.22'], ['7', '3.94', '0.56', '0.41'],
+    ['15', '4.21', '0.59', '0.68'], ['30', '4.12', '0.59', '0.58'],
+    ['60', '3.91', '0.56', '0.38'],
+  ]);
+  assert.deepEqual([...chart.matchAll(/<rect width="(\d+)" height="14" fill="var\(--sun\)"/g)].map(m => Number(m[1])),
+    [0, 20, 88, 164, 272, 232, 152]);
 });
