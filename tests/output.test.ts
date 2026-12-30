@@ -151,7 +151,7 @@ it('uses the sunrise identity and a residue index derived from the two sequences
   assert.match(home, /class="begin" href="\/chapters\/the-signal\/"/);
   for (const page of [home, read('atlas/index.html')]) {
     const glass = page.match(/<img [^>]*class="glass-strand"[^>]*>/)?.[0];
-    assert.ok(glass && glass.includes('alt=""') && glass.includes('srcset='));
+    assert.ok(glass && /\salt(?:="")?(?=\s|>)/.test(glass) && glass.includes('srcset='));
   }
   assert.match(home, /href="\/#chapters"/);
   const front = home.match(/<figure class="frontispiece">[^]*?<\/figure>/)?.[0];
