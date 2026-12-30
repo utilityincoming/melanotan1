@@ -18,9 +18,15 @@
   "dependencies": {
     "@astrojs/mdx": "8.2.1",
     "@vercel/analytics": "2.0.1",
-    "astro": "7.5.3",
+    "astro": "7.5.5",
     "sharp": "0.35.6",
     "yaml": "2.9.1"
+  },
+  "overrides": {
+    "svgo": {
+      "css-what": "8.1.0",
+      "domutils": "4.1.2"
+    }
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
