@@ -94,7 +94,10 @@ const image = new URL(Astro.props.imagePath ?? '/social.png', Astro.site).href;
         Arizona or any regulator. Scenesse is a trademark of its owner.
       </p>
       {site.corrections && <p>Corrections <a href={`mailto:${site.corrections}`}>{site.corrections}</a></p>}
-      <a href="/glossary/">Glossary</a>
+      <nav class="index-links" aria-label="Further reading">
+        <a href="/insights/">Insights</a>
+        <a href="/glossary/">Glossary</a>
+      </nav>
     </footer>
     {/* The only client JavaScript on the site. Left out of `astro dev`. */}
     {import.meta.env.PROD && <Analytics />}

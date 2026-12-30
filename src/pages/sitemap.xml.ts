@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
       lastmod: isoDate(c.data.lastChecked!),
     })),
     { path: '/timeline/', lastmod: '2026-12-28' },
-    { path: '/references/', lastmod: '2026-12-28' },
+    { path: '/references/', lastmod: '2026-12-29' },
     { path: '/about/', lastmod: '2026-12-28' },
   ];
   const urls = pages

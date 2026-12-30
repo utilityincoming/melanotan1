@@ -1,8 +1,11 @@
 import type { APIRoute } from 'astro';
+import { insights } from '../data/insights.ts';
 import { site } from '../config.ts';
 
 export const GET: APIRoute = async () => {
   const pages = [
+    { path: '/insights/', lastmod: insights.map(i => i.lastChecked).sort().at(-1) },
+    ...insights.map(({ path, lastChecked }) => ({ path, lastmod: lastChecked })),
     { path: '/atlas/', lastmod: '2026-12-28' },
     { path: '/glossary/', lastmod: '2026-12-28' },
     { path: '/melanotan-1-vs-afamelanotide/', lastmod: '2026-12-28' },

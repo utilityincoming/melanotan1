@@ -24,7 +24,8 @@ try {
     }
   }
 
-  const paths = ['/', '/atlas/', '/timeline/'];
+  const guide = '/melanotan-1-dosage-guide/';
+  const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide];
   const chapterPaths = [];
   for (const path of paths) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
@@ -73,6 +74,15 @@ try {
       }
       assert.equal(await page.locator('.masthead nav a:visible').count(), mobile ? 0 : 5);
       assert.equal(state.overflow, false);
+      if (path === '/insights/') assert.ok(await page.locator('h2 a[href="' + guide + '"]').isVisible());
+      if (path === guide) {
+        const question = page.locator('.insight summary').first();
+        const answer = page.locator('.insight details p').first();
+        await question.click();
+        assert.ok(await answer.isVisible());
+        await question.press('Enter');
+        assert.ok(await answer.isHidden());
+      }
       if (path === '/') {
         assert.equal(state.stacked, mobile);
         const rows = await page.locator('.chapter-index .slat').evaluateAll(items =>
