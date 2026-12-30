@@ -1,4 +1,4 @@
-// Row-major order in scripts/art/chapters.png. Bind by slug, independent of publication order.
+// Row-major order in scripts/art/chapters.webp. Bind by slug, independent of publication order.
 const subjects = [
   ['the-signal', 'a tadpole in rippling water'],
   ['the-arizona-idea', 'a saguaro against sunlit mountains'],

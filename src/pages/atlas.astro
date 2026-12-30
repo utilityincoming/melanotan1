@@ -3,6 +3,7 @@ import PeptideComparison from '../components/PeptideComparison.astro';
 import ReceptorExplorer from '../components/ReceptorExplorer.astro';
 import CalciumExplorer from '../components/CalciumExplorer.astro';
 import StructureExplorer from '../components/StructureExplorer.astro';
+import GlassStrand from '../components/GlassStrand.astro';
 import Base from '../layouts/Base.astro';
 import SequenceFigure from '../components/SequenceFigure.astro';
 import SubstitutionPlate from '../components/SubstitutionPlate.astro';
@@ -27,8 +28,13 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
 <Base jsonLd={jsonLd} title="Molecular atlas · melanotan-1" description="An illustrated reference to the afamelanotide sequence, its two substitutions and the light biology of erythropoietic protoporphyria.">
   <div class="atlas">
     <header class="atlas-head">
-      <h1>Molecular atlas</h1>
-      <p>Thirteen residues, two substitutions. A visual reference to the molecule and the distinct ways in which skin responds to light.</p>
+      <div class="atlas-intro">
+        <div>
+          <h1>Molecular atlas</h1>
+          <p>Thirteen residues, two substitutions. A visual reference to the molecule and the distinct ways in which skin responds to light.</p>
+        </div>
+        <GlassStrand />
+      </div>
       <nav class="index-links" aria-label="Atlas plates">
         <a href="#sequence-comparison">Sequence</a>
         <a href="#substitution-detail">Substitutions</a>
@@ -41,10 +47,6 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
         <a href="/references/#evidence">Evidence explorer</a>
         <a href="#sources">Sources</a>
       </nav>
-      <figure class="horizon">
-        <img src="/brand/horizon.svg" width="600" height="454" alt="A circular horizon divided into bands of light and shade." />
-        <figcaption>Horizon</figcaption>
-      </figure>
     </header>
     <section aria-labelledby="atlas-molecule" class="atlas-section">
       <div class="atlas-section-head">
@@ -66,6 +68,10 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
         <div class="atlas-related">{lightChapters.map((c) => <a href={chapterPath(c)}>{c.data.title}</a>)}</div>
       </div>
       <LightPlate />
+      <figure class="horizon">
+        <img src="/brand/horizon.svg" width="600" height="454" alt="A circular horizon divided into bands of light and shade." />
+        <figcaption>Horizon</figcaption>
+      </figure>
     </section>
     <section class="atlas-section" aria-labelledby="identifiers">
       <div class="atlas-section-head"><h2 id="identifiers">Substance identifiers</h2>

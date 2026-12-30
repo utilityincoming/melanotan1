@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import hand from '../assets/light-and-skin.png';
+import daylight from '../assets/daylight.webp';
+import GlassStrand from '../components/GlassStrand.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../config.ts';
 import { alphaMsh, afamelanotide } from '../data/sequences.ts';
@@ -9,68 +10,63 @@ import { allChapters, chapterPath, visibleChapters } from '../lib/chapters.ts';
 const chapters = await allChapters();
 const visible = new Set((await visibleChapters()).map(c => c.id));
 const published = chapters.filter(c => c.data.status === 'published');
-const open = new Set(published.slice(0, 3).map(c => c.id));
 const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residue !== afamelanotide[i] }));
 ---
 
-<Base title={site.title} description={site.description} imageAlt="A history of light. Sunlight through blinds falls across an open hand." jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", "@id": site.url + "/#website", name: site.name, url: site.url + "/", description: site.description, inLanguage: "en" }}>
+<Base title={site.title} description={site.description} imageAlt="Melanotan-1. AI-generated portrait in a shaft of golden sunlight." jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", "@id": site.url + "/#website", name: site.name, url: site.url + "/", description: site.description, inLanguage: "en" }}>
   <div class="opening">
-    <div class="opening-title">
-    <h1>
-      <span>It was once a plan for a safer tan.</span>{' '}
-      <span>It became a medicine for people who <em>cannot tolerate light.</em></span>
-    </h1>
-    <p class="positioning">An independent history that sells nothing.</p>
-    {published[0] && <a class="begin" href={chapterPath(published[0])}>Begin with chapter {String(published[0].data.number).padStart(2, '0')} <span aria-hidden="true">→</span></a>}
-    </div>
     <div class="opening-visual">
       <figure class="frontispiece">
-        <Image src={hand} width={960} widths={[480, 720, 960]} sizes="(min-width: 60rem) 47vw, 92vw"
-          alt="An engraved hand reaching through bands of light and shade."
-          format="webp" quality={52} loading="eager" fetchpriority="high" />
-        <figcaption>Fig. 01 &nbsp; Light and skin</figcaption>
+        <Image src={daylight} width={1600} widths={[600, 960, 1280, 1600]}
+          sizes="(max-width: 48rem) 125vw, (min-width: 100rem) 100rem, 100vw"
+          alt="An illustrated profile with a shaft of sunlight across one closed eye."
+          format="webp" quality={78} loading="eager" fetchpriority="high" />
       </figure>
+    </div>
+    <div class="opening-title">
+      <p class="eyebrow">An independent history</p>
+      <h1>Melanotan-1</h1>
+      <p class="standfirst">How the search for a safer tan led to afamelanotide, a medicine for people who experience severe pain in sunlight.</p>
+      <div class="cover-links">
+        {published[0] && <a class="begin" href={chapterPath(published[0])}>Start reading <span aria-hidden="true">→</span></a>}
+        <a href="/atlas/">Molecular atlas <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </div>
 
-  <section class="blind illustrated" aria-labelledby="chapters">
+  <section class="chapter-index" aria-labelledby="chapters">
     <div class="archive-heading">
       <h2 id="chapters">Chapters</h2>
       <p>{published.length} published</p>
     </div>
     <ol>
-      {
-        chapters.map((c) => (
-          <li class:list={['slat', { open: open.has(c.id) }]}>
-            {c.data.status === 'published' && (
-              <img class="chapter-print" src={`/art/${c.id}.webp`} width="360" height="160" alt="" loading="lazy" />
-            )}
-            <span class="num" aria-hidden="true">{String(c.data.number).padStart(2, '0')}</span>
-            {visible.has(c.id) ? (
-              <div>
-                <h3>
-                  <a class="stretched-link" href={chapterPath(c)}>{c.data.title} {open.has(c.id) && <svg class="chapter-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>}</a>
-                </h3>
-                {c.data.status !== 'published' ? (
-                  <span class="status">In progress</span>
-                ) : !open.has(c.id) && (
-                  <span class="source-count">{c.data.sources.length} {c.data.sources.length === 1 ? 'source' : 'sources'}</span>
-                )}
-                <p>{c.data.description}</p>
-              </div>
-            ) : (
-              <div>
-                <h3>{c.data.title}</h3>
-                <span class="status">In progress</span>
-              </div>
-            )}
-          </li>
-        ))
-      }
+      {chapters.map((c) => (
+        <li class="slat">
+          <span class="num">{String(c.data.number).padStart(2, '0')}</span>
+          {c.data.status === 'published' && (
+            <img class="chapter-print" src={`/art/${c.id}.webp`} width="360" height="160" alt="" loading="lazy" />
+          )}
+          <div class="chapter-label">
+            <h3>
+              {visible.has(c.id) ? (
+                <a class="stretched-link" href={chapterPath(c)}>
+                  {c.data.title}
+                  <svg class="chapter-arrow" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
+                </a>
+              ) : c.data.title}
+            </h3>
+            {c.data.status === 'published'
+              ? <span class="source-count">{c.data.sources.length} {c.data.sources.length === 1 ? 'source' : 'sources'}</span>
+              : <span class="status">In progress</span>}
+            <p class="visually-hidden">{c.data.description}</p>
+          </div>
+        </li>
+      ))}
     </ol>
   </section>
   <div class="story-note">
     <div class="prose">
+      <h2>From the lab to the clinic</h2>
       <p>
         In 1980, a group of researchers <a href="/references/#ref-sawyer-1980">published</a> a small change to α-MSH, the body’s own pigment signal.
         They had swapped two of its thirteen amino acids and made a molecule that lasted. It came to be
@@ -80,24 +76,25 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
         It never became a tanning product. Decades later, under the name afamelanotide, it was <a href="/timeline/">approved</a> for
         erythropoietic protoporphyria, or EPP, a rare inherited disorder in which light causes severe pain.
       </p>
-      <p>This is that story in nine chapters, including the parts that did not work.</p>
+      <p>This independent history sells nothing.</p>
       <p><a href="/melanotan-1-vs-afamelanotide/">Melanotan-1 and afamelanotide</a></p>
     </div>
-      <div class="residue-index">
-        <div class="residue-heading">
-          <p>13 residues. Two substitutions.</p>
-          <a href="/atlas/">Explore molecular atlas <svg class="link-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h9m-4-4 4 4-4 4"/></svg></a>
-        </div>
-        <ol class="residue-track" aria-label="Peptide residue positions. Substitutions at positions 4 and 7.">
-          {positions.map((position) => (
-            <li
-              class:list={['residue', { changed: position.changed }]}
-              aria-label={`Position ${position.number}${position.changed ? ', substituted' : ''}`}
-            >
-              <span aria-hidden="true">{position.number}</span>
-            </li>
-          ))}
-        </ol>
+    <div class="residue-index">
+      <GlassStrand />
+      <div class="residue-heading">
+        <p>13 residues. Two substitutions.</p>
+        <a href="/atlas/">Explore molecular atlas <svg class="link-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h9m-4-4 4 4-4 4"/></svg></a>
       </div>
+      <ol class="residue-track" aria-label="Peptide residue positions. Substitutions at positions 4 and 7.">
+        {positions.map((position) => (
+          <li
+            class:list={['residue', { changed: position.changed }]}
+            aria-label={`Position ${position.number}${position.changed ? ', substituted' : ''}`}
+          >
+            <span aria-hidden="true">{position.number}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
 </Base>

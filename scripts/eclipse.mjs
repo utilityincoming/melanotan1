@@ -6,8 +6,8 @@ import sharp from 'sharp';
 import { parse } from 'yaml';
 
 const mark = await readFile('dist/brand/mark.svg', 'utf8');
-const paper = '#f3f0e9';
-const ink = '#18181c';
+const paper = '#fcf8f0';
+const ink = '#07182b';
 const svg = (body, w, h) => Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`
 );
@@ -18,7 +18,7 @@ for (const size of [56, 112]) {
   await sharp(await icon(size, ink)).toFile(`dist/brand/mark-${size}.png`);
 }
 await sharp({ create: { width: 180, height: 180, channels: 3, background: ink } })
-  .composite([{ input: await icon(136, paper) }]).png().toFile('dist/apple-touch-icon.png');
+  .composite([{ input: await icon(136, '#ffd17b') }]).png().toFile('dist/apple-touch-icon.png');
 
 async function label(value, size, serif = false, probe = false) {
   const text = value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -39,21 +39,21 @@ for (const serif of [true, false]) {
   }
 }
 
-const sheet = sharp('scripts/art/chapters.png');
+const sheet = sharp('scripts/art/chapters.webp');
 const { width, height } = await sheet.metadata();
 function artwork(slug) {
-  if (!slug) return sharp('src/assets/photos/reaching-hand.jpg').modulate({ saturation: 0.6 });
+  if (!slug) return sharp('src/assets/daylight.webp');
   return sheet.clone().extract(panel(slug, width, height));
 }
 
 async function cover(file, title, number = 0, slug = '') {
-  const photo = await artwork(slug).resize(490, 630).png().toBuffer();
+  const photo = await artwork(slug).resize(490, 630, { position: slug ? 'centre' : 'right' }).png().toBuffer();
   const heading = await label(title, 67, true);
   const { height } = await sharp(heading).metadata();
   const progress = Array.from({ length: 9 }, (_, i) =>
-    `<rect x="${i * 40}" y="0" width="32" height="6" fill="${i + 1 === number ? paper : '#766889'}"/>`
+    `<rect x="${i * 40}" y="0" width="32" height="6" fill="${i + 1 === number ? '#ffd17b' : '#536883'}"/>`
   ).join('');
-  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#25232d' } })
+  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#031020' } })
     .composite([
       { input: photo, left: 710, top: 0 },
       { input: await icon(48, paper), left: 48, top: 48 },
@@ -64,7 +64,7 @@ async function cover(file, title, number = 0, slug = '') {
     ]).png().toFile(file);
 }
 
-await cover('dist/social.png', 'A history of light');
+await cover('dist/social.png', 'Melanotan-1');
 await mkdir('dist/og', { recursive: true });
 const folder = 'src/content/chapters';
 for (const file of await readdir(folder)) {
