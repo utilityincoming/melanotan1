@@ -801,7 +801,10 @@ article.chapter-article { max-width: none; padding-inline: 0; }
       pointer-events: none;
       background: var(--sun);
       transform-origin: left;
-      animation: chapter-progress linear both;
+      /* Keep longhands so minification leaves the named timeline separate. */
+      animation-name: chapter-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --chapter-reading;
       animation-range: contain 0% contain 100%;
     }
