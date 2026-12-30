@@ -1,4 +1,8 @@
 ---
+import '../../styles/reading.css';
+import { reading } from '../../data/reading.ts';
+import { storyParts } from '../../lib/story.ts';
+import sonoran from '../../assets/sonoran.webp';
 import Figure from '../../components/Figure.astro';
 import night from '../../assets/photos/reaching-hand-night.jpg';
 import hand from '../../assets/photos/reaching-hand.jpg';
@@ -25,18 +29,21 @@ export async function getStaticPaths() {
   const visible = await visibleChapters();
   const chapterCount = (await allChapters()).length;
   const published = visible.filter((c) => c.data.status === 'published');
+  const parts = storyParts(published);
   return visible.map((chapter) => {
     const previous = published.findLast((c) => c.data.number < chapter.data.number);
     const next = published.find((c) => c.data.number > chapter.data.number);
     return {
       params: { slug: chapter.id },
-      props: { chapter, previous, next, chapterCount },
+      props: { chapter, previous, next, chapterCount, parts },
     };
   });
 }
 
-const { chapter, previous, next, chapterCount } = Astro.props;
+const { chapter, previous, next, chapterCount, parts } = Astro.props;
 const { data } = chapter;
+const part = parts.find(group => group.entries.some(c => c.id === chapter.id));
+const companion = reading[chapter.id];
 const { Content, headings } = await render(chapter);
 const sections = headings.filter((heading) => heading.depth === 2);
 Astro.locals.plateNumber = data.plateNumber;
@@ -105,7 +112,7 @@ const folio = (number: number) => String(number).padStart(2, '0');
             Chapter {folio(data.number)} of {folio(chapterCount)}
             <span class="chapter-track" aria-hidden="true">
               {Array.from({ length: chapterCount }, (_, i) => (
-                <span class:list={{ current: i + 1 === data.number }}></span>
+                <span class:list={{ earlier: i + 1 < data.number, current: i + 1 === data.number }}></span>
               ))}
             </span>
           </p>
@@ -140,6 +147,21 @@ const folio = (number: number) => String(number).padStart(2, '0');
         <p class="contents-label">In this chapter</p>
         <ChapterLinks sections={sections} sourceCount={data.sources.length} />
       </div>
+      {part && (
+        <details class="story-map">
+          <summary>Chapter map · {folio(data.number)} / {folio(chapterCount)}</summary>
+          {parts.map(group => (
+            <div>
+              <p>{group.title}</p>
+              {group.entries.map(entry => (
+                entry.id === chapter.id
+                  ? <span aria-current="page"><b>{folio(entry.data.number)}</b>{entry.data.title}</span>
+                  : <a href={chapterPath(entry)}><b>{folio(entry.data.number)}</b>{entry.data.title}</a>
+              ))}
+            </div>
+          ))}
+        </details>
+      )}
     </nav>
     <div class="prose">
       {chapter.id === 'the-arizona-idea' && (
@@ -159,17 +181,31 @@ const folio = (number: number) => String(number).padStart(2, '0');
           <span>
             <span class="turn-label">Next · Chapter {folio(next.data.number)}</span>
             <span class="turn-title">{next.data.title}</span>
+            <span class="turn-deck">{next.data.description}</span>
           </span>
           <span class="turn-arrow" aria-hidden="true">→</span>
         </a>
       ) : (
-        <a href="/#chapters" class="next-cover end-cover">
-          <span class="end-sun" aria-hidden="true"></span>
-          <span>
-            <span class="turn-label">End of the story</span>
+        <div class="closing-scene">
+          {chapter.id === 'one-name-two-worlds' && (
+            <div class="last-light">
+              <Image src={sonoran} width={960} widths={[480, 800, 960, 1280]}
+                sizes="(max-width: 46rem) 90vw, 640px" format="webp" quality={76} loading="lazy" alt="" />
+              <p class="turn-label">End of the story</p>
+              <p>It began with the color of a tadpole. <em>It came down to time in the sun.</em></p>
+            </div>
+          )}
+          <a href="/#chapters" class="next-cover end-cover">
+            <span class="end-sun" aria-hidden="true"></span>
             <span class="turn-title">Return to all chapters</span>
-          </span>
-          <span class="turn-arrow" aria-hidden="true">↑</span>
+            <span class="turn-arrow" aria-hidden="true">↑</span>
+          </a>
+        </div>
+      )}
+      {companion && (
+        <a class="companion" href={companion.href}>
+          <span>{companion.section}</span>
+          {companion.title} <span aria-hidden="true">↗</span>
         </a>
       )}
       <div class="chapter-return">
@@ -184,7 +220,7 @@ const folio = (number: number) => String(number).padStart(2, '0');
     <section class="sources" aria-labelledby="sources">
       <div class="source-heading">
         <h2 id="sources">Sources</h2>
-        <a href="/references/">Reference index</a>
+        <a href="/references/">Reference library</a>
       </div>
       <ol>
         {data.sources.map((id) => <ReferenceItem reference={getReference(id)} showType />)}

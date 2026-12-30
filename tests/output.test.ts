@@ -330,6 +330,12 @@ it('links chapter contents and navigates between published chapters, skipping dr
     const art = readFileSync(join(dist, cover));
     assert.ok(art.length < 60_000, cover);
     assert.match(html, new RegExp('<img src="/' + cover + '"[^>]*fetchpriority="high"'), c.slug);
+    const map = html.split('<details class="story-map">')[1]!.split('</details>')[0]!;
+    assert.ok(map.includes('aria-current="page"'));
+    assert.deepEqual([...map.matchAll(/href="\/chapters\/([^/]+)\/"/g)].map(m => m[1]),
+      published.filter(entry => entry.slug !== c.slug).map(entry => entry.slug));
+    assert.ok(html.includes('class="companion" href="/'), c.slug);
+    assert.equal(html.includes('class="last-light"'), c.slug === 'one-name-two-worlds');
     assert.ok(html.includes('class="chapter-deck"'), c.slug);
     assert.ok(html.includes('class="chapter-position"'), c.slug);
     assert.ok(html.includes('href="#continue"'), c.slug);
