@@ -1,76 +1,45 @@
-// Run after Astro copies public assets. Keep the existing social URLs stable.
-import { readFile, readdir, mkdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { panel } from '../src/data/chapterArt.ts';
+// The finished First Light covers live in public/social.png and public/og/.
+// Keep the published chapter artwork in sync with its baked-in title and number.
+import { readFile, readdir } from 'node:fs/promises';
 import sharp from 'sharp';
 import { parse } from 'yaml';
 
 const mark = await readFile('dist/brand/mark.svg', 'utf8');
-const paper = '#fcf8f0';
-const ink = '#07182b';
-const svg = (body, w, h) => Buffer.from(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`
-);
-const icon = (size, color) => sharp(Buffer.from(mark.replace(ink, color)), { density: 504 })
-  .resize(size, size).png().toBuffer();
+const inverse = await readFile('dist/brand/eclipse-light.svg', 'utf8');
+const icon = (svg, size) => sharp(Buffer.from(svg), { density: 648 }).resize(size, size);
 
 for (const size of [56, 112]) {
-  await sharp(await icon(size, ink)).toFile(`dist/brand/mark-${size}.png`);
+  await icon(mark, size).png().toFile(`dist/brand/mark-${size}.png`);
 }
-await sharp({ create: { width: 180, height: 180, channels: 3, background: ink } })
-  .composite([{ input: await icon(136, '#ffd17b') }]).png().toFile('dist/apple-touch-icon.png');
-
-async function label(value, size, serif = false, probe = false) {
-  const text = value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const face = serif ? 'Literata' : 'Archivo Bold';
-  const fontfile = resolve('scripts/art', serif ? 'Literata.ttf' : 'Archivo.ttf');
-  return sharp({ text: {
-    text: `<span foreground="${paper}">${text}</span>`,
-    font: (probe ? 'MissingFace' + (serif ? '' : ' Bold') : face) + ' ' + size, fontfile, rgba: true, width: 614, wrap: 'word-char'
-  }}).resize({ width: 614, height: 270, fit: 'inside', withoutEnlargement: true }).png().toBuffer();
+for (const size of [180, 192, 512]) {
+  const input = await icon(inverse, Math.round(size * 2 / 3)).png().toBuffer();
+  const file = size === 180 ? 'dist/apple-touch-icon.png' : `dist/brand/icon-${size}.png`;
+  await sharp({ create: { width: size, height: size, channels: 3, background: '#121110' } })
+    .composite([{ input }]).png().toFile(file);
 }
 
-// Pango silently substitutes a system font if a face fails to register.
-for (const serif of [true, false]) {
-  const sample = 'Light 07';
-  const actual = await label(sample, 44, serif);
-  if (actual.equals(await label(sample, 44, serif, true))) {
-    throw new Error('Social card font fallback: ' + (serif ? 'Literata' : 'Archivo'));
-  }
-}
-
-const sheet = sharp('scripts/art/chapters.webp');
-const { width, height } = await sheet.metadata();
-function artwork(slug) {
-  if (!slug) return sharp('src/assets/daylight.webp');
-  return sheet.clone().extract(panel(slug, width, height));
-}
-
-async function cover(file, title, number = 0, slug = '') {
-  const photo = await artwork(slug).resize(490, 630, { position: slug ? 'centre' : 'right' }).png().toBuffer();
-  const heading = await label(title, 67, true);
-  const { height } = await sharp(heading).metadata();
-  const progress = Array.from({ length: 9 }, (_, i) =>
-    `<rect x="${i * 40}" y="0" width="32" height="6" fill="${i + 1 === number ? '#ffd17b' : '#536883'}"/>`
-  ).join('');
-  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#031020' } })
-    .composite([
-      { input: photo, left: 710, top: 0 },
-      { input: await icon(48, paper), left: 48, top: 48 },
-      { input: await label('melanotan-1', 33), left: 100, top: 56 },
-      { input: heading, left: 56, top: 308 - Math.floor(height / 2) },
-      { input: await label(number ? 'CHAPTER  0' + number : 'A HISTORY IN NINE CHAPTERS', 19), left: 56, top: 514 },
-      { input: svg(progress, 360, 6), left: 56, top: 562 }
-    ]).png().toFile(file);
-}
-
-await cover('dist/social.png', 'Melanotan-1');
-await mkdir('dist/og', { recursive: true });
+const captions = {
+  'the-signal': [1, 'The signal'],
+  'the-arizona-idea': [2, 'The Arizona idea'],
+  'two-substitutions': [3, 'Two substitutions'],
+  'two-melanotans': [4, 'Two melanotans'],
+  'a-different-patient': [5, 'A different patient'],
+  'the-implant': [6, 'The implant'],
+  'approval': [7, 'Approval'],
+  'what-came-next': [8, 'What came next'],
+  'one-name-two-worlds': [9, 'One name, two worlds'],
+};
 const folder = 'src/content/chapters';
 for (const file of await readdir(folder)) {
   if (!/\.mdx?$/.test(file)) continue;
   const source = await readFile(folder + '/' + file, 'utf8');
   const data = parse(source.split(/^---\s*$/m)[1]);
   if (data.status !== 'published') continue;
-  await cover('dist/og/' + file.replace(/\.mdx?$/, '.png'), data.title, data.number, file.replace(/\.mdx?$/, ''));
+  const slug = file.replace(/\.mdx?$/, '');
+  const caption = captions[slug];
+  if (!caption || caption[0] !== data.number || caption[1] !== data.title) {
+    throw new Error('Update the First Light cover and caption for ' + slug);
+  }
+  const { width, height } = await sharp('dist/og/' + slug + '.png').metadata();
+  if (width !== 1200 || height !== 630) throw new Error('Invalid cover size for ' + slug);
 }

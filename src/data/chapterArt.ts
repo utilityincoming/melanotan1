@@ -18,7 +18,7 @@ export function chapterArt(slug: string) {
   return { index, description: 'AI-generated illustration of ' + entry[1] + '.' };
 }
 
-/** Keep the contact sheet gutters outside both the social and index crops. */
+/** Keep the contact sheet gutters outside the index crops. */
 export function panel(slug: string, width: number, height: number) {
   const { index } = chapterArt(slug);
   const w = Math.floor(width / 3);
