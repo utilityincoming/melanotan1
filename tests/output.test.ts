@@ -1111,6 +1111,13 @@ it('keeps the fictional COA distinct from sources and links each finding to its 
     assert.ok(refs.find(r => r.id === id)?.referencedIn.some(u => u.path === article.url + '#ref-' + id), id);
   }
   const report = html.split('class="lab-sheet"')[1]!.split('class="sheet-note"')[0]!;
+  const note = html.split('class="margin-note"')[1]!.split('</details>')[0]!;
+  assert.ok(!report.includes('wessells-2000'));
+  assert.ok(note.includes('href="#ref-wessells-2000"'));
+  assert.match(note, /17 of 20 men/);
+  assert.match(note, /13 of 19 occasions/);
+  assert.match(note, /4 of 21 after placebo/);
+  assert.ok(note.includes('href="/chapters/two-melanotans/#the-second-road-desire"'));
   assert.match(report, /Fictional sample/);
   assert.match(html, /All results are invented/);
   assert.equal((report.match(/type="radio"/g) ?? []).length, 5);

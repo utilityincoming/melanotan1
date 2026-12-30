@@ -121,6 +121,15 @@ try {
         }
       }
       if (path === analysis) {
+        const note = page.locator('.margin-note');
+        const summary = note.locator('summary');
+        assert.ok(await note.locator('#desire').isHidden());
+        await summary.press('Enter');
+        assert.ok(await note.locator('#desire').isVisible());
+        assert.ok(await note.locator('a[href="#ref-wessells-2000"]').first().isVisible());
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await summary.click();
+        assert.ok(await note.locator('#desire').isHidden());
         const report = page.locator('.lab-sheet');
         const active = report.locator('.readings > section:visible');
         await page.locator('a[href="#lab-report"]').click();

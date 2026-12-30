@@ -60,7 +60,7 @@ export const analysisStudy = {
   lastChecked: '2026-12-29',
   sources: [
     'mccarthy-2023', 'fda-q7-2016', 'hoofnagle-2016', 'fda-sterility-controls',
-    'fda-orange-preface', 'fda-label-2024', 'tga-melanotan-2025', 'breindahl-2015',
+    'fda-orange-preface', 'fda-label-2024', 'tga-melanotan-2025', 'breindahl-2015', 'wessells-2000',
   ],
 };
 
