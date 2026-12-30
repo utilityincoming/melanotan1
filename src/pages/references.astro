@@ -11,11 +11,12 @@ const usages = await publicSourceUsage();
 const { records, byType, byChapter, byDecade, filters, rules } = await referenceLibrary();
 const version = createHash('sha256').update(rules).digest('hex').slice(0, 16);
 const checked = records.filter(r => r.verified).length;
+const cover = byChapter.find(c => c.slug === 'approval');
 const peak = Math.max(...byDecade.map(g => g.records.length));
 ---
 <Base
   title="Reference library · melanotan-1"
-  description="Browse the sources behind the history of melanotan-1 by decade, chapter or source type. Trace papers, trials and regulatory decisions to the pages that cite them."
+  description="Browse melanotan-1 sources by decade, chapter or type. Follow papers, trials and regulatory decisions to the pages that cite them."
 >
   <link slot="head" rel="stylesheet" href={`/library-filters.css?v=${version}`} />
   <header class="library-cover">
@@ -29,7 +30,7 @@ const peak = Math.max(...byDecade.map(g => g.records.length));
         </nav>
       </div>
       <div class="library-art">
-        <img src="/art/covers/approval.webp" alt="" width="500" height="330" fetchpriority="high" />
+        {cover && <img src={`/art/covers/${cover.slug}.webp`} alt="" width="500" height="330" fetchpriority="high" />}
       </div>
     </div>
   </header>
