@@ -1,96 +1,107 @@
 ---
+import Guide from '../components/Guide.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../config.ts';
+
+const sections = [
+  { id: 'names', title: 'Names' },
+  { id: 'editorial', title: 'Editorial policy' },
+  { id: 'corrections', title: 'Corrections' },
+  { id: 'independence', title: 'Independence' },
+  { id: 'privacy', title: 'Privacy' },
+  { id: 'medical', title: 'Medical disclaimer' },
+];
 ---
 
 <Base
   title="About · melanotan-1"
   description="What this site is for, how it chooses and checks its sources, how it handles corrections, and what it does not do."
 >
-  <div class="page-head">
-    <h1>About this site</h1>
-  </div>
-  <div class="prose">
-    <p>
-      This site tells one story: how a longer-lasting version of a pigment hormone became afamelanotide, an
-      approved medicine for people who cannot tolerate light. It is written for general readers, and it
-      includes the parts that did not work.
-    </p>
+  <Guide label="Independent history" indexTitle="On this page" links={sections} cover="a-different-patient">
+    <Fragment slot="title">About <em>this site</em></Fragment>
+    <Fragment slot="deck">How we tell the story of melanotan-1, check our sources and correct the record.</Fragment>
+    <div class="prose">
+      <p>
+        This site tells one story: how a longer-lasting version of a pigment hormone became afamelanotide, an
+        approved medicine for people who cannot tolerate light. It is written for general readers, and it
+        includes the parts that did not work.
+      </p>
 
-    <h2 id="names">Names</h2>
-    <p>
-      <strong>Afamelanotide</strong> is the drug’s generic name. <strong>Melanotan-1</strong> is the older
-      name from its research years. <strong>Scenesse</strong> is the brand name of the approved implant,
-      and we use it only for that product. Scientific papers often write NDP-MSH.
-    </p>
-    <p>
-      Unapproved products are also sold as melanotan-1. An approval or trial result for Scenesse is never
-      evidence about them.
-    </p>
+      <h2 id="names">Names</h2>
+      <p>
+        <strong>Afamelanotide</strong> is the drug’s generic name. <strong>Melanotan-1</strong> is the older
+        name from its research years. <strong>Scenesse</strong> is the brand name of the approved implant,
+        and we use it only for that product. Scientific papers often write NDP-MSH.
+      </p>
+      <p>
+        Unapproved products are also sold as melanotan-1. An approval or trial result for Scenesse is never
+        evidence about them.
+      </p>
 
-    <h2 id="editorial">Editorial policy</h2>
-    <ul>
-      <li>
-        Claims cite the original paper, trial record or regulator where available. Reviews and later histories provide context where primary material is unavailable. Identity records establish substance identifiers, and manufacturer statements are labeled as such.
-      </li>
-      <li>A source is cited only after it has been opened and checked against the claim.</li>
-      <li>The status of approvals and trials carries a date.</li>
-      <li>Failed trials, side effects and open questions get the same prominence as successes.</li>
-      <li>There is no guidance on doses, preparation, use or where to buy anything.</li>
-      <li>There are no products, affiliate links, vendor referrals or discount codes.</li>
-      <li>There are no before-and-after pictures.</li>
-    </ul>
-    <p>
-      Each chapter shows the date it was last checked against its sources. That is an editorial check, not
-      a medical review. The <a href="/references/">reference index</a> records the source type, check date,
-      available identifiers, reading limitations and links back to the public material that uses it.
-      An unverified record remains visible for transparency but is not used to support a claim. A missing
-      scope note does not mean the entire document was read.
-    </p>
-    <h3>How evidence is interpreted</h3>
-    <dl class="methodology-list">
-      <dt>Papers</dt><dd>Distinguish laboratory work, clinical studies and review or historical material. An abstract is not the full report.</dd>
-      <dt>Trial records</dt><dd>Describe registered design or recorded status; registration alone is not a published result.</dd>
-      <dt>Regulatory documents</dt><dd>Establish the relevant decision, jurisdiction and indication for the named product.</dd>
-      <dt>Company statements</dt><dd>Report the sponsor’s account; preliminary findings are not independent confirmation.</dd>
-      <dt>Identity records</dt><dd>Identify a substance or label, not its clinical effectiveness or the quality of another product.</dd>
-      <dt>Patents</dt><dd>Document a claimed invention or history, not proof of safety or efficacy.</dd>
-    </dl>
-    <p>
-      These are source categories, not a formal evidence-grading system. The site is a narrative history,
-      not a systematic review. Its figures are explanatory unless a measured value is explicitly attributed.
-    </p>
+      <h2 id="editorial">Editorial policy</h2>
+      <ul>
+        <li>
+          Claims cite the original paper, trial record or regulator where available. Reviews and later histories provide context where primary material is unavailable. Identity records establish substance identifiers, and manufacturer statements are labeled as such.
+        </li>
+        <li>A source is cited only after it has been opened and checked against the claim.</li>
+        <li>The status of approvals and trials carries a date.</li>
+        <li>Failed trials, side effects and open questions get the same prominence as successes.</li>
+        <li>There is no guidance on doses, preparation, use or where to buy anything.</li>
+        <li>There are no products, affiliate links, vendor referrals or discount codes.</li>
+        <li>There are no before-and-after pictures.</li>
+      </ul>
+      <p>
+        Each chapter shows the date it was last checked against its sources. That is an editorial check, not
+        a medical review. The <a href="/references/">reference library</a> records the source type, check date,
+        available identifiers, reading limitations and links back to the public material that uses it.
+        An unverified record remains visible for transparency but is not used to support a claim. A missing
+        scope note does not mean the entire document was read.
+      </p>
+      <h3>How evidence is interpreted</h3>
+      <dl class="methodology-list">
+        <dt><a href="/references/#references-paper">Papers</a></dt><dd>Distinguish laboratory work, clinical studies and review or historical material. An abstract is not the full report.</dd>
+        <dt><a href="/references/#references-trial">Trial records</a></dt><dd>Describe registered design or recorded status; registration alone is not a published result.</dd>
+        <dt><a href="/references/#references-regulator">Regulatory documents</a></dt><dd>Establish the relevant decision, jurisdiction and indication for the named product.</dd>
+        <dt><a href="/references/#references-company">Company statements</a></dt><dd>Report the sponsor’s account; preliminary findings are not independent confirmation.</dd>
+        <dt><a href="/references/#references-registry">Identity records</a></dt><dd>Identify a substance or label, not its clinical effectiveness or the quality of another product.</dd>
+        <dt><a href="/references/#references-patent">Patents</a></dt><dd>Document a claimed invention or history, not proof of safety or efficacy.</dd>
+      </dl>
+      <p>
+        These are source categories, not a formal evidence-grading system. The site is a narrative history,
+        not a systematic review. Its figures are explanatory unless a measured value is explicitly attributed.
+      </p>
 
-    <h2 id="corrections">Corrections</h2>
-    <p>
-      When a chapter is wrong, we correct it and update the date it was last checked. If a correction
-      changes the meaning, the chapter says what changed.
-      {
-        site.corrections && (
-          <>{' '}To report an error, include the page and source in an email to <a href={`mailto:${site.corrections}`}>{site.corrections}</a>.</>
-        )
-      }
-    </p>
+      <h2 id="corrections">Corrections</h2>
+      <p>
+        When a chapter is wrong, we correct it and update the date it was last checked. If a correction
+        changes the meaning, the chapter says what changed.
+        {
+          site.corrections && (
+            <>{' '}To report an error, include the page and source in an email to <a href={`mailto:${site.corrections}`}>{site.corrections}</a>.</>
+          )
+        }
+      </p>
 
-    <h2 id="independence">Independence</h2>
-    <p>
-      This is a standalone site. It sells nothing. It is not affiliated with CLINUVEL, the University of
-      Arizona or any regulator. Scenesse is a trademark of its owner.
-    </p>
+      <h2 id="independence">Independence</h2>
+      <p>
+        This is a standalone site. It sells nothing. It is not affiliated with CLINUVEL, the University of
+        Arizona or any regulator. Scenesse is a trademark of its owner.
+      </p>
 
-    <h2 id="privacy">Privacy</h2>
-    <p>
-      The site counts visits with Vercel Web Analytics, run by the company that hosts it. For each page
-      view it may record the page address, the time, the site you came from, your approximate location, and your
-      browser, operating system and type of device. It uses no cookies, and Vercel says the data is
-      anonymous and that visitor sessions are discarded after 24 hours. We use it to see which pages are
-      read. The site works the same if you block it.
-    </p>
+      <h2 id="privacy">Privacy</h2>
+      <p>
+        The site counts visits with Vercel Web Analytics, run by the company that hosts it. For each page
+        view it may record the page address, the time, the site you came from, your approximate location, and your
+        browser, operating system and type of device. It uses no cookies, and Vercel says the data is
+        anonymous and that visitor sessions are discarded after 24 hours. We use it to see which pages are
+        read. The site works the same if you block it.
+      </p>
 
-    <h2 id="medical">Medical disclaimer</h2>
-    <p>
-      Nothing here is medical advice, and nothing here should be used to decide on a treatment. Questions
-      about EPP, or about any medicine, belong with a clinician.
-    </p>
-  </div>
+      <h2 id="medical">Medical disclaimer</h2>
+      <p>
+        Nothing here is medical advice, and nothing here should be used to decide on a treatment. Questions
+        about EPP, or about any medicine, belong with a clinician.
+      </p>
+    </div>
+  </Guide>
 </Base>

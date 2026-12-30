@@ -28,7 +28,7 @@ try {
   const pigment = '/why-pigmentation-outlasts-afamelanotide/';
   const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide, pigment];
   const chapterPaths = [];
-  paths.push('/references/');
+  paths.push('/references/', '/about/', '/glossary/');
   for (const path of paths) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response?.status(), 200, path);
@@ -71,11 +71,24 @@ try {
         const toggle = page.locator('.menu summary');
         await toggle.click();
         assert.equal(await page.locator('.menu a:visible').count(), 5);
+        assert.ok(await page.locator('.menu a:visible').evaluateAll(links =>
+          links.every(link => link.getBoundingClientRect().height >= 44)));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await toggle.press('Enter');
         assert.equal(await page.locator('.menu a:visible').count(), 0);
       }
       assert.equal(await page.locator('.masthead nav a:visible').count(), mobile ? 0 : 5);
       assert.equal(state.overflow, false);
+      if (path === '/about/' || path === '/glossary/') {
+        const target = path === '/about/' ? '#editorial' : '#mc1r';
+        await page.locator('.guide-index a[href="' + target + '"]').click();
+        assert.ok(await page.locator(target + ':target').evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.top >= 0 && rect.bottom <= innerHeight;
+        }));
+        await page.locator('.footer-top').click();
+        assert.equal(await page.evaluate(() => scrollY), 0);
+      }
       if (path === '/insights/') {
         for (const href of [guide, pigment]) {
           assert.ok(await page.locator('h2 a[href="' + href + '"]').isVisible());

@@ -1,35 +1,84 @@
 ---
+import Guide from '../components/Guide.astro';
 import Base from '../layouts/Base.astro';
+
+const terms = [
+  {
+    id: 'afamelanotide', title: 'Afamelanotide',
+    definition: 'The generic name for the synthetic analogue of α-MSH first known as melanotan-1.',
+    href: '/atlas/#identifiers', context: 'Atlas · Substance identifiers',
+  },
+  {
+    id: 'alpha-msh', title: 'α-MSH',
+    definition: 'Alpha-melanocyte-stimulating hormone. This chain of thirteen amino acids carries a signal to pigment cells.',
+    href: '/chapters/the-signal/#finding-the-messenger', context: '01 · Finding the messenger',
+  },
+  {
+    id: 'epp', title: 'EPP',
+    definition: 'Erythropoietic protoporphyria. In this inherited disorder, exposure to visible light can cause severe pain.',
+    href: '/chapters/a-different-patient/#a-name-in-1961', context: '05 · A name in 1961',
+  },
+  {
+    id: 'eumelanin', title: 'Eumelanin',
+    definition: 'The brown to black form of melanin. It absorbs ultraviolet light.',
+    href: '/chapters/the-signal/#how-skin-makes-pigment', context: '01 · How skin makes pigment',
+  },
+  {
+    id: 'mc1r', title: 'MC1R',
+    definition: 'Melanocortin 1 receptor. On the surface of a melanocyte, it receives the signal from α-MSH.',
+    href: '/chapters/the-signal/#the-receiver', context: '01 · The receiver',
+  },
+  {
+    id: 'melanocyte', title: 'Melanocyte',
+    definition: 'A cell that makes melanin and passes packets of pigment to neighbouring cells in the skin.',
+    href: '/chapters/the-signal/#how-skin-makes-pigment', context: '01 · How skin makes pigment',
+  },
+  {
+    id: 'msh', title: 'MSH',
+    definition: 'Melanocyte-stimulating hormone. Several related hormones share this name.',
+    href: '/chapters/the-signal/#finding-the-messenger', context: '01 · Finding the messenger',
+  },
+  {
+    id: 'pheomelanin', title: 'Pheomelanin',
+    definition: 'The yellow to red form of melanin. It offers less protection against ultraviolet light than eumelanin.',
+    href: '/chapters/the-signal/#how-skin-makes-pigment', context: '01 · How skin makes pigment',
+  },
+  {
+    id: 'pomc', title: 'POMC',
+    definition: 'Proopiomelanocortin. Cells cut this larger protein into smaller molecules, including α-MSH.',
+    href: '/chapters/the-signal/#what-a-tan-is', context: '01 · What a tan is',
+  },
+  {
+    id: 'scenesse', title: 'Scenesse',
+    definition: 'The brand name of the approved implant containing afamelanotide.',
+    href: '/melanotan-1-vs-afamelanotide/#approval', context: 'What did the FDA approve?',
+  },
+];
 ---
 <Base title="Glossary · melanotan-1" description="The pigment signal, the cells that respond to it and the names used for afamelanotide and its approved implant.">
-  <div class="page-head"><h1>Glossary</h1></div>
-  <div class="prose">
-    <dl class="methodology-list">
-      <dt id="epp">EPP</dt>
-      <dd>Erythropoietic protoporphyria. In this inherited disorder, exposure to visible light can cause severe pain.</dd>
-      <dt id="msh">MSH</dt>
-      <dd>Melanocyte-stimulating hormone. Several related hormones share this name.</dd>
-      <dt id="alpha-msh">α-MSH</dt>
-      <dd>Alpha-melanocyte-stimulating hormone. This chain of thirteen amino acids carries a signal to pigment cells.</dd>
-      <dt id="mc1r">MC1R</dt>
-      <dd>Melanocortin 1 receptor. On the surface of a melanocyte, it receives the signal from α-MSH.</dd>
-      <dt id="pomc">POMC</dt>
-      <dd>Proopiomelanocortin. Cells cut this larger protein into smaller molecules, including α-MSH.</dd>
-      <dt id="melanocyte">Melanocyte</dt>
-      <dd>A cell that makes melanin and passes packets of pigment to neighbouring cells in the skin.</dd>
-      <dt id="eumelanin">Eumelanin</dt>
-      <dd>The brown to black form of melanin. It absorbs ultraviolet light.</dd>
-      <dt id="pheomelanin">Pheomelanin</dt>
-      <dd>The yellow to red form of melanin. It offers less protection against ultraviolet light than eumelanin.</dd>
-      <dt id="afamelanotide">Afamelanotide</dt>
-      <dd>The generic name for the synthetic analogue of α-MSH first known as melanotan-1.</dd>
-      <dt id="scenesse">Scenesse</dt>
-      <dd>The brand name of the approved implant containing afamelanotide.</dd>
+  <Guide label={`Reader’s guide · ${terms.length} terms`} indexTitle="Find a term" links={terms}>
+    <Fragment slot="title">Glossary</Fragment>
+    <Fragment slot="deck">The pigment signal, the cells that receive it and the names behind the medicine.</Fragment>
+    <dl class="guide-terms">
+      {terms.map(term => (
+        <div>
+          <dt id={term.id} tabindex="-1">{term.title}</dt>
+          <dd>
+            {term.definition}
+            <div class="guide-context">
+              <a href={term.href}>{term.context} →</a>
+              <a href="#guide-index">Index ↑</a>
+            </div>
+          </dd>
+        </div>
+      ))}
     </dl>
-    <nav class="index-links" aria-label="Peptide names and structure">
+    <nav class="guide-reading" aria-label="Further reading and sources">
+      <h2>Further reading</h2>
       <a href="/melanotan-1-vs-afamelanotide/">Melanotan-1, NDP-MSH and Scenesse</a>
       <a href="/atlas/#identifiers">Afamelanotide and its acetate</a>
+      <a href="/chapters/the-signal/#sources">Sources on pigmentation</a>
+      <a href="/chapters/approval/#sources">Sources on EPP and approval</a>
     </nav>
-    <p><a href="/chapters/the-signal/#sources">Sources on pigmentation</a> · <a href="/chapters/approval/#sources">Sources on EPP and approval</a></p>
-  </div>
+  </Guide>
 </Base>
