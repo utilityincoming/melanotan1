@@ -2,7 +2,7 @@
 import Insight from '../layouts/Insight.astro';
 import PricePlate from '../components/PricePlate.astro';
 import Cite from '../components/Cite.astro';
-import { costStudy, dosageGuide } from '../data/insights.ts';
+import { analysisStudy, costStudy, dosageGuide } from '../data/insights.ts';
 
 Astro.locals.citations = costStudy.sources;
 ---
@@ -50,7 +50,7 @@ Astro.locals.citations = costStudy.sources;
   <p>NICE also asked what patients gained for the money. The committee acknowledged how difficult it was to capture the benefits of time outdoors in its economic analysis. Even its more optimistic estimates fell outside the range it normally accepted for highly specialized treatments.<Cite id="nice-hst27-2023" /></p>
 
   <h2 id="development">Can development costs explain the difference?</h2>
-  <p>Consider the work behind one batch. A laboratory tests samples. The FDA’s manufacturing standards also cover the materials that go into the batch, the controls on production and the investigation of unexpected results. A certificate for one sample can’t document all that work.<Cite id="fda-cgmp-facts" /></p>
+  <p>Consider the work behind one batch. A laboratory tests samples. The FDA’s manufacturing standards also cover the materials that go into the batch, the controls on production and the investigation of unexpected results. A <a href={analysisStudy.path + '#lab-report'}>certificate of analysis for one sample</a> can’t document all that work.<Cite id="fda-cgmp-facts" /></p>
 
   <p>Then there’s the cost of studying a treatment for a rare disease. If a development program costs the same amount and reaches fewer people, the cost per person rises. For Scenesse, the public record gives us a chronology but no complete ledger.</p>
 

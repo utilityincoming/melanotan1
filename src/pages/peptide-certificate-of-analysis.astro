@@ -1,0 +1,82 @@
+---
+import Insight from '../layouts/Insight.astro';
+import AnalysisPlate from '../components/AnalysisPlate.astro';
+import AnalysisReport from '../components/AnalysisReport.astro';
+import Cite from '../components/Cite.astro';
+import { analysisStudy, costStudy, dosageGuide } from '../data/insights.ts';
+
+Astro.locals.citations = analysisStudy.sources;
+---
+<Insight guide={analysisStudy}>
+  <AnalysisPlate slot="art" />
+  <p>Imagine a powder labeled “Melanotan 1.” Its laboratory report shows <strong>99% peak area</strong> and <strong>84% peptide by weight</strong>. Where did the other fifteen percentage points go?</p>
+  <p>Nowhere. The two numbers divide by different totals. One describes what an instrument detected. The other describes what the powder weighed. Both results can be accurate for the same sample.<Cite id="mccarthy-2023" /></p>
+  <nav class="index-links" aria-label="In this article">
+    <a href="#lab-report">Interactive report</a>
+    <a href="#peak">Reading a peak</a>
+    <a href="#mass">What weighs 16 mg?</a>
+    <a href="#limits">Limits of a certificate</a>
+  </nav>
+
+  <h2 id="certificate">What does the laboratory stand behind?</h2>
+  <p>A certificate of analysis (COA) records the results of particular tests on material from an identified batch. For active pharmaceutical ingredients, the FDA’s Q7 guidance calls for the material’s name, batch number, release date, tests, acceptance limits and results. The limit tells you what the material had to meet. The result tells you what the lab found.<Cite id="fda-q7-2016" /></p>
+  <p>In the fictional excerpt below, start with peak area, then select peptide content. Watch what changes when the total switches from detector response to powder mass.</p>
+  <AnalysisReport />
+
+  <h2 id="peak">What counts toward the 99%?</h2>
+  <p>High-performance liquid chromatography (HPLC) separates components of a sample as they pass through a column. A detector records a signal over time. The resulting trace is a chromatogram. For an area percentage, the lab compares the area under one peak with the combined area of the peaks it counted.<Cite id="mccarthy-2023 hoofnagle-2016" /></p>
+  <p>In our example, the largest peak accounts for 99% of that total. If two substances reach the detector together, their signals can overlap. And a substance that gives no signal contributes nothing to the total even if it adds weight to the powder.<Cite id="hoofnagle-2016 mccarthy-2023" /></p>
+  <p class="insight-takeaway">A useful question to ask whenever you see “99% pure” is “99% of what?”</p>
+
+  <h2 id="mass">How can 16 mg and 18 mg both be right?</h2>
+  <p>Section 11 of the US Scenesse label gives a real example of the importance of naming what was weighed. Each implant contains <strong>16 mg of afamelanotide</strong>. The label also expresses that amount as <strong>18 mg of afamelanotide acetate</strong>.<Cite id="fda-label-2024" /></p>
+  <p>The acetate is a counterion, a charged partner that contributes to the mass of the salt. Both numbers describe the same active ingredient on different bases. The difference is no evidence of contamination. The label lists the polymer that forms the rod separately.<Cite id="fda-label-2024 mccarthy-2023" /></p>
+  <p>Now return to the fictional report. Even if the lab measured 84% peptide by weight, we still lack the total weight of powder in the container. A percentage alone cannot tell us the amount of peptide in a vial.</p>
+
+  <h2 id="limits">How far does a certificate travel?</h2>
+  <p>Imagine that the report is genuine and every number on it is correct. A reader looking at an online listing still has to ask whether the lab tested material from the same batch as the vial in hand. A copied certificate cannot establish that connection by itself.<Cite id="fda-q7-2016 tga-melanotan-2025" /></p>
+  <p>That distinction matters even when reading a published paper. In 2015, Torben Breindahl and colleagues reported on material bought from three online shops. They investigated identity, content and purity separately. The peptide in that study was <a href="/chapters/two-melanotans/">Melanotan II</a>. The authors’ measurements belong to those samples and cannot tell us what is in a vial labeled Melanotan I today.<Cite id="breindahl-2015" /></p>
+  <details class="margin-note">
+    <summary>
+      <svg viewBox="0 0 64 48" width="64" height="48" aria-hidden="true" focusable="false">
+        <circle cx="22" cy="24" r="17" fill="var(--sun)" />
+        <circle cx="42" cy="24" r="17" fill="var(--night)" stroke="var(--paper)" stroke-width="1.25" />
+        <path d="M32 10.25a17 17 0 0 1 0 27.5 17 17 0 0 1 0-27.5Z" fill="var(--paper)" />
+      </svg>
+      <span><small>Marginalia · Melanotan II</small>Can a machine measure desire?</span>
+    </summary>
+    <div id="desire">
+      <p>For six hours, a monitor recorded penile rigidity in a small Melanotan II study. To learn what the men felt, the researchers still had to ask.<Cite id="wessells-2000" /></p>
+      <dl>
+        <dt>What the monitor recorded</dt>
+        <dd>Without sexual stimulation, 17 of 20 men with erectile dysfunction had an erection after receiving Melanotan II.<Cite id="wessells-2000" /></dd>
+        <dt>What the men reported</dt>
+        <dd>On questionnaires, the men reported increased sexual desire on 13 of 19 occasions after Melanotan II and 4 of 21 after placebo. Nausea and yawning were common with Melanotan II.<Cite id="wessells-2000" /></dd>
+      </dl>
+      <p>The first fraction counts men. The other two count study occasions. We can’t read desire from a physical response or carry either finding over to Melanotan I.</p>
+      <a href="/chapters/two-melanotans/#the-second-road-desire">Follow the second road in Chapter 4 →</a>
+    </div>
+  </details>
+
+  <p>A certificate for a powder also can’t establish how a finished implant releases its drug. The <a href={dosageGuide.path + '#implant-evidence'}>implant studies</a> followed the product over time. The <a href={costStudy.path + '#same-name'}>price comparison</a> shows what goes wrong when a shared name stands in for that evidence.<Cite id="fda-orange-preface fda-label-2024" /></p>
+</Insight>
+
+<style>
+  .insight .margin-note { margin-block: 2rem; border: 1px solid var(--rule); background: var(--unit); }
+  .insight .margin-note summary {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+    gap: clamp(.5rem, 2vw, 1rem); padding: 1rem;
+    background: var(--night); color: var(--paper);
+    font: italic 425 clamp(1.05rem, 2.5vw, 1.3rem)/1.3 var(--body);
+  }
+  .margin-note summary::-webkit-details-marker { display: none; }
+  .margin-note summary:focus-visible { outline: 2px solid var(--paper); outline-offset: -5px; }
+  .margin-note summary::after { content: "+"; font: 400 1.5rem/1 var(--display); color: var(--sun); }
+  .margin-note[open] summary::after { content: "−"; }
+  .margin-note svg { width: clamp(2rem, 8vw, 3.5rem); height: auto; }
+  .margin-note small { display: block; margin-bottom: .35rem; color: #ff9775; font: 600 .72rem/1.4 var(--display); letter-spacing: .08em; text-transform: uppercase; }
+  .margin-note > div { padding: clamp(1rem, 3vw, 1.5rem); scroll-margin-top: 8rem; }
+  .margin-note dl { margin: 1.2rem 0; padding-left: 1rem; border-left: 2px solid var(--sun); }
+  .margin-note dt, .margin-note div > a { color: var(--violet); font: 620 .93rem/1.4 var(--display); }
+  .margin-note dd { margin: .25rem 0 1rem; }
+</style>

@@ -4,12 +4,20 @@ import { clinicalSources } from '../data/clinical-evidence.ts';
 import { getReference } from '../data/references.ts';
 import { citationMetadata } from '../lib/provenance.ts';
 import Base from '../layouts/Base.astro';
+import AnalysisPlate from '../components/AnalysisPlate.astro';
 import PricePlate from '../components/PricePlate.astro';
 import PigmentPlate from '../components/PigmentPlate.astro';
 import VialPlate from '../components/VialPlate.astro';
 import { site } from '../config.ts';
-import { costStudy, dosageGuide, insights } from '../data/insights.ts';
+import { analysisStudy, costStudy, dosageGuide, insights, pigmentStudy } from '../data/insights.ts';
 import { longDate } from '../lib/chapters.ts';
+
+const plates = new Map([
+  [analysisStudy.path, AnalysisPlate],
+  [costStudy.path, PricePlate],
+  [pigmentStudy.path, PigmentPlate],
+  [dosageGuide.path, VialPlate],
+]);
 
 const description = 'Compare afamelanotide studies from early pigmentation research to FDA approval. Explore the Scenesse implant, trial outcomes and Melanotan 1 vial claims.';
 const jsonLd = {
@@ -27,21 +35,26 @@ const jsonLd = {
       <p>Questions from the <a href="/#chapters">nine chapters</a>, answered from the papers and product labels.</p>
       <nav class="index-links" aria-label="Explore Insights">
         <a href="#clinical-evidence">Compare clinical evidence</a>
+        <a href={analysisStudy.path + '#lab-report'}>Read a lab report</a>
         <a href={dosageGuide.path + '#questions'}>Dosage FAQ</a>
         <a href="/references/">Reference library</a>
       </nav>
     </header>
-    {insights.map((item) => (
-      <article class="insight-feature">
-        {item === costStudy ? <PricePlate /> : item === dosageGuide ? <VialPlate /> : <PigmentPlate />}
-        <div>
-          <p class="insight-meta"><time datetime={item.published}>{longDate(new Date(item.published))}</time> · {item.sources.length} sources</p>
-          <h2><a href={item.path}>{item.title}</a></h2>
-          <p>{item.excerpt}</p>
-          <a class="insight-meta" href={item.path + '#' + item.jump.id}>{item.jump.label} →</a>
-        </div>
-      </article>
-    ))}
+    {insights.map((item) => {
+      const Plate = plates.get(item.path);
+      if (!Plate) throw new Error('Missing Insights illustration for ' + item.path);
+      return (
+        <article class="insight-feature">
+          <Plate />
+          <div>
+            <p class="insight-meta"><time datetime={item.published}>{longDate(new Date(item.published))}</time> · {item.sources.length} sources</p>
+            <h2><a href={item.path}>{item.title}</a></h2>
+            <p>{item.excerpt}</p>
+            <a class="insight-meta" href={item.path + '#' + item.jump.id}>{item.jump.label} →</a>
+          </div>
+        </article>
+      );
+    })}
     <ClinicalEvidence />
   </section>
 </Base>

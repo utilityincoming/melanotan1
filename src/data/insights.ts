@@ -49,5 +49,20 @@ export const costStudy = {
   ],
 };
 
-export const insights = [costStudy, pigmentStudy, dosageGuide];
+export const analysisStudy = {
+  path: '/peptide-certificate-of-analysis/',
+  title: '99% Pure: What a Peptide Certificate of Analysis Actually Proves',
+  seoTitle: '99% Pure? How to Read a Peptide Certificate of Analysis',
+  description: 'Explore a fictional Melanotan 1 lab report. See what HPLC peak area, identity, peptide content and sterility can tell you about a sample.',
+  excerpt: 'One sample. Two results. How can a lab report say 99% on one line and 84% on another?',
+  jump: { id: 'lab-report', label: 'Explore the fictional report' },
+  published: '2026-12-29',
+  lastChecked: '2026-12-29',
+  sources: [
+    'mccarthy-2023', 'fda-q7-2016', 'hoofnagle-2016', 'fda-sterility-controls',
+    'fda-orange-preface', 'fda-label-2024', 'tga-melanotan-2025', 'breindahl-2015', 'wessells-2000',
+  ],
+};
+
+export const insights = [analysisStudy, costStudy, pigmentStudy, dosageGuide];
 export type Insight = (typeof insights)[number];
