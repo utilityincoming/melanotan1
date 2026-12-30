@@ -3,6 +3,7 @@ import PeptideComparison from '../components/PeptideComparison.astro';
 import ReceptorExplorer from '../components/ReceptorExplorer.astro';
 import CalciumExplorer from '../components/CalciumExplorer.astro';
 import StructureExplorer from '../components/StructureExplorer.astro';
+import ResidueExplorer from '../components/ResidueExplorer.astro';
 import GlassStrand from '../components/GlassStrand.astro';
 import Base from '../layouts/Base.astro';
 import SequenceFigure from '../components/SequenceFigure.astro';
@@ -26,32 +27,35 @@ const sequenceChapter = chapters.find((c) => c.id === 'two-substitutions');
 const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes(c.id));
 ---
 <Base jsonLd={jsonLd} title="Molecular atlas · melanotan-1" description="An illustrated reference to the afamelanotide sequence, its two substitutions and the light biology of erythropoietic protoporphyria.">
-  <div class="atlas">
-    <header class="atlas-head">
-      <div class="atlas-intro">
-        <div>
-          <h1>Molecular atlas</h1>
-          <p>Thirteen residues, two substitutions. A visual reference to the molecule and the distinct ways in which skin responds to light.</p>
-        </div>
-        <GlassStrand />
+  <header class="atlas-cover">
+    <div class="atlas-intro">
+      <div class="atlas-title">
+        <p class="eyebrow">Afamelanotide</p>
+        <h1>Molecular <em>atlas</em></h1>
+        <p class="atlas-deck">Thirteen residues. Two substitutions.</p>
       </div>
-      <nav class="index-links" aria-label="Atlas plates">
-        <a href="#sequence-comparison">Sequence</a>
-        <a href="#substitution-detail">Substitutions</a>
-        <a href="#compare-peptides">Compare peptides</a>
-        <a href="#structures">Structures</a>
-        <a href="#calcium">Calcium</a>
-        <a href="#receptor-activity">Receptor activity</a>
-        <a href="#light-mechanisms">Light biology</a>
-        <a href="#identifiers">Identifiers</a>
-        <a href="/references/#evidence">Evidence explorer</a>
-        <a href="#sources">Sources</a>
-      </nav>
-    </header>
+      <div class="atlas-art"><GlassStrand /></div>
+    </div>
+  </header>
+  <div class="atlas">
+    <ResidueExplorer />
+    <nav class="index-links" aria-label="Atlas plates">
+      <a href="#sequence-comparison">Sequence</a>
+      <a href="#substitution-detail">Substitutions</a>
+      <a href="#compare-peptides">Compare peptides</a>
+      <a href="#structures">Structures</a>
+      <a href="#calcium">Calcium</a>
+      <a href="#receptor-activity">Receptor activity</a>
+      <a href="#light-mechanisms">Light biology</a>
+      <a href="#identifiers">Identifiers</a>
+      <a href="/references/#evidence">Evidence explorer</a>
+      <a href="#atlas-story">Chapters</a>
+      <a href="#sources">Sources</a>
+    </nav>
     <section aria-labelledby="atlas-molecule" class="atlas-section">
       <div class="atlas-section-head">
         <h2 id="atlas-molecule">Molecular identity</h2>
-        {sequenceChapter && <a href={chapterPath(sequenceChapter)}>Read: {sequenceChapter.data.title}</a>}
+        {sequenceChapter && <a href={chapterPath(sequenceChapter)}>{sequenceChapter.data.title} →</a>}
       </div>
       <div class="atlas-molecular-grid">
         <SequenceFigure plateNumber="A.1" />
@@ -81,6 +85,23 @@ const lightChapters = chapters.filter((c) => ['the-signal', 'approval'].includes
         <div><h3>Afamelanotide acetate</h3><dl><dt>UNII</dt><dd>1XCC161YKC<Cite id="fda-unii-afamelanotide-acetate" /></dd></dl><p>The acetate record describes a distinct substance form. The identifiers establish identity only; they do not imply approval, equivalence or product quality.</p></div>
       </div>
     </section>
+    <nav class="atlas-story" aria-labelledby="atlas-story">
+      <div class="atlas-section-head">
+        <h2 id="atlas-story">The story behind the molecule</h2>
+        <a href="/timeline/">Explore the timeline →</a>
+      </div>
+      <ol>
+        {chapters.map(c => (
+          <li>
+            <a href={chapterPath(c)}>
+              <img src={`/art/${c.id}.webp`} alt="" loading="lazy" width="360" height="160" />
+              <span>{String(c.data.number).padStart(2, '0')}</span>
+              {c.data.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
     <section class="sources atlas-sources" aria-labelledby="sources">
       <div class="source-heading"><h2 id="sources">Sources</h2><a href="/references/">Reference index</a></div>
       <ol>{sources.map((r) => <ReferenceItem reference={r} showType />)}</ol>
