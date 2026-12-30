@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import daylight from '../assets/daylight.webp';
+import { storyParts } from '../lib/story.ts';
 import Base from '../layouts/Base.astro';
 import { site } from '../config.ts';
 import { alphaMsh, afamelanotide } from '../data/sequences.ts';
@@ -10,14 +11,7 @@ const chapters = await allChapters();
 const visible = new Set((await visibleChapters()).map(c => c.id));
 const published = chapters.filter(c => c.data.status === 'published');
 const pad = (number: number) => String(number).padStart(2, '0');
-const parts = [
-  { id: 'discovery', title: 'The discovery', start: 1, question: 'What can a tadpole tell us about human skin?' },
-  { id: 'turning-point', title: 'A change of course', start: 4, question: 'Who might need a drug that darkens the skin?' },
-  { id: 'approval', title: 'Approval and after', start: 7, question: 'What did the trials prove, and where does the evidence end?' },
-].map((part, i, all) => ({
-  ...part,
-  entries: chapters.filter(c => c.data.number >= part.start && c.data.number < (all[i + 1]?.start ?? Infinity)),
-})).filter(part => part.entries.length);
+const parts = storyParts(chapters);
 const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residue !== afamelanotide[i] }));
 ---
 

@@ -215,6 +215,20 @@ try {
         assert.equal(await markers.count(), 9);
         assert.equal(await page.locator('.chapter-track .current').count(), 1);
         assert.ok(await markers.nth(chapter - 1).evaluate(el => el.classList.contains('current')));
+        assert.equal(await page.locator('.chapter-track .earlier').count(), chapter - 1);
+        const mapToggle = page.locator('.story-map summary');
+        await mapToggle.press('Enter');
+        assert.equal(await page.locator('.story-map a:visible').count(), 8);
+        assert.equal(await page.locator('.story-map [aria-current="page"]').count(), 1);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await mapToggle.press('Enter');
+        assert.equal(await page.locator('.story-map a:visible').count(), 0);
+        assert.ok(await page.locator('.companion').isVisible());
+        if (chapter === chapterPaths.length) {
+          const scene = page.locator('.last-light img');
+          await scene.scrollIntoViewIfNeeded();
+          await scene.evaluate(img => img.decode());
+        } else assert.ok(await page.locator('.turn-deck').isVisible());
         assert.ok(await page.locator('.chapter-deck').isVisible());
         assert.equal(await page.locator('.neighbors .next-cover').getAttribute('href'),
           chapterPaths[chapter] ?? '/#chapters');
