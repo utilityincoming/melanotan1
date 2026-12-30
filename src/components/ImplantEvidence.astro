@@ -1,0 +1,102 @@
+---
+import Cite from './Cite.astro';
+
+interface Props {
+  initial?: 'release' | 'plasma' | 'skin' | 'epp';
+}
+
+const { initial = 'release' } = Astro.props;
+const views = [
+  ['release', 'Release'],
+  ['plasma', 'Blood'],
+  ['skin', 'Skin'],
+  ['epp', 'EPP'],
+] as const;
+const maximumHours = 80;
+const medians = [
+  { group: 'Scenesse', hours: 64.1 },
+  { group: 'Placebo', hours: 40.5 },
+];
+---
+<fieldset id="implant-evidence" class="implant-evidence">
+  <legend>What did researchers measure?</legend>
+  <div class="measure-picker">
+    {views.map(([id, label]) => (
+      <>
+        <input class="visually-hidden" type="radio" name="implant-measure" id={'measure-' + id}
+          value={id} checked={initial === id} aria-controls={'result-' + id} />
+        <label for={'measure-' + id}>{label}</label>
+      </>
+    ))}
+
+    <div class="measure-result" id="result-release">
+      <div class="measure-art">
+        <span>Implant · European product information</span>
+        <strong>Over 90% by day 5</strong>
+        <svg width="480" height="64" viewBox="0 0 480 64" aria-hidden="true">
+          <path d="M0 32H480" stroke="currentColor" />
+          {Array.from({ length: 61 }, (_, day) => (
+            <path d={`M${day * 8} 32v${day % 10 === 0 ? 21 : 7}`} stroke="currentColor" />
+          ))}
+          <circle cx="40" cy="32" r="11" fill="var(--sun)" />
+          <path d="M400 32H480" stroke="var(--sun)" stroke-width="10" />
+        </svg>
+        <div class="measure-key"><span>Day 5 · Over 90% released</span><span>Days 50–60 · Rod absorbed</span></div>
+      </div>
+      <p>Most of the afamelanotide leaves the rod in the first 48 hours. By day five, more than 90% has left. The body takes about 50 to 60 days to absorb the rod itself.<Cite id="ema-product-information" /></p>
+      <p class="measure-note">Each tick marks a day. The dot marks the release milestone and the band marks the absorption window.</p>
+    </div>
+
+    <div class="measure-result" id="result-plasma">
+      <div class="measure-art">
+        <span>Single implant · 12 healthy adults</span>
+        <strong>9 of 12 at 96 hours</strong>
+        <svg width="480" height="64" viewBox="0 0 480 64" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <circle cx={20 + 40 * i} cy="32" r="14" fill={i < 9 ? 'var(--sun)' : 'none'}
+              stroke={i < 9 ? 'var(--sun)' : 'currentColor'} stroke-width="2" />
+          ))}
+        </svg>
+        <span>One circle per participant</span>
+      </div>
+      <p>The median time to peak blood concentration was 36 hours. For nine participants, researchers last detected afamelanotide in plasma at 96 hours. Blood levels varied considerably between people.<Cite id="fda-label-2024" /></p>
+      <p class="measure-note">The filled circles mark those nine participants. A last measurable sample cannot tell us exactly when the drug disappeared.</p>
+    </div>
+
+    <div class="measure-result" id="result-skin">
+      <div class="measure-art">
+        <span>1991 injection study · 28 men</span>
+        <strong>1 to 3 weeks later</strong>
+        <svg width="480" height="64" viewBox="0 0 480 64" aria-hidden="true">
+          <path d="M9 32H471" stroke="currentColor" />
+          <path d="M75 32H207" stroke="var(--sun)" stroke-width="10" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <circle cx={9 + 66 * i} cy="32" r="8" fill={i >= 1 && i <= 3 ? 'var(--sun)' : 'currentColor'} />
+          ))}
+        </svg>
+        <div class="measure-key"><span>Treatment ended</span><span>Week 7</span></div>
+      </div>
+      <p>Levine’s team compared the study peptide with saline. They measured skin color for seven weeks after treatment. The largest changes in the peptide group came one to three weeks after treatment ended.<Cite id="levine-1991" /></p>
+      <p class="measure-note">The highlighted weeks describe an early injection study. The researchers measured pigmentation, so the result cannot predict how long an implant relieves EPP symptoms.</p>
+    </div>
+
+    <div class="measure-result" id="result-epp">
+      <div class="measure-art">
+        <span>US implant trial · FDA label · CUV039</span>
+        <strong>180 days of diaries</strong>
+        {medians.map(({ group, hours }) => (
+          <div class="measure-row">
+            <div class="measure-key"><span>{group}</span><span>{hours} hours</span></div>
+            <svg width="480" height="12" viewBox="0 0 480 12" aria-hidden="true">
+              <rect width="480" height="12" fill="currentColor" opacity=".22" />
+              <rect width={480 * hours / maximumHours} height="12" fill={group === 'Scenesse' ? 'var(--sun)' : 'currentColor'} />
+            </svg>
+          </div>
+        ))}
+        <span>Median totals · Both bars run from 0 to {maximumHours} hours</span>
+      </div>
+      <p>Adults with EPP recorded their time in direct sunlight between 10 a.m. and 6 p.m. Researchers added up the hours on days without phototoxic pain for each person, then compared the middle value in each group.<Cite id="fda-label-2024" /></p>
+      <p class="measure-note">These totals cover six months. They cannot tell an individual how long it is safe to stay in sunlight. <a href="/chapters/approval/#epp-trial-comparison">Compare the journal and FDA figures</a>.</p>
+    </div>
+  </div>
+</fieldset>
