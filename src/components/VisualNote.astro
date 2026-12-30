@@ -1,0 +1,80 @@
+---
+import Cite from './Cite.astro';
+import StudyArt from './StudyArt.astro';
+import { visualNote, type Topic } from '../data/visualNotes.ts';
+
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const { title, views, atlas } = visualNote(topic);
+---
+<fieldset class="visual-note" id="visual-note">
+  <legend>{title}</legend>
+  <div class="note-switch">
+    {views.map(({ label, text, sources }, i) => (
+      <Fragment>
+        <input type="radio" name="illustration" class="visually-hidden" id={`view-${i}`}
+          checked={i === 0} aria-describedby={`reading-${i}`} />
+        <label for={`view-${i}`}>{label}</label>
+        <figure class="note-view">
+          <StudyArt topic={topic} second={i === 1} />
+          <figcaption><span id={`reading-${i}`}>{text}</span> <Cite id={sources} /></figcaption>
+        </figure>
+      </Fragment>
+    ))}
+  </div>
+  {atlas && <a class="note-atlas" href={'/atlas/#' + atlas.fragment}>{atlas.label} →</a>}
+</fieldset>
+
+<style>
+  .visual-note {
+    margin: 2.3rem 0;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    font: 440 .9rem/1.5 var(--display);
+    break-inside: avoid;
+  }
+  .visual-note legend {
+    padding: 0;
+    width: 100%;
+    font: 460 clamp(1.3rem, 3vw, 1.8rem)/1.2 var(--body);
+    letter-spacing: -.038em;
+    margin-bottom: 1rem;
+    text-wrap: balance;
+  }
+  .note-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: relative;
+  }
+  .note-switch label {
+    display: grid;
+    align-content: center;
+    text-align: center;
+    padding: .7rem .4rem;
+    cursor: pointer;
+    background: var(--unit);
+    border-top: 3px solid var(--rule);
+    font-weight: 580;
+  }
+  input:checked + label {
+    background: var(--night);
+    border-color: var(--sun);
+    color: var(--paper);
+  }
+  input:focus-visible + label { outline: 3px solid currentColor; outline-offset: -6px; }
+  .note-view { margin: 0; grid-column: 1 / -1; grid-row: 2; }
+  input:not(:checked) + label + figure { display: none; }
+  figcaption { padding: 1rem; background: var(--unit); border-bottom: 1px solid var(--rule); }
+  .note-atlas { display: inline-block; padding: .7rem 0; font-weight: 550; }
+  @media (forced-colors: active) {
+    input:checked + label { border-color: Highlight; text-decoration: underline; }
+  }
+  @media print {
+    .visual-note { break-inside: auto; }
+    .note-switch, input:not(:checked) + label + figure { display: block; }
+    .note-switch label { break-after: avoid; }
+    figure { break-inside: avoid; }
+    .note-atlas { display: none; }
+  }
+</style>

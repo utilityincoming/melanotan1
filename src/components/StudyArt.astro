@@ -1,0 +1,182 @@
+---
+import { afamelanotide, alphaMsh, melanotanII } from '../data/sequences.ts';
+import type { Topic } from '../data/visualNotes.ts';
+
+interface Props { topic: Topic; second: boolean }
+const { topic, second } = Astro.props;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const key = second ? 'b' : 'a';
+const paint = (id: string) => `url(#study-${key}-${id})`;
+const sun = paint('sun');
+const pearl = paint('pearl');
+const orange = '#ff632d';
+const paper = '#f9f6ef';
+const black = '#0c0b0b';
+const selected = second ? 6 : 3;
+const loop = topic === 'shape' && second;
+const chain = loop ? melanotanII : afamelanotide;
+// The six residues from Asp to Lys form a ring. Nle is outside it.
+const points = chain.map((code, i) => {
+  if (loop) {
+    const angle = Math.PI + (i - 1) * Math.PI / 3;
+    return { code, x: i ? 318 + 102 * Math.cos(angle) : 118, y: 124 + 95 * Math.sin(angle) };
+  }
+  return { code, x: 42 + 38 * i, y: 126 + 36 * Math.sin(i * Math.PI / 6) };
+});
+const group = topic === 'trial' ? 28 : second ? 55 : 4;
+const cols = group === 28 ? 7 : group === 55 ? 11 : 2;
+const months = second ? 6 : 9;
+---
+{/* Captions provide the text equivalent. All illustrations are schematic. */}
+<svg viewBox="0 0 540 244" width="540" height="244" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={`study-${key}-sun`} cx=".36" cy=".24" r=".83">
+      <stop stop-color="#ffb373" /><stop offset=".44" stop-color={orange} /><stop offset="1" stop-color="#d6380b" />
+    </radialGradient>
+    <radialGradient id={`study-${key}-pearl`} cx=".31" cy=".22" r=".83">
+      <stop stop-color="#fff" /><stop offset=".58" stop-color="#c4c2bd" /><stop offset="1" stop-color="#716b64" />
+    </radialGradient>
+    <linearGradient id={`study-${key}-light`} x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#ffb987" stop-opacity=".7" /><stop offset="1" stop-color="#ff6024" stop-opacity=".06" />
+    </linearGradient>
+  </defs>
+  <rect width="540" height="244" fill={black} />
+  <g stroke={paper} opacity=".21" fill="none">
+    <path d="M20 122H520M270 15V229" />
+    <circle cx="270" cy="122" r="103" stroke-dasharray="2 6" />
+  </g>
+
+  {topic === 'pigment' && (
+    <g>
+      <circle cx="270" cy="122" r="77" fill={sun} />
+      {range(12).map(i => (
+        <g transform={`rotate(${30 * i} 270 122)`}>
+          <path d="M245 85Q276 55 260 20Q282 36 286 86Z" fill={sun} />
+          {range(second ? 5 : 3).map(j => (
+            <circle cx={269 + 5 * Math.sin(i + j)} cy={second ? 48 + j * 14 : 40 + j * 24} r="4" fill={black} />
+          ))}
+        </g>
+      ))}
+      <circle cx="270" cy="122" r="24" stroke={paper} stroke-width="2" fill={black} />
+      <path d="M30 78H115L188 117M510 166H425L352 127" fill="none" stroke={paper} />
+      <g fill={paper}><circle cx="30" cy="78" r="4" /><circle cx="510" cy="166" r="4" /></g>
+    </g>
+  )}
+
+  {((topic === 'trial' && !second) || topic === 'cohorts') && (
+    <g>
+      <text x="115" y="145" class="count">{group}</text>
+      <path d="M205 50V194" stroke={orange} />
+      {range(group).map(i => (
+        <circle cx={363 + (i % cols - (cols - 1) / 2) * (cols === 11 ? 24 : 34)}
+          cy={122 + (Math.floor(i / cols) - (group / cols - 1) / 2) * 34}
+          r={cols === 11 ? 8.5 : 12} fill={sun} />
+      ))}
+    </g>
+  )}
+  {topic === 'trial' && second && (
+    <g>
+      <circle cx="270" cy="122" r="96" fill={sun} />
+      {[126, 296].map((x, i) => (
+        <g transform={`translate(${x} 48)`}>
+          <rect width="118" height="148" fill={paper} />
+          <path d="M0 14L59 74L118 14M0 138L43 60M118 138L75 60" fill="none" stroke="#746f68" />
+          <circle cx="59" cy="74" r="26" fill={black} />
+          <text x="59" y="83">{i ? 'B' : 'A'}</text>
+        </g>
+      ))}
+    </g>
+  )}
+
+  {(topic === 'substitutions' || topic === 'shape') && (
+    <g>
+      <polyline points={points.map(p => p.x + ',' + p.y).join(' ')} stroke={paper} stroke-width="2" fill="none" />
+      {loop && <path d={`M${points[1]!.x} ${points[1]!.y}L${points[6]!.x} ${points[6]!.y}`}
+        stroke={orange} stroke-width="4" stroke-dasharray="6 5" />}
+      {points.map(({ code, x, y }, i) => (
+        <g transform={`translate(${x} ${y})`}>
+          <circle r={loop ? 16 : 13} fill={loop ? (i === 1 || i === 6 ? sun : pearl) : code !== alphaMsh[i] ? sun : pearl} />
+          {topic === 'substitutions' && i === selected && (
+            <g>
+              <circle r="19" fill="none" stroke={paper} stroke-width="2" />
+              <path d={`M0 -20V${62 - y}`} stroke={paper} />
+              <text y={48 - y}>{alphaMsh[i]} → {code}</text>
+            </g>
+          )}
+          {!loop && [3, 6].includes(i) && <text y="48">{i + 1}</text>}
+          {loop && i === 1 && <text y="48">{code}</text>}
+          {loop && i === 6 && <text x="-52" y="5">{code}</text>}
+        </g>
+      ))}
+    </g>
+  )}
+
+  {topic === 'window' && (
+    <g>
+      <circle cx="123" cy="82" r="55" fill={sun} />
+      <path d="M123 27L540 142V244H487L123 137Z" fill={paint('light')} />
+      {range(5).map(i => <path d={`M123 ${48 + i * 18}l392 111`} stroke={i === 2 ? '#80c5ff' : paper}
+        stroke-width={i === 2 ? 5 : 1} stroke-opacity={i === 2 ? 1 : .65} />)}
+      {second && (
+        <g>
+          <path d="M256 46L332 16V196L256 226Z" fill="#e7f4ff" fill-opacity=".14" stroke={paper} stroke-width="3" />
+          <path d="M294 31V211M256 136L332 106" stroke={paper} stroke-width="3" />
+        </g>
+      )}
+      <path d="M0 179Q90 144 196 212L366 244H0Z" fill={black} stroke={paper} />
+    </g>
+  )}
+
+  {topic === 'implant' && (
+    <g transform="rotate(-12 270 122)">
+      <rect x="87" y="85" width="366" height="74" rx="37" fill={paint('light')} stroke={paper}
+        stroke-width="2" stroke-dasharray={second ? '17 12 6 9' : 'none'} />
+      {range(12).map(i => (
+        <path d={`M${123 + i * 26} 86q-26 36 0 72`} stroke={paper} fill="none" stroke-dasharray={second ? '8 10' : 'none'} />
+      ))}
+      {range(18).map(i => (
+        <circle cx={112 + i * 18} cy={122 + (i % 2 ? -1 : 1) * (second ? 57 + i % 4 * 6 : i % 3 ? 15 : 57)}
+          fill={sun} r="7" />
+      ))}
+    </g>
+  )}
+
+  {topic === 'diary' && (
+    <g>
+      <circle cx="270" cy="116" r="78" fill={sun} />
+      <path d="M0 134H540V244H0Z" fill={black} />
+      <path d="M32 134H508" stroke={paper} />
+      {range(months).map(i => (
+        <g transform={`translate(${70 + i * 50} 158)`}>
+          <rect x="-18" width="36" height="8" fill={orange} />
+          <text y="50">{i + 1}</text>
+        </g>
+      ))}
+    </g>
+  )}
+
+  {topic === 'identity' && (
+    <g>
+      <circle cx="270" cy="122" r="94" fill={sun} />
+      {second ? (
+        <g transform="rotate(-9 270 122)">
+          <path d="M191 33H320L349 62V211H191Z" fill={paper} />
+          <path d="M320 33V62H349M213 82H313M213 103H305M213 124H285M213 145H310" stroke={black} stroke-width="4" fill="none" />
+          <circle cx="309" cy="172" r="24" fill={black} />
+          <circle cx="309" cy="172" r="17" stroke={orange} fill="none" />
+        </g>
+      ) : (
+        <g>
+          <path d="M22 170L518 74" stroke={paper} stroke-width="2" />
+          {afamelanotide.map((_, i) => <circle cx={42 + 38 * i} cy={166 - i * 7.35} r="14" fill={pearl} />)}
+        </g>
+      )}
+    </g>
+  )}
+</svg>
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  text { text-anchor: middle; fill: #f9f6ef; font: 570 26px var(--display); }
+  .count { font: 410 92px var(--body); letter-spacing: -.05em; }
+  @media (forced-colors: active) { svg { forced-color-adjust: none; } }
+</style>

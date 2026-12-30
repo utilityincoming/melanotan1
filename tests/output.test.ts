@@ -311,6 +311,29 @@ it('rejects repeated chapter metadata and verifies stable, chronological timelin
   }
 });
 
+it('gives each published chapter two illustrated views with chapter-local citations', () => {
+  for (const { slug, data } of chapters.filter(c => c.data.status === 'published')) {
+    const html = read('chapters/' + slug + '/index.html');
+    const notes = html.split('id="visual-note"');
+    assert.equal(notes.length, 2, slug);
+    const body = notes[1]!.split('</fieldset>')[0]!;
+    const figures = [...body.matchAll(/<figure\b[^>]*>([^]*?)<\/figure>/g)];
+    assert.equal(figures.length, 2, slug);
+    for (const [i, match] of figures.entries()) {
+      const view = match[1]!;
+      assert.ok(body.includes('aria-describedby="reading-' + i + '"'), slug);
+      assert.ok(view.includes('id="reading-' + i + '"'), slug);
+      assert.ok(view.includes('<svg') && view.includes('<figcaption'), slug);
+      const refs = [...view.matchAll(/href="#ref-([^"]+)"/g)];
+      assert.ok(refs.length, slug);
+      for (const [, id] of refs) assert.ok((data.sources as string[]).includes(id!), slug);
+    }
+    if (['two-substitutions', 'two-melanotans'].includes(slug)) {
+      assert.ok(body.includes('href="/atlas/#'), slug);
+    }
+  }
+});
+
 it('links chapter contents and navigates between published chapters, skipping drafts', () => {
   const published = chapters.filter((c) => c.data.status === 'published').sort((a, b) => Number(a.data.number) - Number(b.data.number));
   for (const [i, c] of published.entries()) {
