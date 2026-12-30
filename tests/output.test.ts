@@ -54,15 +54,26 @@ it('allows crawling and excludes only unpublished pages', () => {
   assert.equal(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, 13);
 });
 
-it('gives every page a title, a description, a social image and one h1', () => {
+it('gives every page one h1 and matching Open Graph and Twitter previews', () => {
+  const seen = new Set<string>();
   for (const f of pages) {
     const html = read(f);
     assert.match(html, /<title>[^<]+<\/title>/, f);
     assert.match(html, /<meta name="description" content="[^"]{1,160}"/, f);
     const slug = f.replaceAll('\\', '/').match(/^chapters\/([^/]+)\//)?.[1];
-    const image = slug ? 'og/' + slug + '.png' : 'social.png';
-    assert.ok(html.includes(`content="${site.url}/${image}"`), f);
+    const landing = f === 'index.html' || f === '404.html';
+    const image = landing ? 'social.png' : 'og/' + (slug ?? f.split('/')[0]) + '.png';
+    assert.ok(html.includes(`property="og:image" content="${site.url}/${image}"`), f);
+    assert.ok(html.includes(`name="twitter:image" content="${site.url}/${image}"`), f);
+    const alt = html.match(/property="og:image:alt" content="([^"]+)"/)?.[1];
+    assert.ok(alt && html.includes(`name="twitter:image:alt" content="${alt}"`), f);
+    if (!landing) assert.ok(!alt.includes('profile against a vermilion sun'), f);
     const card = readFileSync(join(dist, image));
+    if (f !== '404.html') {
+      const hash = createHash('sha256').update(card).digest('hex');
+      assert.ok(!seen.has(hash), 'Duplicate social image on ' + f);
+      seen.add(hash);
+    }
     assert.equal(card.readUInt32BE(16), 1200);
     assert.equal(card.readUInt32BE(20), 630);
     assert.equal(html.match(/<h1\b/g)?.length, 1, f);
@@ -71,6 +82,15 @@ it('gives every page a title, a description, a social image and one h1', () => {
       assert.ok(html.includes(`<link rel="canonical" href="${site.url}/${path}">`), f);
     }
   }
+});
+
+it('keeps the missing page out of search and offers direct routes back', () => {
+  const html = read('404.html');
+  assert.ok(html.includes('content="noindex"'));
+  assert.ok(!html.includes('rel="canonical"'));
+  const main = html.split('<main id="main">')[1]!.split('</main>')[0]!;
+  assert.ok(main.includes('href="/#chapters"'));
+  assert.ok(main.includes('href="/timeline/"'));
 });
 
 it('loads the stable external theme and names every table column', () => {
