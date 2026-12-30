@@ -7,7 +7,7 @@
       <stop stop-color="#ff4c10" stop-opacity=".47"/><stop offset="1" stop-color="#ff4c10" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <ellipse cx="540" cy="102" rx="510" ry="216" fill="url(#glow)"/>
+  <ellipse cx="540" cy="148" rx="510" ry="148" fill="url(#glow)"/>
   <g fill="none" stroke="#f9f6ef">
     <path d="M0 255Q540 -80 1080 255" opacity=".5" stroke-width="2" stroke-dasharray="2 8"/>
     <path d="M0 213H1080M540 0V300" opacity=".36"/>
