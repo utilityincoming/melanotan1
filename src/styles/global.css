@@ -1713,3 +1713,86 @@ p.insight-meta { color: var(--muted); margin: 0 0 1rem; }
   .insight-feature, .insight-index .insight-feature { grid-template-columns: minmax(0, 1fr); }
   .vial-plate { max-height: 13rem; background: var(--night); }
 }
+
+/* First Light evidence figure. Radios keep the four readings available without JS. */
+.implant-evidence {
+  min-inline-size: 0;
+  margin: 2rem 0;
+  padding: 0;
+  border: 0;
+  background: var(--unit);
+}
+.implant-evidence legend {
+  float: left;
+  width: 100%;
+  padding: 1rem;
+  border-top: 3px solid var(--sun);
+  font: 630 1.07rem/1.25 var(--display);
+}
+.measure-picker {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: relative;
+}
+.measure-picker label {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  min-height: 2.65rem;
+  padding: .45rem .1rem;
+  font: 580 .87rem/1.2 var(--display);
+  border-top: 1px solid var(--rule);
+  border-bottom: 4px solid transparent;
+}
+.measure-picker label:hover { text-decoration: underline; text-underline-offset: .2em; }
+.measure-picker input:checked + label {
+  background: var(--night);
+  color: var(--paper);
+  border-bottom-color: var(--sun);
+}
+.measure-picker input:focus-visible + label {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+.measure-result { grid-column: 1 / -1; min-width: 0; }
+.measure-art {
+  padding: clamp(.85rem, 3vw, 1.35rem);
+  background: var(--night);
+  color: var(--paper);
+  font: 500 .82rem/1.4 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.measure-art strong {
+  display: block;
+  font: 420 clamp(1.36rem, 4.5vw, 2.15rem)/1.2 var(--body);
+  margin: .55rem 0 .2rem;
+  letter-spacing: -.035em;
+}
+.measure-art svg { display: block; width: 100%; height: auto; margin: .45rem auto; }
+.measure-key { display: flex; justify-content: space-between; gap: .75rem; }
+.measure-key span:last-child { text-align: right; }
+.measure-row { margin: .85rem 0; }
+.measure-result p { margin: 1rem; font-size: .95rem; }
+.measure-result .measure-note {
+  border-top: 1px solid var(--rule);
+  padding-top: .8rem;
+  font: 440 .85rem/1.5 var(--display);
+  color: var(--muted);
+}
+@media screen {
+  .measure-picker input:checked ~ .measure-result { display: none; }
+  #measure-release:checked ~ #result-release,
+  #measure-plasma:checked ~ #result-plasma,
+  #measure-skin:checked ~ #result-skin,
+  #measure-epp:checked ~ #result-epp { display: block; }
+}
+@media (max-width: 24rem) {
+  .measure-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  .measure-picker { display: block; }
+  .measure-picker label { display: none; }
+  .measure-result { break-inside: avoid; }
+  .measure-art { color: black; background: white; --sun: #822400; }
+}

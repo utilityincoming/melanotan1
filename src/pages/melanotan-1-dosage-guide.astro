@@ -1,4 +1,5 @@
 ---
+import ImplantEvidence from '../components/ImplantEvidence.astro';
 import Base from '../layouts/Base.astro';
 import Cite from '../components/Cite.astro';
 import ReferenceItem from '../components/ReferenceItem.astro';
@@ -39,7 +40,7 @@ const jsonLd = {
 
       <nav class="index-links" aria-label="In this article">
         <a href="#vial">Inside the vial</a>
-        <a href="#release">Drug release</a>
+        <a href="#implant-evidence">Explore the evidence</a>
         <a href="#trials">Human studies</a>
         <a href="#math">Vial math</a>
         <a href="#risks">Risks</a>
@@ -57,8 +58,8 @@ const jsonLd = {
       <p>Now consider a vial of powder sold online as “Melanotan 1, 10 mg.” The name has a genuine history. Researchers used <a href="/melanotan-1-vs-afamelanotide/">Melanotan 1 for the peptide now called afamelanotide</a>. The number describes how much the seller claims is in the container. Neither identifies the contents of that particular vial or establishes that they are sterile.<Cite id="tga-melanotan-2025" /></p>
 
       <h2 id="release">What happens between appointments?</h2>
-      <p>Most of the drug leaves the implant in the first 48 hours. <strong>By day five, more than 90% has been released.</strong> The body takes roughly 50 to 60 days to absorb the rod itself.<Cite id="ema-product-information" /></p>
-      <p>The rod can still be there after most of the drug has left it. Dividing the amount in the implant by the days between visits misses that early release.</p>
+      <p>Dividing the amount of drug by the days between visits misses an important detail. Most of the drug leaves the rod early. Compare that release with what researchers measured in blood, in skin and in patients’ diaries.</p>
+      <ImplantEvidence />
       <p>The skin responds on its own timetable. Afamelanotide mimics a natural hormone called α-MSH. It binds predominantly to the melanocortin 1 receptor (MC1R), prompting pigment cells to produce more of the brown-black pigment eumelanin. That pigment can persist after the drug level in blood has fallen.<Cite id="fda-label-2024 ema-product-information" /> <a href="/chapters/the-implant/">Chapter 6 follows the development of the implant</a>.</p>
 
       <h2 id="trials">What did the human studies measure?</h2>

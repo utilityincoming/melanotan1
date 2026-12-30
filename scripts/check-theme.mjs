@@ -75,6 +75,27 @@ try {
       assert.equal(await page.locator('.masthead nav a:visible').count(), mobile ? 0 : 5);
       assert.equal(state.overflow, false);
       if (path === '/insights/') assert.ok(await page.locator('h2 a[href="' + guide + '"]').isVisible());
+      if ([guide, '/chapters/the-implant/', '/chapters/approval/'].includes(path)) {
+        const explorer = page.locator('#implant-evidence');
+        const initial = path === '/chapters/approval/' ? 'epp' : 'release';
+        const active = explorer.locator('.measure-result:visible');
+        assert.equal(await active.getAttribute('id'), 'result-' + initial);
+        for (const name of ['release', 'plasma', 'skin', 'epp']) {
+          await explorer.locator('label[for="measure-' + name + '"]').click();
+          assert.equal(await active.count(), 1);
+          assert.equal(await active.getAttribute('id'), 'result-' + name);
+          assert.ok(await active.locator('.cite a').first().isVisible());
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
+        await explorer.locator('#measure-epp').press('ArrowLeft');
+        assert.equal(await active.getAttribute('id'), 'result-skin');
+        await explorer.locator('label[for="measure-' + initial + '"]').click();
+        if (width === 1440) {
+          await page.emulateMedia({ media: 'print' });
+          assert.equal(await active.count(), 4);
+          await page.emulateMedia({ media: 'screen' });
+        }
+      }
       if (path === guide) {
         const question = page.locator('.insight summary').first();
         const answer = page.locator('.insight details p').first();
