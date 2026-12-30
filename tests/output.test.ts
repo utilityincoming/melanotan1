@@ -6,7 +6,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { it } from 'node:test';
 import { clinicalEvidence, clinicalSources } from '../src/data/clinical-evidence.ts';
-import { costStudy, dosageGuide, pigmentStudy } from '../src/data/insights.ts';
+import { analysisStudy, costStudy, dosageGuide, pigmentStudy } from '../src/data/insights.ts';
 import { site } from '../src/config.ts';
 import { afamelanotide, alphaMsh, melanotanII } from '../src/data/sequences.ts';
 import { readFrontmatter } from '../src/lib/guard.ts';
@@ -1085,4 +1085,44 @@ it('keeps the Scenesse billing example, citations and article links in agreement
   assert.deepEqual(amounts, ['$2,943.42', '× 16', total]);
   assert.match(html, /thought experiment/);
   assert.ok(html.includes('£13,209') && html.includes('excluding VAT'));
+});
+
+it('keeps the fictional COA distinct from sources and links each finding to its explanation', () => {
+  const { path, sources, title } = analysisStudy;
+  const html = read(path.slice(1) + 'index.html');
+  const schema = (page: string) => JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]!);
+  const article = schema(html);
+  assert.equal(article['@type'], 'Article');
+  assert.equal(article.headline, title);
+  assert.equal(article.url, site.url + path);
+  assert.equal(article.image, site.url + '/og' + path.slice(0, -1) + '.png');
+  assert.ok(schema(read('insights/index.html')).hasPart.some((item: { url: string }) => item.url === article.url));
+  assert.ok(read('resources.xml').includes('<loc>' + article.url + '</loc>'));
+  for (const from of ['/insights/', '/references/', dosageGuide.path, costStudy.path]) {
+    assert.ok(read(from.slice(1) + 'index.html').includes('href="' + path + '#lab-report"'), from);
+  }
+  const cited = [...new Set([...html.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
+  assert.deepEqual(cited, sources);
+  assert.deepEqual(article.citation.map((c: { '@id': string }) => c['@id']),
+    sources.map(id => site.url + '/references/#ref-' + id));
+  const refs = JSON.parse(read('references.json')).references as { id: string; referencedIn: { path: string }[] }[];
+  for (const id of sources) {
+    assert.ok(html.includes('id="ref-' + id + '"'));
+    assert.ok(refs.find(r => r.id === id)?.referencedIn.some(u => u.path === article.url + '#ref-' + id), id);
+  }
+  const report = html.split('class="lab-sheet"')[1]!.split('class="sheet-note"')[0]!;
+  assert.match(report, /Fictional sample/);
+  assert.match(html, /All results are invented/);
+  assert.equal((report.match(/type="radio"/g) ?? []).length, 5);
+  for (const key of ['area', 'content', 'identity', 'sterility', 'equivalence']) {
+    assert.ok(report.includes('aria-controls="read-' + key + '"'));
+    const panel = report.split('id="read-' + key + '"')[1]!.split('</section>')[0]!;
+    assert.match(panel, /href="#ref-/);
+    if (key === 'area' || key === 'content') {
+      const percent = key === 'area' ? 99 : 84;
+      const widths = [...panel.matchAll(/<rect\b[^>]*width="(\d+)"/g)].map(m => Number(m[1]));
+      assert.deepEqual(widths, [100, percent]);
+      assert.ok(panel.includes(percent + '%'));
+    }
+  }
 });

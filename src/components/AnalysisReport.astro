@@ -1,0 +1,129 @@
+---
+import Cite from './Cite.astro';
+
+// All values belong to a fictional sample. Each percentage has its own basis.
+const rows = [
+  { id: 'area', test: 'HPLC peak area', result: '99.0%' },
+  { id: 'content', test: 'Peptide content', result: '84.0% by mass' },
+  { id: 'identity', test: 'Identity', result: 'Mass consistent' },
+  { id: 'sterility', test: 'Sterility', result: 'Unreported' },
+  { id: 'equivalence', test: 'Equivalence', result: 'Outside scope' },
+];
+---
+<section class="lab-sheet" aria-labelledby="lab-report">
+  <div class="sheet-head">
+    <p>Fictional sample · Teaching example</p>
+    <h2 id="lab-report">Laboratory report</h2>
+    <p>Sample A · Powder labeled “Melanotan 1”</p>
+  </div>
+  <div class="lab-grid">
+    <fieldset>
+      <legend>Select a row to read the finding</legend>
+      {rows.map((row, i) => (
+        <label>
+          <input type="radio" name="finding" value={row.id} id={'select-' + row.id}
+            aria-controls={'read-' + row.id} checked={i === 0} />
+          <span>{row.test}</span>
+          <strong>{row.result}</strong>
+        </label>
+      ))}
+    </fieldset>
+    <div class="readings" aria-live="polite" aria-atomic="true">
+      <section id="read-area" aria-labelledby="area-title">
+        <h3 id="area-title">99% of the detected area</h3>
+        <svg viewBox="0 0 100 5" aria-hidden="true"><rect width="100" height="5" /><rect width="99" height="5" /></svg>
+        <p class="basis">9,900 ÷ 10,000 area units</p>
+        <p>The main peak accounts for 9,900 units. All other included peaks add up to 100. This tells us how the detector signal divides among the peaks. Two compounds can appear together in one peak.<Cite id="mccarthy-2023 hoofnagle-2016" /></p>
+      </section>
+      <section id="read-content" aria-labelledby="content-title">
+        <h3 id="content-title">84% of the powder’s mass</h3>
+        <svg viewBox="0 0 100 5" aria-hidden="true"><rect width="100" height="5" /><rect width="84" height="5" /></svg>
+        <p class="basis">84 parts peptide per 100 parts powder by weight</p>
+        <p>A separate quantitative test supplied this result. Water and counterions can contribute mass. The report doesn’t identify the entire remaining 16% or say how much powder the container holds.<Cite id="mccarthy-2023 hoofnagle-2016" /></p>
+      </section>
+      <section id="read-identity" aria-labelledby="identity-title">
+        <h3 id="identity-title">Does the mass fit?</h3>
+        <p class="basis">Consistent with the proposed peptide</p>
+        <p>The measured molecular mass agrees with the expected value. Two chains with the same amino acids in different orders can weigh the same. This entry gives no sequence evidence. Nor does it say how many molecules are in the sample.<Cite id="hoofnagle-2016" /></p>
+      </section>
+      <section id="read-sterility" aria-labelledby="sterility-title">
+        <h3 id="sterility-title">An unanswered question</h3>
+        <p class="basis">No sterility result appears here</p>
+        <p>The omission tells us neither whether anyone performed a test nor what the outcome was. A chemical purity measurement cannot answer a microbiological question. Even sterility testing samples only part of a batch and relies on manufacturing controls.<Cite id="fda-sterility-controls" /></p>
+      </section>
+      <section id="read-equivalence" aria-labelledby="equivalence-title">
+        <h3 id="equivalence-title">What about Scenesse?</h3>
+        <p class="basis">A product comparison, beyond this report</p>
+        <p>FDA criteria for pharmaceutical equivalence include the active ingredient, strength, dosage form and route. A powder and a finished implant differ in dosage form. A certificate for the powder cannot establish that the products are interchangeable.<Cite id="fda-orange-preface fda-label-2024" /></p>
+      </section>
+    </div>
+  </div>
+  <p class="sheet-note">All results are invented for this example. The sources explain how to interpret them. No laboratory, batch or commercial product is represented.</p>
+</section>
+
+<style>
+  .lab-sheet {
+    --sheet-width: min(60rem, calc(100vw - 2 * var(--gutter) - 1.5rem));
+    width: var(--sheet-width);
+    margin-inline: calc((100% - var(--sheet-width)) / 2);
+    margin-block: 2.5rem;
+    background: var(--unit);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    font: 460 1rem/1.5 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+  .sheet-head { background: var(--night); color: var(--paper); padding: clamp(1rem, 3vw, 1.85rem); }
+  .sheet-head p { margin: 0; font-size: .95rem; }
+  .sheet-head p:first-child { color: #ff9775; letter-spacing: .1em; font: 650 .78rem/1.5 var(--display); text-transform: uppercase; }
+  .sheet-head h2 { margin: .45rem 0; font: 460 clamp(1.75rem, 4vw, 2.65rem)/1.15 var(--body); letter-spacing: -.04em; scroll-margin-top: 5rem; }
+  .lab-grid { display: grid; grid-template-columns: .95fr 1.05fr; }
+  fieldset { min-width: 0; border: none; padding: 0; margin: 0; }
+  legend { padding: .9rem 1rem; color: var(--muted); font-size: .9rem; }
+  label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .2rem .6rem; padding: .95rem 1rem; border-top: 1px solid var(--rule); cursor: pointer; }
+  label:hover { background: var(--ground); }
+  label:has(:checked) { background: var(--band); box-shadow: inset .24rem 0 var(--violet); }
+  label:focus-within { outline: 2px solid var(--violet); outline-offset: -3px; }
+  input { width: 1.08rem; height: 1.08rem; margin: 0; accent-color: var(--violet); cursor: pointer; }
+  strong { font-weight: 630; text-align: end; }
+  .readings { padding: clamp(1rem, 3vw, 1.85rem); border-left: 1px solid var(--rule); }
+  .readings h3 { margin: 0 0 .9rem; font: 490 clamp(1.3rem, 2.6vw, 1.7rem)/1.2 var(--body); letter-spacing: -.025em; }
+  .readings svg { display: block; width: 100%; fill: var(--rule); }
+  rect + rect { fill: var(--violet); }
+  .readings .basis { color: var(--violet); font-size: .95rem; font-weight: 610; margin: .7rem 0 1.1rem; }
+  .readings p:last-child { margin: 0; font: 410 1rem/1.65 var(--body); }
+  .lab-sheet .sheet-note { border-top: 1px solid var(--rule); padding: 1rem; font-size: .88rem; color: var(--muted); margin: 0; }
+  @media screen {
+    @supports selector(:has(*)) {
+      .lab-grid:has(#select-area:not(:checked)) #read-area,
+      .lab-grid:has(#select-content:not(:checked)) #read-content,
+      .lab-grid:has(#select-identity:not(:checked)) #read-identity,
+      .lab-grid:has(#select-sterility:not(:checked)) #read-sterility,
+      .lab-grid:has(#select-equivalence:not(:checked)) #read-equivalence { display: none; }
+    }
+  }
+  @supports not selector(:has(*)) {
+    .lab-grid { display: block; }
+    fieldset { display: none; }
+    .readings section + section { margin-top: 1.5rem; }
+  }
+  @media (max-width: 49rem) {
+    .lab-sheet { --sheet-width: 100%; }
+    .lab-grid { display: block; }
+    label { padding: .75rem; min-height: 3rem; }
+    .readings { border: 0; border-top: 1px solid var(--rule); }
+  }
+  @media (max-width: 25rem) {
+    label { font-size: .9rem; grid-template-columns: auto 1fr; }
+    input { grid-row: span 2; }
+    strong { text-align: start; }
+  }
+  @media print {
+    .lab-sheet { --sheet-width: 100%; }
+    .lab-grid { display: block; }
+    fieldset { display: none; }
+    .sheet-head, .sheet-head p:first-child { background: white; color: black; }
+    .readings { border: none; }
+    .readings section { break-inside: avoid; margin-bottom: 1.5rem; }
+  }
+</style>

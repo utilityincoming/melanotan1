@@ -36,6 +36,11 @@ export const covers = [
     alt: 'AI-generated illustration of two doorways, one dark and one sunlit.',
   },
   {
+    slug: 'peptide-certificate-of-analysis', section: 'Insights', art: 'plate',
+    lines: ['99% Pure', 'Reading a COA'],
+    alt: 'An illustrative chromatogram with one large peak silhouetted against a vermilion sun.',
+  },
+  {
     slug: 'scenesse-cost-melanotan-1-price', section: 'Insights', art: 'plate',
     lines: ['The cost of', 'Scenesse'],
     alt: 'An illustrated implant crosses a fee schedule in front of a vermilion sun.',

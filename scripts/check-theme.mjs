@@ -24,10 +24,11 @@ try {
     }
   }
 
+  const analysis = '/peptide-certificate-of-analysis/';
   const cost = '/scenesse-cost-melanotan-1-price/';
   const guide = '/melanotan-1-dosage-guide/';
   const pigment = '/why-pigmentation-outlasts-afamelanotide/';
-  const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide, pigment, cost];
+  const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide, pigment, cost, analysis];
   const chapterPaths = [];
   const missing = production ? '/chapters/missing-page-check/' : '/404.html';
   paths.push('/references/', '/about/', '/glossary/', missing);
@@ -115,8 +116,34 @@ try {
           assert.equal(await reports.count(), 6);
           await page.emulateMedia({ media: 'screen' });
         }
-        for (const href of [guide, pigment, cost]) {
+        for (const href of [guide, pigment, cost, analysis]) {
           assert.ok(await page.locator('h2 a[href="' + href + '"]').isVisible());
+        }
+      }
+      if (path === analysis) {
+        const report = page.locator('.lab-sheet');
+        const active = report.locator('.readings > section:visible');
+        await page.locator('a[href="#lab-report"]').click();
+        assert.ok(await report.locator('#lab-report:target').isVisible());
+        assert.equal(await active.getAttribute('id'), 'read-area');
+        await report.locator('#select-area').press('ArrowDown');
+        assert.equal(await active.getAttribute('id'), 'read-content');
+        for (const id of ['identity', 'sterility', 'equivalence', 'content', 'area']) {
+          const row = report.locator('label:has(#select-' + id + ')');
+          await row.click();
+          assert.equal(await active.count(), 1);
+          assert.equal(await active.getAttribute('id'), 'read-' + id);
+          assert.equal(await report.locator('input:checked').getAttribute('aria-controls'), 'read-' + id);
+          assert.ok(await active.locator('.cite a').first().isVisible());
+          assert.ok(await row.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
+        if (width === 1440) {
+          await page.emulateMedia({ media: 'print' });
+          assert.equal(await active.count(), 5);
+          assert.ok(await report.locator('fieldset').isHidden());
+          assert.ok(await report.locator('.sheet-note').isVisible());
+          await page.emulateMedia({ media: 'screen' });
         }
       }
       if (path === cost) {
