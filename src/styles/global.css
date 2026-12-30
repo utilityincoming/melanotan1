@@ -503,7 +503,7 @@ figcaption {
   letter-spacing: -.058em;
 }
 .atlas-title em { display: block; font-weight: 350; }
-.atlas-deck { margin: 1.35rem 0 0; font: 430 clamp(.95rem, 1.5vw, 1.15rem)/1.4 var(--display); }
+.atlas-deck { text-wrap: balance; margin: 1.35rem 0 0; font: 430 clamp(.95rem, 1.5vw, 1.15rem)/1.4 var(--display); }
 .atlas-art {
   position: absolute;
   inset: 0 0 0 35%;
@@ -1359,7 +1359,7 @@ article.chapter-article { max-width: none; padding-inline: 0; }
   font: 460 clamp(1.45rem, 2.65vw, 2rem)/1.18 var(--body);
   letter-spacing: -.04em;
 }
-.reader-guide { margin: .65rem 0 1.1rem; font-size: .92rem; line-height: 1.5; }
+.reader-guide { text-wrap: pretty; margin: .65rem 0 1.1rem; font-size: .92rem; line-height: 1.5; }
 .residue-picker { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: .3rem; }
 .pick-residue {
   position: relative;
@@ -1377,7 +1377,7 @@ article.chapter-article { max-width: none; padding-inline: 0; }
 }
 .pick-residue input { inset: 50% auto auto 50%; margin: 0; }
 .pick-residue .position-no { color: var(--muted); font-size: .74rem; }
-.pick-residue strong { font-size: clamp(.78rem, 1.5vw, 1rem); font-weight: 610; }
+.pick-residue strong { font-stretch: 90%; font-size: clamp(.78rem, 1.5vw, 1rem); font-weight: 610; }
 .pick-residue.is-substitution strong { text-decoration: underline var(--violet) 2px; text-underline-offset: .23em; }
 .pick-residue:hover { border-color: var(--violet); background: var(--band); }
 .pick-residue:has(:checked) {
@@ -1415,7 +1415,7 @@ article.chapter-article { max-width: none; padding-inline: 0; }
   letter-spacing: -.035em;
 }
 .residue-detail h3 + p { margin: .65rem 0 0; font-size: .92rem; line-height: 1.5; }
-.residue-detail a { color: inherit; text-decoration-color: var(--sun); }
+.residue-detail a { display: inline-block; color: inherit; text-decoration-color: var(--sun); }
 .residue-detail svg { width: 100%; max-width: 11.5rem; justify-self: center; }
 .trace-point { color: var(--sun); }
 .trace-note { margin: .65rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--muted); }
@@ -1427,7 +1427,7 @@ article.chapter-article { max-width: none; padding-inline: 0; }
   .residue-detail { padding-block: 1rem; gap: .45rem; grid-template-columns: 1fr 7rem; }
   .residue-detail > div { display: contents; }
   .residue-detail svg { grid-area: 1 / 2 / 3 / 3; }
-  .residue-detail h3 { font-size: 1.32rem; margin: 0; align-self: start; }
+  .residue-detail h3 { font-size: clamp(1.12rem, 5.8vw, 1.45rem); margin: 0; align-self: start; }
   .residue-status { align-self: end; font-size: .67rem; }
   .residue-detail h3 + p { grid-column: 1 / -1; margin: 0; font-size: .86rem; }
 }
