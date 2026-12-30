@@ -1578,7 +1578,7 @@ article.chapter-article { max-width: none; padding-inline: 0; }
   padding-top: 2rem;
   border-top: 1px solid var(--rule);
 }
-.vial-plate { display: block; width: 100%; height: auto; }
+.insight-plate { display: block; width: 100%; height: auto; }
 .insight-index h1, .insight-feature :is(h1, h2) {
   font: 420 clamp(2rem, 4.4vw, 3.6rem)/1.1 var(--body);
   letter-spacing: -.045em;
@@ -1598,7 +1598,36 @@ p.insight-meta { color: var(--muted); margin: 0 0 1rem; }
 .insight summary::marker { color: var(--violet); }
 @media (max-width: 44rem) {
   .insight-feature, .insight-index .insight-feature { grid-template-columns: minmax(0, 1fr); }
-  .vial-plate { max-height: 13rem; background: var(--night); }
+  .insight-plate { max-height: 13rem; background: var(--night); }
+}
+
+/* Seven observed visits, plotted in the same units as the published table. */
+.insight-index .insight-feature + .insight-feature { border-top: 0; }
+.pigment-data {
+  margin: 1.7rem 0 0;
+  padding: clamp(.8rem, 3vw, 1.5rem);
+  background: var(--night);
+  color: var(--paper);
+  font: 480 .88rem/1.5 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.pigment-data figcaption { margin: 0; color: inherit; font: inherit; }
+.pigment-data strong { display: block; margin-bottom: .4rem; font: 420 1.35rem/1.23 var(--body); }
+.pigment-data ol { padding: 0; margin: 1.2rem 0; }
+.pigment-data ol li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 3.6rem minmax(0, 1fr) 3rem;
+  gap: .5rem;
+  margin: .65rem 0;
+}
+.pigment-data svg { display: block; width: 100%; }
+.pigment-data li span:last-child { text-align: right; }
+.pigment-data p { margin: 0; font-size: .8rem; }
+.pigment-values { margin-bottom: 1.3rem; font-variant-numeric: tabular-nums; }
+.pigment-values caption { font: .83rem/1.5 var(--display); text-align: left; margin-bottom: .5rem; }
+@media print {
+  .pigment-data { break-inside: avoid; color: black; background: white; --sun: #822400; }
 }
 
 /* First Light evidence figure. Radios keep the four readings available without JS. */

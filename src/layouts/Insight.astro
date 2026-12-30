@@ -1,0 +1,43 @@
+---
+import Base from './Base.astro';
+import ReferenceItem from '../components/ReferenceItem.astro';
+import { site } from '../config.ts';
+import type { Insight } from '../data/insights.ts';
+import { getReference } from '../data/references.ts';
+import { longDate } from '../lib/chapters.ts';
+import { citationMetadata } from '../lib/provenance.ts';
+
+interface Props { guide: Insight }
+const { guide } = Astro.props;
+const sources = guide.sources.map(id => getReference(id));
+const url = site.url + guide.path;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Article', '@id': url + '#article',
+  url, mainEntityOfPage: url, headline: guide.title, description: guide.description,
+  inLanguage: 'en', articleSection: 'Insights',
+  isPartOf: { '@type': 'CollectionPage', url: site.url + '/insights/', name: 'Insights' },
+  datePublished: guide.published, dateModified: guide.lastChecked,
+  publisher: { '@type': 'Organization', name: site.name, url: site.url },
+  citation: sources.map(r => citationMetadata(r, site.url)),
+};
+---
+<Base title={guide.seoTitle} description={guide.description} type="article"
+  published={guide.published} modified={guide.lastChecked} jsonLd={jsonLd}>
+  <article class="insight">
+    <header class="insight-feature">
+      <div>
+        <p class="insight-meta"><a href="/insights/">Insights</a> · <time datetime={guide.published}>{longDate(new Date(guide.published))}</time></p>
+        <h1>{guide.title}</h1>
+        <p>{guide.excerpt}</p>
+        <a class="insight-meta" href="#sources">{sources.length} sources · Checked {longDate(new Date(guide.lastChecked))}</a>
+      </div>
+      <slot name="art" />
+    </header>
+    <div class="prose"><slot /></div>
+    <section class="sources" aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <ol>{sources.map(reference => <ReferenceItem reference={reference} showType />)}</ol>
+      <a href="/insights/">Back to Insights</a>
+    </section>
+  </article>
+</Base>

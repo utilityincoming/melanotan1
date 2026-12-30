@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PigmentPlate from '../components/PigmentPlate.astro';
 import VialPlate from '../components/VialPlate.astro';
 import { site } from '../config.ts';
 import { dosageGuide, insights } from '../data/insights.ts';
@@ -21,12 +22,12 @@ const jsonLd = {
     </header>
     {insights.map((item) => (
       <article class="insight-feature">
-        {item === dosageGuide && <VialPlate />}
+        {item === dosageGuide ? <VialPlate /> : <PigmentPlate />}
         <div>
           <p class="insight-meta"><time datetime={item.published}>{longDate(new Date(item.published))}</time> · {item.sources.length} sources</p>
           <h2><a href={item.path}>{item.title}</a></h2>
           <p>{item.excerpt}</p>
-          {item === dosageGuide && <a class="insight-meta" href={item.path + '#trials'}>Go to the human studies →</a>}
+          <a class="insight-meta" href={item.path + '#' + item.jump.id}>{item.jump.label} →</a>
         </div>
       </article>
     ))}

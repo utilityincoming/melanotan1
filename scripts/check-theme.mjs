@@ -25,7 +25,8 @@ try {
   }
 
   const guide = '/melanotan-1-dosage-guide/';
-  const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide];
+  const pigment = '/why-pigmentation-outlasts-afamelanotide/';
+  const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide, pigment];
   const chapterPaths = [];
   for (const path of paths) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
@@ -74,7 +75,21 @@ try {
       }
       assert.equal(await page.locator('.masthead nav a:visible').count(), mobile ? 0 : 5);
       assert.equal(state.overflow, false);
-      if (path === '/insights/') assert.ok(await page.locator('h2 a[href="' + guide + '"]').isVisible());
+      if (path === '/insights/') {
+        for (const href of [guide, pigment]) {
+          assert.ok(await page.locator('h2 a[href="' + href + '"]').isVisible());
+        }
+      }
+      if (path === pigment) {
+        const chart = page.locator('.pigment-data');
+        assert.equal(await chart.locator('li').count(), 7);
+        const summary = page.locator('.pigment-values summary');
+        await summary.press('Enter');
+        assert.equal(await page.locator('.pigment-values tbody tr:visible').count(), 7);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await summary.press('Enter');
+        assert.ok(await page.locator('.pigment-values table').isHidden());
+      }
       if ([guide, '/chapters/the-implant/', '/chapters/approval/'].includes(path)) {
         const explorer = page.locator('#implant-evidence');
         const initial = path === '/chapters/approval/' ? 'epp' : 'release';

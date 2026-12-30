@@ -1,115 +1,82 @@
 ---
+import Insight from '../layouts/Insight.astro';
 import ImplantEvidence from '../components/ImplantEvidence.astro';
-import Base from '../layouts/Base.astro';
 import Cite from '../components/Cite.astro';
-import ReferenceItem from '../components/ReferenceItem.astro';
 import VialPlate from '../components/VialPlate.astro';
-import { site } from '../config.ts';
-import { dosageGuide as guide } from '../data/insights.ts';
-import { getReference } from '../data/references.ts';
-import { longDate } from '../lib/chapters.ts';
-import { citationMetadata } from '../lib/provenance.ts';
+import { dosageGuide, pigmentStudy } from '../data/insights.ts';
 
-Astro.locals.citations = guide.sources;
-const sources = guide.sources.map(id => getReference(id));
-const url = site.url + guide.path;
-const jsonLd = {
-  '@context': 'https://schema.org', '@type': 'Article', '@id': url + '#article',
-  url, mainEntityOfPage: url, headline: guide.title, description: guide.description,
-  inLanguage: 'en', articleSection: 'Insights',
-  isPartOf: { '@type': 'CollectionPage', url: site.url + '/insights/', name: 'Insights' },
-  datePublished: guide.published, dateModified: guide.lastChecked,
-  publisher: { '@type': 'Organization', name: site.name, url: site.url },
-  citation: sources.map(r => citationMetadata(r, site.url)),
-};
+Astro.locals.citations = dosageGuide.sources;
 ---
-<Base title={guide.seoTitle} description={guide.description} type="article"
-  published={guide.published} modified={guide.lastChecked} jsonLd={jsonLd}>
-  <article class="insight">
-    <header class="insight-feature">
-      <div>
-        <p class="insight-meta"><a href="/insights/">Insights</a> · <time datetime={guide.published}>{longDate(new Date(guide.published))}</time></p>
-        <h1>{guide.title}</h1>
-        <p>{guide.excerpt}</p>
-        <a class="insight-meta" href="#sources">{sources.length} sources · Checked {longDate(new Date(guide.lastChecked))}</a>
-      </div>
-      <VialPlate />
-    </header>
-    <div class="prose">
-      <p><strong>There is no FDA-approved Melanotan 1 dosage for tanning.</strong> The FDA approved Scenesse, a 16 mg afamelanotide implant, for adults with a history of painful reactions to light from <a href="/glossary/#epp">erythropoietic protoporphyria (EPP)</a>. A trained healthcare professional places one implant under the skin every two months. The aim is to give patients more time in light without pain.<Cite id="fda-label-2024" /></p>
+<Insight guide={dosageGuide}>
+  <VialPlate slot="art" />
+  <p><strong>There is no FDA-approved Melanotan 1 dosage for tanning.</strong> The FDA approved Scenesse, a 16 mg afamelanotide implant, for adults with a history of painful reactions to light from <a href="/glossary/#epp">erythropoietic protoporphyria (EPP)</a>. A trained healthcare professional places one implant under the skin every two months. The aim is to give patients more time in light without pain.<Cite id="fda-label-2024" /></p>
 
-      <nav class="index-links" aria-label="In this article">
-        <a href="#vial">Inside the vial</a>
-        <a href="#implant-evidence">Explore the evidence</a>
-        <a href="#trials">Human studies</a>
-        <a href="#math">Vial math</a>
-        <a href="#risks">Risks</a>
-        <a href="#questions">FAQ</a>
-      </nav>
+  <nav class="index-links" aria-label="In this article">
+    <a href="#vial">Inside the vial</a>
+    <a href="#implant-evidence">Explore the evidence</a>
+    <a href="#trials">Human studies</a>
+    <a href="#math">Vial math</a>
+    <a href="#risks">Risks</a>
+    <a href="#questions">FAQ</a>
+  </nav>
 
-      <h2 id="vial">The powder and the rod</h2>
-      <p>Inside the amber glass vial that holds Scenesse sits a single white rod about 17 millimeters long. Yet the US prescribing information also describes afamelanotide as a powder. Both descriptions are accurate.<Cite id="fda-label-2024" /></p>
-      <dl class="label-reading">
-        <dt>Section 11 · Description</dt>
-        <dd>The powder is the active ingredient. The manufacturer combines it with a polymer that the body gradually absorbs.<Cite id="fda-label-2024" /></dd>
-        <dt>Section 16 · How supplied</dt>
-        <dd>The finished medicine is the sterile rod. It arrives in one piece, ready for a trained professional to place under the skin.<Cite id="fda-label-2024" /></dd>
-      </dl>
-      <p>Now consider a vial of powder sold online as “Melanotan 1, 10 mg.” The name has a genuine history. Researchers used <a href="/melanotan-1-vs-afamelanotide/">Melanotan 1 for the peptide now called afamelanotide</a>. The number describes how much the seller claims is in the container. Neither identifies the contents of that particular vial or establishes that they are sterile.<Cite id="tga-melanotan-2025" /></p>
+  <h2 id="vial">The powder and the rod</h2>
+  <p>Inside the amber glass vial that holds Scenesse sits a single white rod about 17 millimeters long. Yet the US prescribing information also describes afamelanotide as a powder. Both descriptions are accurate.<Cite id="fda-label-2024" /></p>
+  <dl class="label-reading">
+    <dt>Section 11 · Description</dt>
+    <dd>The powder is the active ingredient. The manufacturer combines it with a polymer that the body gradually absorbs.<Cite id="fda-label-2024" /></dd>
+    <dt>Section 16 · How supplied</dt>
+    <dd>The finished medicine is the sterile rod. It arrives in one piece, ready for a trained professional to place under the skin.<Cite id="fda-label-2024" /></dd>
+  </dl>
+  <p>Now consider a vial of powder sold online as “Melanotan 1, 10 mg.” The name has a genuine history. Researchers used <a href="/melanotan-1-vs-afamelanotide/">Melanotan 1 for the peptide now called afamelanotide</a>. The number describes how much the seller claims is in the container. Neither identifies the contents of that particular vial or establishes that they are sterile.<Cite id="tga-melanotan-2025" /></p>
 
-      <h2 id="release">What happens between appointments?</h2>
-      <p>Dividing the amount of drug by the days between visits misses an important detail. Most of the drug leaves the rod early. Compare that release with what researchers measured in blood, in skin and in patients’ diaries.</p>
-      <ImplantEvidence />
-      <p>The skin responds on its own timetable. Afamelanotide mimics a natural hormone called α-MSH. It binds predominantly to the melanocortin 1 receptor (MC1R), prompting pigment cells to produce more of the brown-black pigment eumelanin. That pigment can persist after the drug level in blood has fallen.<Cite id="fda-label-2024 ema-product-information" /> <a href="/chapters/the-implant/">Chapter 6 follows the development of the implant</a>.</p>
+  <h2 id="release">What happens between appointments?</h2>
+  <p>Dividing the amount of drug by the days between visits misses an important detail. Most of the drug leaves the rod early. Compare that release with what researchers measured in blood, in skin and in patients’ diaries.</p>
+  <ImplantEvidence />
+  <p>The skin responds on its own timetable. Afamelanotide mimics a natural hormone called α-MSH. It binds predominantly to the melanocortin 1 receptor (MC1R), prompting pigment cells to produce more of the brown-black pigment eumelanin. That pigment can persist after the drug level in blood has fallen.<Cite id="fda-label-2024 ema-product-information" /></p>
+  <p>Read <a href={pigmentStudy.path}>why pigment can outlast measurable afamelanotide</a> or follow <a href="/chapters/the-implant/">the development of the implant in Chapter 6</a>.</p>
 
-      <h2 id="trials">What did the human studies measure?</h2>
-      <h3>Skin color</h3>
-      <p>In 1991, Norman Levine and colleagues enrolled 28 men, some of whom tanned easily and others who rarely did. Participants received ten injections of the study peptide or saline over 12 days. All used a high-potency sunscreen. The biggest changes in skin color came <em>one to three weeks after treatment ended</em>.<Cite id="levine-1991" /></p>
+  <h2 id="trials">What did the human studies measure?</h2>
+  <h3>Skin color</h3>
+  <p>In 1991, Norman Levine and colleagues enrolled 28 men, some of whom tanned easily and others who rarely did. Participants received ten injections of the study peptide or saline over 12 days. All used a high-potency sunscreen. The biggest changes in skin color came <em>one to three weeks after treatment ended</em>.<Cite id="levine-1991" /></p>
 
-      <h3>Drug levels in blood</h3>
-      <p>In 1997, Ugwu and colleagues compared three ways of giving the peptide to just three volunteers. The subcutaneous doses ranged from 0.08 to 0.21 mg/kg. Researchers detected the peptide in blood after it was given under the skin or into a vein. They could not detect it after the men swallowed it.<Cite id="ugwu-1997" /></p>
+  <h3>Drug levels in blood</h3>
+  <p>In 1997, Ugwu and colleagues compared three ways of giving the peptide to just three volunteers. The subcutaneous doses ranged from 0.08 to 0.21 mg/kg. Researchers detected the peptide in blood after it was given under the skin or into a vein. They could not detect it after the men swallowed it.<Cite id="ugwu-1997" /></p>
 
-      <h3>Where the 0.16 mg/kg figure came from</h3>
-      <p>In a 1999 open-label study, Levine’s team compared three dose levels in eight men who could tan readily. All eight tanned. The researchers found no evidence of additional tanning above the lowest level they tested, 0.16 mg/kg. They reported stomach upset and fatigue at the higher levels.<Cite id="levine-1999" /></p>
-      <p>Could a smaller amount have produced the same effect? This study left that question open because the team hadn’t tested a lower level.</p>
-      <p>In 2004, Dorr and colleagues reported separate experiments using 0.08 and 0.16 mg/kg. They also changed the ultraviolet exposure and the areas of skin they examined. Comparing those experiments cannot isolate what doubling the dose did.<Cite id="dorr-2004" /></p>
+  <h3>Where the 0.16 mg/kg figure came from</h3>
+  <p>In a 1999 open-label study, Levine’s team compared three dose levels in eight men who could tan readily. All eight tanned. The researchers found no evidence of additional tanning above the lowest level they tested, 0.16 mg/kg. They reported stomach upset and fatigue at the higher levels.<Cite id="levine-1999" /></p>
+  <p>Could a smaller amount have produced the same effect? This study left that question open because the team hadn’t tested a lower level.</p>
+  <p>In 2004, Dorr and colleagues reported separate experiments using 0.08 and 0.16 mg/kg. They also changed the ultraviolet exposure and the areas of skin they examined. Comparing those experiments cannot isolate what doubling the dose did.<Cite id="dorr-2004" /></p>
 
-      <h3>Time outside without pain</h3>
-      <p>For someone with EPP, visible blue light can trigger severe burning pain. In the implant trials, participants kept diaries of time in sunlight and pain. The question had changed. Could patients stay outside longer without hurting?<Cite id="langendonk-2015" /></p>
-      <p>In the US study, researchers added up time in direct sunlight between 10 a.m. and 6 p.m. on pain-free days. The FDA label reports median totals of <strong>64.1 hours with Scenesse and 40.5 hours with placebo</strong> over 180 days. Those figures cover six months. <a href="/chapters/approval/#epp-trial-comparison">Chapter 7 compares the label with the journal report</a>.<Cite id="fda-label-2024 langendonk-2015" /></p>
+  <h3>Time outside without pain</h3>
+  <p>For someone with EPP, visible blue light can trigger severe burning pain. In the implant trials, participants kept diaries of time in sunlight and pain. The question had changed. Could patients stay outside longer without hurting?<Cite id="langendonk-2015" /></p>
+  <p>In the US study, researchers added up time in direct sunlight between 10 a.m. and 6 p.m. on pain-free days. The FDA label reports median totals of <strong>64.1 hours with Scenesse and 40.5 hours with placebo</strong> over 180 days. Those figures cover six months. <a href="/chapters/approval/#epp-trial-comparison">Chapter 7 compares the label with the journal report</a>.<Cite id="fda-label-2024 langendonk-2015" /></p>
 
-      <h2 id="math">What can vial math tell you?</h2>
-      <p>A concentration calculation begins by assuming the label is accurate. To turn that concentration into a count of doses, the author must first choose how much goes into each one.</p>
-      <p class="insight-takeaway">The calculation assumes the very number the reader came to find.</p>
-      <p>A claim that a grey-market regimen is “20 to 40 times lower” depends on which study, body weight and seller’s instructions someone picked. A ratio alone cannot tell us whether the product works or what risks it carries. <a href="/chapters/one-name-two-worlds/">Chapter 9 traces how the research name reached the grey market</a>.</p>
+  <h2 id="math">What can vial math tell you?</h2>
+  <p>A concentration calculation begins by assuming the label is accurate. To turn that concentration into a count of doses, the author must first choose how much goes into each one.</p>
+  <p class="insight-takeaway">The calculation assumes the very number the reader came to find.</p>
+  <p>A claim that a grey-market regimen is “20 to 40 times lower” depends on which study, body weight and seller’s instructions someone picked. A ratio alone cannot tell us whether the product works or what risks it carries. <a href="/chapters/one-name-two-worlds/">Chapter 9 traces how the research name reached the grey market</a>.</p>
 
-      <h2 id="risks">What risks were reported?</h2>
-      <p>Across three controlled EPP trials, 21% of Scenesse recipients reported a reaction at the implant site, compared with 10% of placebo recipients. The figures for nausea were 19% and 14%. These estimates apply to the studied implants.<Cite id="fda-label-2024" /></p>
-      <p>Existing moles and freckles can darken. The label recommends a full-body skin examination twice a year and continued sun and light protection. Serious allergic reactions, including anaphylaxis, have been reported since approval. Symptoms of a serious allergic reaction require immediate medical attention.<Cite id="fda-label-2024" /></p>
-      <p>Australia’s Therapeutic Goods Administration warns that unapproved melanotan products sold online may contain counterfeit or poor-quality ingredients. It advises people who have used them to stop and speak with a healthcare professional.<Cite id="tga-melanotan-2025" /></p>
+  <h2 id="risks">What risks were reported?</h2>
+  <p>Across three controlled EPP trials, 21% of Scenesse recipients reported a reaction at the implant site, compared with 10% of placebo recipients. The figures for nausea were 19% and 14%. These estimates apply to the studied implants.<Cite id="fda-label-2024" /></p>
+  <p>Existing moles and freckles can darken. The label recommends a full-body skin examination twice a year and continued sun and light protection. Serious allergic reactions, including anaphylaxis, have been reported since approval. Symptoms of a serious allergic reaction require immediate medical attention.<Cite id="fda-label-2024" /></p>
+  <p>Australia’s Therapeutic Goods Administration warns that unapproved melanotan products sold online may contain counterfeit or poor-quality ingredients. It advises people who have used them to stop and speak with a healthcare professional.<Cite id="tga-melanotan-2025" /></p>
 
-      <h2 id="questions">Frequently asked questions</h2>
-      <details>
-        <summary>Can a 10 mg vial substitute for Scenesse?</summary>
-        <p>No. A powder with a similar name has no demonstrated equivalence to the controlled-release implant. The US label covers the finished implant for EPP.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
-      </details>
-      <details>
-        <summary>Does the label say how much water to add?</summary>
-        <p>No. Scenesse comes as a solid rod. Its prescribing information provides no instructions for mixing a powder for tanning.<Cite id="fda-label-2024" /></p>
-      </details>
-      <details>
-        <summary>Did Melanotan 1 actually darken skin?</summary>
-        <p>Yes. Researchers measured increased pigmentation in volunteers. That result cannot establish a safe cosmetic regimen or replace sun protection.<Cite id="levine-1991 tga-melanotan-2025" /></p>
-      </details>
-      <details>
-        <summary>Did the 1996 Dorr study test Melanotan 1?</summary>
-        <p>That pilot study tested Melanotan II, a different, cyclic peptide. The dose-ranging paper on Melanotan 1 appeared in 1999.<Cite id="dorr-1996 levine-1999" /> <a href="/chapters/two-melanotans/">Compare the two molecules in Chapter 4</a>.</p>
-      </details>
-    </div>
-    <section class="sources" aria-labelledby="sources">
-      <h2 id="sources">Sources</h2>
-      <ol>{sources.map(reference => <ReferenceItem reference={reference} showType />)}</ol>
-      <a href="/insights/">Back to Insights</a>
-    </section>
-  </article>
-</Base>
+  <h2 id="questions">Frequently asked questions</h2>
+  <details>
+    <summary>Can a 10 mg vial substitute for Scenesse?</summary>
+    <p>No. A powder with a similar name has no demonstrated equivalence to the controlled-release implant. The US label covers the finished implant for EPP.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
+  </details>
+  <details>
+    <summary>Does the label say how much water to add?</summary>
+    <p>No. Scenesse comes as a solid rod. Its prescribing information provides no instructions for mixing a powder for tanning.<Cite id="fda-label-2024" /></p>
+  </details>
+  <details>
+    <summary>Did Melanotan 1 actually darken skin?</summary>
+    <p>Yes. Researchers measured increased pigmentation in volunteers. That result cannot establish a safe cosmetic regimen or replace sun protection.<Cite id="levine-1991 tga-melanotan-2025" /></p>
+  </details>
+  <details>
+    <summary>Did the 1996 Dorr study test Melanotan 1?</summary>
+    <p>That pilot study tested Melanotan II, a different, cyclic peptide. The dose-ranging paper on Melanotan 1 appeared in 1999.<Cite id="dorr-1996 levine-1999" /> <a href="/chapters/two-melanotans/">Compare the two molecules in Chapter 4</a>.</p>
+  </details>
+</Insight>
