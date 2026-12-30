@@ -223,6 +223,22 @@ try {
         await cover.evaluate(img => img.decode());
         assert.equal(await cover.getAttribute('src'), '/art/covers/' + path.split('/')[2] + '.webp');
         const chapter = chapterPaths.indexOf(path) + 1;
+        const note = page.locator('#visual-note');
+        const panels = note.locator('.note-view');
+        assert.equal(await panels.count(), 2);
+        await note.locator('label').last().click();
+        assert.ok(await panels.last().isVisible());
+        assert.ok(await panels.first().isHidden());
+        assert.ok(await panels.last().locator('.cite a').first().isVisible());
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await note.locator('input:checked').press('ArrowLeft');
+        assert.ok(await panels.first().isVisible());
+        assert.ok(await panels.last().isHidden());
+        if (width === 1440) {
+          await page.emulateMedia({ media: 'print' });
+          assert.equal(await note.locator('.note-view:visible').count(), 2);
+          await page.emulateMedia({ media: 'screen' });
+        }
         const markers = page.locator('.chapter-track span');
         assert.equal(await markers.count(), 9);
         assert.equal(await page.locator('.chapter-track .current').count(), 1);
