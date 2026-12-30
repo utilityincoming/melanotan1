@@ -1,0 +1,7 @@
+---
+import { Image } from 'astro:assets';
+import glass from '../assets/glass.webp';
+---
+{/* Decorative artwork. The numbered sequence carries the scientific information. */}
+<Image class="glass-strand" src={glass} width={960} widths={[400, 640, 960, 1200]}
+  sizes="(min-width: 60rem) 35rem, 92vw" alt="" format="webp" quality={82} loading="lazy" />

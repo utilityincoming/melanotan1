@@ -143,10 +143,17 @@ it('draws both sequences correctly, differing at positions 4 and 7 only', () => 
   assert.deepEqual(drawn, alphaMsh.flatMap((r, i) => [r, afamelanotide[i]]));
 });
 
-it('uses the Eclipse identity and a residue index derived from the two sequences', () => {
+it('uses the sunrise identity and a residue index derived from the two sequences', () => {
   const home = read('index.html');
   assert.ok(read('atlas/index.html').includes('/brand/horizon.svg'));
   assert.ok(!home.includes('/brand/horizon.svg'));
+  assert.ok(home.includes('<h1>Melanotan-1</h1>'));
+  assert.match(home, /class="begin" href="\/chapters\/the-signal\/"/);
+  for (const page of [home, read('atlas/index.html')]) {
+    const glass = page.match(/<img [^>]*class="glass-strand"[^>]*>/)?.[0];
+    assert.ok(glass && /\salt(?:="")?(?=\s|>)/.test(glass) && glass.includes('srcset='));
+  }
+  assert.match(home, /href="\/#chapters"/);
   const front = home.match(/<figure class="frontispiece">[^]*?<\/figure>/)?.[0];
   assert.ok(front && front.includes('fetchpriority="high"') && front.includes('srcset='));
   const variants = [...front.matchAll(/\/_astro\/[^\s",]+\.webp/g)];
@@ -230,11 +237,11 @@ it('completes all nine chapter pages', () => {
   assert.deepEqual(chapters.filter(c => c.data.status === 'published').map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   const home = read('index.html');
   assert.ok(home.includes('9 published'));
-  assert.equal(home.match(/class="slat open"/g)?.length, 3);
+  assert.equal(home.match(/class="slat"/g)?.length, chapters.length);
   assert.ok(!home.includes('class="status">Published'));
   const counts = [...home.matchAll(/class="source-count">(\d+) sources?/g)].map(m => Number(m[1]));
   assert.deepEqual(counts, chapters.sort((a, b) => Number(a.data.number) - Number(b.data.number))
-    .slice(3).map(c => (c.data.sources as string[]).length));
+    .filter(c => c.data.status === 'published').map(c => (c.data.sources as string[]).length));
   const timeline = read('timeline/index.html');
   const events = ['melanotan-ii', 'tanning-trial', 'mt2-pilot', 'implant-development', 'first-epp-study', 'epp-pilot', 'fda-import-alert', 'tga-tanning-warning', 'tga-mt2-testing'];
   const positions = events.map(id => timeline.indexOf(`id="event-${id}"`));
@@ -483,7 +490,7 @@ it('keeps first-use order, title punctuation and page metadata intact', () => {
   assert.doesNotMatch(last, /(?:U\.S\.|jabs’\?)<\/a>\./);
   const home = read('index.html');
   assert.ok(home.includes('name="description" content="' + site.description + '"'));
-  assert.ok(home.includes('property="og:image:alt" content="A history of light. Sunlight through blinds falls across an open hand."'));
+  assert.ok(home.includes('property="og:image:alt" content="Melanotan-1. AI-generated portrait in a shaft of golden sunlight."'));
   assert.match(read('chapters/what-came-next/index.html'), /class="bar-value" width="14"/);
   const about = read('about/index.html').split('id="corrections"')[1]!.split('</p>')[0]!;
   assert.equal(about.includes('mailto:' + site.corrections), Boolean(site.corrections));

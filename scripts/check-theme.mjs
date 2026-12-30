@@ -34,31 +34,53 @@ try {
       const state = await page.evaluate(() => {
         const style = selector => getComputedStyle(document.querySelector(selector));
         const photo = document.querySelector('.opening-visual');
-        const title = document.querySelector('.opening-title');
+        const heading = document.querySelector('h1');
         return {
           loaded: [...document.querySelectorAll('link[rel="stylesheet"]')].every(link => link.sheet),
           shared: !!document.querySelector('link[rel="stylesheet"][href^="/theme.css?v="]')?.sheet,
           body: style('body').fontFamily,
           heading: style('h1').fontFamily,
           fonts: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family),
-          navigation: style('.site-header ul').display,
+          navigation: style('.masthead nav > ul').display,
+          menu: style('.menu').display,
           overflow: document.documentElement.scrollWidth > innerWidth,
-          split: photo && title && photo.getBoundingClientRect().left >= title.getBoundingClientRect().right - 1,
+          stacked: photo && photo.getBoundingClientRect().bottom <= heading.getBoundingClientRect().top,
         };
       });
       console.log(path, width, state);
       assert.ok(state.loaded && state.shared);
       assert.match(state.body, /Literata/);
-      assert.match(state.heading, path === '/' ? /Literata/ : /Archivo/);
+      assert.match(state.heading, path === '/' || path === '/atlas/' ? /Literata/ : /Archivo/);
       for (const font of ['Literata', 'Archivo']) assert.ok(state.fonts.some(name => name.includes(font)), font);
-      assert.equal(state.navigation, 'flex');
+      const mobile = width <= 768;
+      assert.equal(state.navigation, mobile ? 'none' : 'flex');
+      assert.equal(state.menu, mobile ? 'block' : 'none');
+      if (mobile) {
+        const toggle = page.locator('.menu summary');
+        await toggle.click();
+        assert.equal(await page.locator('.menu a:visible').count(), 5);
+        await toggle.press('Enter');
+        assert.equal(await page.locator('.menu a:visible').count(), 0);
+      }
+      assert.equal(await page.locator('.masthead nav a:visible').count(), mobile ? 0 : 5);
       assert.equal(state.overflow, false);
       if (path === '/') {
-        assert.equal(state.split, width === 1440);
-        const columns = await page.locator('.illustrated ol').evaluate(el =>
-          getComputedStyle(el).gridTemplateColumns.split(' ').length);
-        assert.equal(columns, width === 320 ? 1 : width === 768 ? 2 : 3);
+        assert.equal(state.stacked, mobile);
+        const rows = await page.locator('.chapter-index .slat').evaluateAll(items =>
+          items.map(item => item.getBoundingClientRect().toJSON()));
+        assert.equal(rows.length, 9);
+        for (const [i, row] of rows.entries()) {
+          if (i) assert.ok(row.top >= rows[i - 1].bottom - 1);
+          assert.ok(row.height >= 44);
+        }
         await page.locator('.frontispiece img').evaluate(img => img.decode());
+      }
+      if (path === '/' || path === '/atlas/') {
+        const art = page.locator('img.glass-strand');
+        assert.equal(await art.getAttribute('alt'), '');
+        await art.scrollIntoViewIfNeeded();
+        await art.evaluate(img => img.decode());
+        await page.evaluate(() => window.scrollTo(0, 0));
       }
     }
   }
