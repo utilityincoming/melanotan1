@@ -128,7 +128,9 @@ try {
         const items = faq.locator('details');
         assert.equal(await items.count(), 18);
         await items.evaluateAll(rows => rows.forEach(row => { row.open = true; }));
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        // The next viewport reuses this page and expects collapsed answers.
+        await items.evaluateAll(rows => rows.forEach(row => { row.open = false; }));
       }
       if (path === '/') {
         assert.equal(state.stacked, mobile);
