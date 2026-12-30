@@ -30,11 +30,11 @@
     },
     {
       "source": "/theme.css",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate, no-transform" }]
+      "headers": [{ "key": "Cache-Control", "value": "public, no-cache, max-age=0, must-revalidate, no-transform" }]
     },
     {
       "source": "/_astro/(.*).css",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate, no-transform" }]
+      "headers": [{ "key": "Cache-Control", "value": "public, no-cache, max-age=0, must-revalidate, no-transform" }]
     },
     {
       "source": "/references.json",

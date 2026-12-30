@@ -37,7 +37,7 @@ try {
         const title = document.querySelector('.opening-title');
         return {
           loaded: [...document.querySelectorAll('link[rel="stylesheet"]')].every(link => link.sheet),
-          shared: !!document.querySelector('link[rel="stylesheet"][href="/theme.css"]')?.sheet,
+          shared: !!document.querySelector('link[rel="stylesheet"][href^="/theme.css?v="]')?.sheet,
           body: style('body').fontFamily,
           heading: style('h1').fontFamily,
           fonts: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family),
