@@ -1,9 +1,16 @@
 ---
+import { Image } from 'astro:assets';
+import sonoran from '../assets/sonoran.webp';
 import MolecularHistory from '../components/MolecularHistory.astro';
 import Base from '../layouts/Base.astro';
 import { getReference, shortName } from '../data/references.ts';
 import { statusAsOf, timeline } from '../data/timeline.ts';
 import { longDate } from '../lib/chapters.ts';
+const highlights = ['two-substitutions', 'tanning-patent', 'eu-authorization', 'us-approval'].map(id => {
+  const event = timeline.find(e => e.id === id);
+  if (!event) throw new Error('Missing timeline highlight ' + id);
+  return event;
+});
 const periods = [...new Set(timeline.map((event) => Math.floor(Number(event.date.slice(0, 4)) / 10) * 10))];
 ---
 
@@ -11,8 +18,30 @@ const periods = [...new Set(timeline.map((event) => Math.floor(Number(event.date
   title="Timeline · melanotan-1"
   description="Dated events in the history of afamelanotide, from early work on the hormone α-MSH to approvals and trial results, each with its source."
 >
+  <section class="timeline-feature" aria-labelledby="timeline-heading">
+    <div class="sonoran">
+      <Image src={sonoran} width={1600} widths={[640, 960, 1280, 1600]}
+        sizes="100vw" format="webp" quality={76} loading="eager"
+        alt="Illustration of the sun setting over the mountains and saguaros of southern Arizona." />
+      <h1 id="timeline-heading">Timeline</h1>
+    </div>
+    <fieldset class="year-picker">
+      <legend class="visually-hidden">Explore four milestones by year</legend>
+      {highlights.map((event, i) => (
+        <Fragment>
+          <input class="visually-hidden" type="radio" name="milestone" id={'pick-' + event.id} checked={i === 0} />
+          <label for={'pick-' + event.id}>{event.date.slice(0, 4)}</label>
+          <div class="year-panel">
+            <h2>{event.title}</h2>
+            <p>{event.text}</p>
+            <a href={'#event-' + event.id}>View dated entry and sources <span aria-hidden="true">↓</span></a>
+          </div>
+        </Fragment>
+      ))}
+    </fieldset>
+  </section>
   <div class="page-head wide">
-    <h1>Timeline</h1>
+    <h2>Full chronology</h2>
     <p>
       Every event has a source. Approvals and trial results are as of{' '}
       <time datetime={statusAsOf}>{longDate(new Date(statusAsOf))}</time>. This list is not complete: an

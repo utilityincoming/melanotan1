@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import daylight from '../assets/daylight.webp';
-import GlassStrand from '../components/GlassStrand.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../config.ts';
 import { alphaMsh, afamelanotide } from '../data/sequences.ts';
@@ -13,22 +12,23 @@ const published = chapters.filter(c => c.data.status === 'published');
 const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residue !== afamelanotide[i] }));
 ---
 
-<Base title={site.title} description={site.description} imageAlt="Melanotan-1. AI-generated portrait in a shaft of golden sunlight." jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", "@id": site.url + "/#website", name: site.name, url: site.url + "/", description: site.description, inLanguage: "en" }}>
+<Base title={site.title} description={site.description} jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", "@id": site.url + "/#website", name: site.name, url: site.url + "/", description: site.description, inLanguage: "en" }}>
   <div class="opening">
     <div class="opening-visual">
       <figure class="frontispiece">
         <Image src={daylight} width={1600} widths={[600, 960, 1280, 1600]}
-          sizes="(max-width: 48rem) 125vw, (min-width: 100rem) 100rem, 100vw"
-          alt="An illustrated profile with a shaft of sunlight across one closed eye."
+          sizes="(max-width: 48rem) 160vw, (min-width: 88rem) 88rem, 100vw"
+          alt="A monochrome profile against a vermilion sun, with a band of light across the closed eye."
           format="webp" quality={78} loading="eager" fetchpriority="high" />
       </figure>
     </div>
     <div class="opening-title">
       <p class="eyebrow">An independent history</p>
       <h1>Melanotan-1</h1>
-      <p class="standfirst">How the search for a safer tan led to afamelanotide, a medicine for people who experience severe pain in sunlight.</p>
+      <p class="cover-question">What happens when sunlight hurts?</p>
+      <p class="standfirst">How a search for a safer tan led to a medicine called afamelanotide.</p>
       <div class="cover-links">
-        {published[0] && <a class="begin" href={chapterPath(published[0])}>Start reading <span aria-hidden="true">→</span></a>}
+        {published[0] && <a class="begin" href={chapterPath(published[0])}>Read the story <span aria-hidden="true">→</span></a>}
         <a href="/atlas/">Molecular atlas <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -80,7 +80,7 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
       <p><a href="/melanotan-1-vs-afamelanotide/">Melanotan-1 and afamelanotide</a></p>
     </div>
     <div class="residue-index">
-      <GlassStrand />
+      <h2>The molecule</h2>
       <div class="residue-heading">
         <p>13 residues. Two substitutions.</p>
         <a href="/atlas/">Explore molecular atlas <svg class="link-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h9m-4-4 4 4-4 4"/></svg></a>
@@ -95,6 +95,7 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
           </li>
         ))}
       </ol>
+      <p class="sequence-note">Positions 4 and 7 mark the changes from α-MSH.</p>
     </div>
   </div>
 </Base>
