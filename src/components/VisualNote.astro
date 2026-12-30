@@ -3,26 +3,35 @@ import Cite from './Cite.astro';
 import StudyArt from './StudyArt.astro';
 import { visualNote, type Topic } from '../data/visualNotes.ts';
 
-interface Props { topic: Topic }
-const { topic } = Astro.props;
+interface Props {
+  topic: Topic;
+  gallery?: { path: string; sources: string[] };
+}
+const { topic, gallery } = Astro.props;
+const prefix = gallery ? topic + '-' : '';
 const { title, views, atlas } = visualNote(topic);
 ---
-<fieldset class="visual-note" id="visual-note">
+<fieldset class="visual-note" id={gallery ? 'figure-' + topic : 'visual-note'}>
   <legend>{title}</legend>
   <div class="note-switch">
     {views.map(({ label, text, sources }, i) => (
       <Fragment>
-        <input type="radio" name="illustration" class="visually-hidden" id={`view-${i}`}
-          checked={i === 0} aria-describedby={`reading-${i}`} />
-        <label for={`view-${i}`}>{label}</label>
+        <input type="radio" name={prefix + 'illustration'} class="visually-hidden" id={`${prefix}view-${i}`}
+          checked={i === 0} aria-describedby={`${prefix}reading-${i}`} />
+        <label for={`${prefix}view-${i}`}>{label}</label>
         <figure class="note-view">
           <StudyArt topic={topic} second={i === 1} />
-          <figcaption><span id={`reading-${i}`}>{text}</span> <Cite id={sources} /></figcaption>
+          <figcaption><span id={`${prefix}reading-${i}`}>{text}</span> <Cite id={sources} chapter={gallery} /></figcaption>
         </figure>
       </Fragment>
     ))}
   </div>
-  {atlas && <a class="note-atlas" href={'/atlas/#' + atlas.fragment}>{atlas.label} →</a>}
+  {!gallery && (
+    <div class="note-links">
+      {atlas && <a href={'/atlas/#' + atlas.fragment}>{atlas.label} →</a>}
+      <a href={'/illustrations/#figure-' + topic}>All illustrations →</a>
+    </div>
+  )}
 </fieldset>
 
 <style>
@@ -66,7 +75,8 @@ const { title, views, atlas } = visualNote(topic);
   .note-view { margin: 0; grid-column: 1 / -1; grid-row: 2; }
   input:not(:checked) + label + figure { display: none; }
   figcaption { padding: 1rem; background: var(--unit); border-bottom: 1px solid var(--rule); }
-  .note-atlas { display: inline-block; padding: .7rem 0; font-weight: 550; }
+  .note-links { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+  .note-links a { padding-block: .65rem; font-weight: 550; }
   @media (forced-colors: active) {
     input:checked + label { border-color: Highlight; text-decoration: underline; }
   }
@@ -75,6 +85,6 @@ const { title, views, atlas } = visualNote(topic);
     .note-switch, input:not(:checked) + label + figure { display: block; }
     .note-switch label { break-after: avoid; }
     figure { break-inside: avoid; }
-    .note-atlas { display: none; }
+    .note-links { display: none; }
   }
 </style>

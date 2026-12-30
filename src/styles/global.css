@@ -735,6 +735,17 @@ figcaption {
   justify-content: space-between;
   gap: .65rem;
   padding-bottom: 1.3rem;
+  flex-wrap: wrap;
+}
+.archive-options {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .15rem 1.25rem;
+}
+.archive-options a {
+  padding-block: .6rem;
+  font: 580 .88rem/1.5 var(--display);
 }
 .archive-heading h2 {
   font: 420 clamp(2rem, 4.5vw, 3.8rem)/1.1 var(--body);

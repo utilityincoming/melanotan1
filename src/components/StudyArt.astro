@@ -5,7 +5,7 @@ import type { Topic } from '../data/visualNotes.ts';
 interface Props { topic: Topic; second: boolean }
 const { topic, second } = Astro.props;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const key = second ? 'b' : 'a';
+const key = topic + (second ? '-b' : '-a');
 const paint = (id: string) => `url(#study-${key}-${id})`;
 const sun = paint('sun');
 const pearl = paint('pearl');

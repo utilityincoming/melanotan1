@@ -120,6 +120,7 @@ const folio = (number: number) => String(number).padStart(2, '0');
           <p class="chapter-deck">{data.description}</p>
           {site.author && <p class="byline">Written by {site.author.name} · {site.author.credential}</p>}
           <div class="chapter-meta">
+            {data.status === 'published' && <a href="#visual-note">View illustration</a>}
             <a href="#sources">{data.sources.length} {data.sources.length === 1 ? 'source' : 'sources'}</a>
             {data.lastChecked && (
               <p class:list={['checked', { stale }]}>

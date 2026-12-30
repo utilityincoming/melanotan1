@@ -31,7 +31,7 @@ try {
   const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide, pigment, cost, analysis];
   const chapterPaths = [];
   const missing = production ? '/chapters/missing-page-check/' : '/404.html';
-  paths.push('/references/', '/about/', '/glossary/', missing);
+  paths.push('/illustrations/', '/references/', '/about/', '/glossary/', missing);
   for (const path of paths) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response?.status(), path === missing && production ? 404 : 200, path);
@@ -87,6 +87,26 @@ try {
       }
       assert.equal(await page.locator('.masthead nav a:visible').count(), mobile ? 0 : 5);
       assert.equal(state.overflow, false);
+      if (path === '/illustrations/') {
+        const notes = page.locator('.spread fieldset');
+        assert.equal(await notes.count(), chapterPaths.length);
+        assert.deepEqual(await page.locator('.spread .context').evaluateAll(links =>
+          links.map(a => a.getAttribute('href'))), chapterPaths.map(p => p + '#visual-note'));
+        await page.locator('.plate-cover a[href="#turning-point"]').click();
+        assert.ok(await page.locator('#turning-point:target').isVisible());
+        const shape = notes.nth(3);
+        await shape.locator('label').last().click();
+        assert.ok(await shape.locator('.note-view').last().isVisible());
+        assert.equal(await notes.locator('.note-view:visible').count(), chapterPaths.length);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await shape.locator('input:checked').press('ArrowLeft');
+        assert.ok(await shape.locator('.note-view').first().isVisible());
+        if (width === 1440) {
+          await page.emulateMedia({ media: 'print' });
+          assert.equal(await notes.locator('.note-view:visible').count(), chapterPaths.length * 2);
+          await page.emulateMedia({ media: 'screen' });
+        }
+      }
       if (path === '/about/' || path === '/glossary/') {
         const target = path === '/about/' ? '#editorial' : '#mc1r';
         await page.locator('.guide-index a[href="' + target + '"]').click();

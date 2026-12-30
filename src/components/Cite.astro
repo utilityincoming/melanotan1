@@ -5,9 +5,11 @@ import { getReference, shortName } from '../data/references.ts';
 interface Props {
   /** One or more reference ids, separated by spaces. */
   id: string;
+  chapter?: { path: string; sources: string[] };
 }
 
-const order = Astro.locals.citations ?? [];
+const { chapter } = Astro.props;
+const order = chapter?.sources ?? Astro.locals.citations ?? [];
 const cites = Astro.props.id.split(/\s+/).map((id) => {
   const ref = getReference(id);
   const n = order.indexOf(id) + 1;
@@ -15,4 +17,4 @@ const cites = Astro.props.id.split(/\s+/).map((id) => {
   return { id, n, label: `Source ${n}: ${shortName(ref)}` };
 });
 ---
-<sup class="cite">{cites.map((c, i) => <>{i > 0 && <span aria-hidden="true">,</span>}<a href={`#ref-${c.id}`} aria-label={c.label}>{c.n}</a></>)}</sup>
+<sup class="cite">{cites.map((c, i) => <>{i > 0 && <span aria-hidden="true">,</span>}<a href={`${chapter?.path ?? ''}#ref-${c.id}`} aria-label={c.label}>{c.n}</a></>)}</sup>
