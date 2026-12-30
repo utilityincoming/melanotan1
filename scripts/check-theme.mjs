@@ -113,12 +113,24 @@ try {
         }
       }
       if (path === guide) {
-        const question = page.locator('.insight summary').first();
-        const answer = page.locator('.insight details p').first();
+        const faq = page.locator('.dosage-faq');
+        const question = faq.locator('summary').first();
+        const answer = faq.locator('details p').first();
         await question.click();
         assert.ok(await answer.isVisible());
         await question.press('Enter');
         assert.ok(await answer.isHidden());
+        await faq.locator('a[href="#cost"]').click();
+        assert.equal(new URL(page.url()).hash, '#cost');
+        const price = faq.locator('#implant-cost');
+        await price.locator('summary').press('Enter');
+        assert.ok(await price.getByText('$47,094.72', { exact: true }).isVisible());
+        const items = faq.locator('details');
+        assert.equal(await items.count(), 18);
+        await items.evaluateAll(rows => rows.forEach(row => { row.open = true; }));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        // The next viewport reuses this page and expects collapsed answers.
+        await items.evaluateAll(rows => rows.forEach(row => { row.open = false; }));
       }
       if (path === '/') {
         assert.equal(state.stacked, mobile);

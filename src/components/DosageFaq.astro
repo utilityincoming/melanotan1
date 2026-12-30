@@ -1,0 +1,99 @@
+---
+import Cite from './Cite.astro';
+import { pigmentStudy } from '../data/insights.ts';
+---
+<section class="dosage-faq" aria-labelledby="questions">
+  <h2 id="questions">Frequently asked questions</h2>
+  <nav class="index-links" aria-label="FAQ topics">
+    <a href="#dosing">Dosing</a>
+    <a href="#vials">Vials</a>
+    <a href="#effects">Effects and safety</a>
+    <a href="#approval">Names and approval</a>
+    <a href="#cost">Cost and access</a>
+  </nav>
+
+  <h3 id="dosing">Dosing basics</h3>
+  <details id="standard-dose">
+    <summary>What is the standard Melanotan 1 dose?</summary>
+    <p>For eligible adults with EPP, the US label specifies one 16 mg Scenesse implant. A trained healthcare professional places it under the skin every two months. There is no approved tanning dose.<Cite id="fda-label-2024" /></p>
+  </details>
+  <details id="loading-dose">
+    <summary>What is the Melanotan 1 loading dose?</summary>
+    <p>Scenesse uses the same implant strength from the first visit onward. The early pigmentation studies did not establish a loading or maintenance schedule for tanning with online vials.<Cite id="fda-label-2024 levine-1991 levine-1999" /></p>
+  </details>
+  <details id="body-weight">
+    <summary>How much Melanotan 1 should I take by body weight?</summary>
+    <p>The US implant dose is fixed. The figure of 0.16 mg/kg was the lowest amount tested in a study of eight men. Multiplying it by your weight cannot tell you what would be safe to take.<Cite id="fda-label-2024 levine-1999" /></p>
+  </details>
+  <details id="too-much">
+    <summary>Can you take too much Melanotan 1?</summary>
+    <p>Yes. The study found no extra tanning at higher doses and reported stomach upset and fatigue. It did not establish a safe upper limit.<Cite id="levine-1999" /></p>
+    <p>In the US, call <strong>911</strong> immediately for trouble breathing or collapse. If you suspect an overdose, call Poison Help at <a href="tel:+18002221222">1-800-222-1222</a> right away, even without symptoms.<Cite id="hrsa-poison-help" /></p>
+  </details>
+
+  <h3 id="vials">Vials and reconstitution</h3>
+  <details id="water">
+    <summary>How much water goes in a 10 mg Melanotan 1 vial?</summary>
+    <p>There is no FDA-approved mixing volume for that product. The vial described in the Scenesse label contains a solid implant that needs no water.<Cite id="fda-label-2024" /></p>
+  </details>
+  <details id="dose-count">
+    <summary>How many doses are in a 10 mg Melanotan 1 vial?</summary>
+    <p>The label gives a claimed total mass. A dose count assumes both that the vial contains that amount and that someone has established an appropriate dose. Neither follows from the listing.<Cite id="tga-melanotan-2025" /> <a href="#math">See the limits of vial math</a>.</p>
+  </details>
+  <details id="vial-life">
+    <summary>How long does a 10 mg vial last?</summary>
+    <p>A supply estimate depends on a dosing schedule. Shelf life is a separate question. The storage instructions for a sealed Scenesse implant tell us nothing about how long a mixed powder stays stable or sterile.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
+  </details>
+  <details id="mixing">
+    <summary>How do you reconstitute Melanotan 1?</summary>
+    <p>Scenesse comes ready for placement. Its prescribing information gives no procedure for preparing powder for injection. Mixing an online product cannot verify its identity or make it sterile.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
+  </details>
+
+  <h3 id="effects">Effects and safety</h3>
+  <details id="onset">
+    <summary>How long does Melanotan 1 take to work?</summary>
+    <p>In a 1991 study that included fair-skinned men, the largest changes in pigmentation came one to three weeks <em>after</em> treatment ended. That finding tells us when the change was greatest, not when it first became visible.<Cite id="levine-1991" /></p>
+  </details>
+  <details id="duration">
+    <summary>How long do Melanotan 1 results last?</summary>
+    <p>In one implant study, average pigment readings on the forehead and cheek were still above baseline on day 60. The response varied by body site. <a href={pigmentStudy.path}>See why pigment can outlast measurable afamelanotide</a>.<Cite id="ema-assessment-2014" /></p>
+  </details>
+  <details id="side-effects">
+    <summary>What are the side effects of Melanotan 1?</summary>
+    <p>Scenesse trials reported implant-site reactions, nausea, fatigue and dizziness. Moles can darken. The FDA label recommends a full-body skin exam twice a year. Serious allergic reactions require immediate medical attention.<Cite id="fda-label-2024" /></p>
+  </details>
+  <details id="sunscreen">
+    <summary>Does Melanotan 1 replace sunscreen?</summary>
+    <p>No. Afamelanotide can increase eumelanin even without UV exposure. People using Scenesse should continue their usual sun and light protection, including sunscreen.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
+  </details>
+
+  <h3 id="approval">Names and approval</h3>
+  <details id="two-peptides">
+    <summary>Is Melanotan 1 the same as Melanotan 2?</summary>
+    <p>No. Melanotan 1 is the early name for afamelanotide, a linear peptide. The 1996 Dorr pilot studied Melanotan II, a cyclic peptide. The Melanotan 1 dose-ranging study appeared in 1999.<Cite id="fda-label-2024 dorr-1996 levine-1999" /> <a href="/chapters/two-melanotans/">Compare the molecules in Chapter 4</a>.</p>
+  </details>
+  <details id="fda-approval">
+    <summary>Is Melanotan 1 FDA approved?</summary>
+    <p>The FDA approved afamelanotide as the Scenesse implant for adults with a history of phototoxic reactions from EPP. That approval does not extend to cosmetic tanning or online powder vials.<Cite id="fda-label-2024" /></p>
+  </details>
+  <details id="legal-status">
+    <summary>Is Melanotan 1 legal to buy?</summary>
+    <p>In the US, Scenesse requires a prescription. The FDA says importing unapproved drugs for personal use is generally illegal, with limited circumstances in which it may exercise discretion. A “research use only” label does not confer approval for human use.<Cite id="fda-label-2024 fda-personal-importation" /></p>
+  </details>
+
+  <h3 id="cost">Cost and access</h3>
+  <details id="vial-cost">
+    <summary>How much does Melanotan 1 cost?</summary>
+    <p>Suppose two sellers ask $15 and $88 for vials marked “10 mg.” Those example prices tell us neither the market average nor how much afamelanotide either vial contains. Even the price per milligram depends on trusting the label.<Cite id="tga-melanotan-2025" /></p>
+  </details>
+  <details id="implant-cost">
+    <summary>How much does afamelanotide (Scenesse) cost?</summary>
+    <p>Montana’s October 2026 fee schedule lists $2,943.42 per milligram under billing code J7352. For a 16 mg implant, that works out to <strong>$47,094.72</strong>. Six implants at that rate would total about $282,568 for the drug alone.<Cite id="mt-asc-2026 fda-label-2024" /></p>
+    <p>That calculation uses one state’s rate. Ask your insurer and treatment center for an estimate of your share for the implant and placement. The manufacturer offers assistance to some privately insured patients with EPP.<Cite id="scenesse-assistance" /></p>
+  </details>
+  <details id="verify-source">
+    <summary>Where can you buy Melanotan 1, and how do you vet a source?</summary>
+    <p>For EPP, ask your clinician about access to Scenesse through a trained provider. In the US, you can check a pharmacy’s license with its state board of pharmacy.<Cite id="fda-label-2024 fda-pharmacy-license" /></p>
+    <p>A seller’s certificate of analysis (COA) describes a sample. A purity result alone cannot show that the vial you receive contains the stated amount, is sterile or is equivalent to Scenesse.<Cite id="fda-unapproved-drugs tga-melanotan-2025" /></p>
+  </details>
+</section>

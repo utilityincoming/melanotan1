@@ -800,6 +800,21 @@ it('publishes the Insights guide with a single canonical and traceable citations
     assert.ok(guide.includes('id="ref-' + id + '"'));
     assert.ok(refs.find(r => r.id === id)?.referencedIn.some(u => u.path === data.url + '#ref-' + id), id);
   }
+  const faq = guide.split('aria-labelledby="questions"')[1]!.split('</section>')[0]!;
+  for (const topic of ['dosing', 'vials', 'effects', 'approval', 'cost']) {
+    assert.ok(faq.includes('href="#' + topic + '"'));
+    assert.ok(faq.includes('<h3 id="' + topic + '"'));
+  }
+  const answers = [...faq.matchAll(/<details id="([^"]+)"[^>]*>(.*?)<\/details>/gs)];
+  assert.equal(answers.length, 18);
+  assert.equal(new Set(answers.map(answer => answer[1])).size, 18);
+  for (const [, , answer] of answers) {
+    assert.match(answer!, /<summary>[^<]+\?<\/summary>/);
+    assert.match(answer!, /href="#ref-/);
+  }
+  assert.ok(faq.includes('href="' + pigmentStudy.path + '"'));
+  assert.ok(faq.includes('href="tel:+18002221222"'));
+  assert.ok(faq.includes('J7352') && faq.includes('$47,094.72'));
   assert.match(guide, /1999 open-label study/);
   assert.doesNotMatch(guide, /U-100|bacteriostatic|2 mg per day/i);
 });
