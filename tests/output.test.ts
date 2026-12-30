@@ -801,6 +801,10 @@ it('maps every residue selector to its matching position in deposited model 7F54
 it('separates release, plasma, pigmentation and the FDA diary endpoint on all three pages', () => {
   for (const path of [dosageGuide.path, '/chapters/the-implant/', '/chapters/approval/']) {
     const html = read(path.slice(1) + 'index.html');
+    const metadata = JSON.parse(html.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)![1]!);
+    const order = [...new Set([...html.matchAll(/href="#ref-([^"]+)"/g)].map(m => m[1]))];
+    assert.deepEqual(metadata.citation.map((r: { '@id': string }) => r['@id']),
+      order.map(id => site.url + '/references/#ref-' + id), path);
     const block = html.split('id="implant-evidence"')[1]!.split('</fieldset>')[0]!;
     assert.equal(block.match(/name="implant-measure"/g)?.length, 4, path);
     assert.equal(block.match(/<input[^>]*checked/g)?.length, 1, path);
