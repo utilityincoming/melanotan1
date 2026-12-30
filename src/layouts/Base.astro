@@ -1,4 +1,6 @@
 ---
+import { createHash } from 'node:crypto';
+import theme from '../styles/global.css?inline';
 import Analytics from '@vercel/analytics/astro';
 import { site } from '../config.ts';
 
@@ -16,6 +18,8 @@ interface Props {
 }
 
 const { title, description, type = 'website', jsonLd, published, modified, noindex } = Astro.props;
+// Change the cache key only when the processed stylesheet changes.
+const themeVersion = createHash('sha256').update(theme).digest('hex').slice(0, 16);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(Astro.props.imagePath ?? '/social.png', Astro.site).href;
 const pathname = Astro.url.pathname.replace(/\/?$/, '/');
@@ -36,7 +40,7 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href={`/theme.css?v=${themeVersion}`} />
     <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/roman.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />

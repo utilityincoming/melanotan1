@@ -1,4 +1,5 @@
 /** Checks the built site. Run `npm run build` first. */
+import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
@@ -73,15 +74,16 @@ it('gives every page a title, a description, a social image and one h1', () => {
 
 it('loads the stable external theme and names every table column', () => {
   const css = read('theme.css');
+  const version = createHash('sha256').update(css).digest('hex').slice(0, 16);
   for (const marker of ['Literata Variable', 'Archivo Variable', '.opening-visual', '.site-header', '.slat']) {
     assert.ok(css.includes(marker), marker);
   }
   for (const page of pages) {
     const html = read(page);
     const links = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(m => m[0]);
-    assert.equal(links.filter(link => link.includes('href="/theme.css"')).length, 1, page);
+    assert.equal(links.filter(link => link.includes(`href="/theme.css?v=${version}"`)).length, 1, page);
     for (const link of links) {
-      const file = link.match(/href="\/([^"]+)"/)?.[1];
+      const file = link.match(/href="\/([^"]+)"/)?.[1]?.split('?')[0];
       assert.ok(file && existsSync(join(dist, file)), page + ' ' + link);
     }
     for (const [table] of html.matchAll(/<table\b[^]*?<\/table>/g)) {

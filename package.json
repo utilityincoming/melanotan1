@@ -12,13 +12,13 @@
     "check": "astro check",
     "build": "node scripts/guard.ts && astro check && astro build && node scripts/eclipse.mjs && node scripts/check-links.ts",
     "preview": "astro preview",
-    "test": "node --test tests/guard.test.ts tests/links.test.ts",
+    "test": "npm audit --audit-level=high && node --test tests/guard.test.ts tests/links.test.ts",
     "test:output": "node --test tests/output.test.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.1",
     "@vercel/analytics": "2.0.1",
-    "astro": "7.5.3",
+    "astro": "7.5.5",
     "sharp": "0.35.6",
     "yaml": "2.9.1"
   },
