@@ -140,15 +140,35 @@ try {
       }
       if (path === '/timeline/') {
         const picker = page.locator('.year-picker');
-        for (const year of ['1980', '1986', '2014', '2019']) {
+        await page.locator('.sonoran img').evaluate(img => img.decode());
+        for (const year of ['1916', '1980', '1986', '2006', '2014', '2019']) {
           await picker.getByText(year, { exact: true }).click();
           const active = picker.locator('.year-panel:visible');
           assert.equal(await active.count(), 1);
-          const href = await active.locator('a').getAttribute('href');
+          await active.locator('img').evaluate(img => img.decode());
+          const href = await active.locator('a[href^="#event-"]').getAttribute('href');
+          const chapter = await active.locator('a[href^="/chapters/"]').getAttribute('href');
+          assert.ok(chapterPaths.includes(chapter));
+          assert.equal(await page.locator(href + ' .event-chapter').getAttribute('href'), chapter);
+          assert.equal(await active.locator('h2').textContent(), await page.locator(href + ' h4').textContent());
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
           assert.equal(await page.locator(href + ' time').getAttribute('datetime').then(date => date.slice(0, 4)), year);
         }
         await picker.locator('input:checked').press('ArrowLeft');
         assert.equal(await picker.locator('input:checked + label').textContent(), '2014');
+        await picker.locator('.year-panel:visible a[href^="#event-"]').click();
+        assert.equal(await page.locator('.timeline-event:target').getAttribute('id'), 'event-eu-authorization');
+        const decades = page.locator('.decade-nav a');
+        assert.equal(await decades.count(), await page.locator('.timeline-period').count());
+        for (const link of await decades.all()) {
+          await link.click();
+          assert.equal('#' + await page.locator('.timeline-period h3:target').getAttribute('id'),
+            await link.getAttribute('href'));
+        }
+        if (mobile) {
+          await page.locator('.timeline-period header a').last().click();
+          assert.equal(await page.locator('#decades:target').count(), 1);
+        }
         await page.evaluate(() => window.scrollTo(0, 0));
       }
       if (path === '/atlas/') {

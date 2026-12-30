@@ -4,6 +4,11 @@ export interface TimelineEvent {
   /** ISO date, as precise as the source allows: YYYY, YYYY-MM or YYYY-MM-DD. */
   date: string;
   label: string;
+  category: 'Discovery' | 'Lab research' | 'Patent filing' | 'Clinical trial' | 'Clinical study'
+    | 'Regulatory action' | 'Designation' | 'Regulatory review' | 'Approval' | 'Publication'
+    | 'Market launch' | 'Research update' | 'Regulatory testing';
+  /** Related chapter slug for an illustrated entry. */
+  chapter?: string;
   title: string;
   text: string;
   /** Set when the statement rests on the company's word. */
@@ -17,6 +22,8 @@ export const statusAsOf = '2026-12-28';
 export const timeline: TimelineEvent[] = [
   {
     id: 'tadpoles',
+    category: 'Discovery',
+    chapter: 'the-signal',
     date: '1916-08',
     label: 'August 1916',
     title: 'Tadpoles turn silver',
@@ -25,6 +32,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'alpha-msh-structure',
+    category: 'Discovery',
     date: '1957',
     label: '1957',
     title: 'The structure of α-MSH',
@@ -33,6 +41,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'epp-described',
+    category: 'Discovery',
     date: '1961-08-26',
     label: '26 August 1961',
     title: 'A disease of light gets its name',
@@ -41,6 +50,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'alkali-treatment',
+    category: 'Lab research',
     date: '1971-11-19',
     label: '19 November 1971',
     title: 'A treated hormone, and no single cause',
@@ -49,6 +59,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'two-substitutions',
+    category: 'Lab research',
+    chapter: 'two-substitutions',
     date: '1980-10',
     label: 'October 1980',
     title: 'Two substitutions',
@@ -57,6 +69,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'tanning-patent',
+    category: 'Patent filing',
+    chapter: 'the-arizona-idea',
     date: '1986-02-03',
     label: '3 February 1986',
     title: 'Tanning becomes the stated aim',
@@ -65,6 +79,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'ointment-in-mice',
+    category: 'Lab research',
     date: '1987-05-11',
     label: '11 May 1987',
     title: 'An ointment in mice',
@@ -73,6 +88,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'melanotan-ii',
+    category: 'Lab research',
+    chapter: 'two-melanotans',
     date: '1989-12',
     label: 'December 1989',
     title: 'A second molecule',
@@ -81,6 +98,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'tanning-trial',
+    category: 'Clinical trial',
     date: '1991-11-20',
     label: '20 November 1991',
     title: 'A tanning trial in 28 men',
@@ -89,6 +107,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'receptor-discovery',
+    category: 'Discovery',
     date: '1992-08',
     label: 'August and September 1992',
     title: 'The receptor is found',
@@ -97,6 +116,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'mt2-pilot',
+    category: 'Clinical study',
     date: '1996',
     label: '1996',
     title: 'The melanotan-II pilot',
@@ -105,6 +125,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'implant-development',
+    category: 'Clinical study',
+    chapter: 'the-implant',
     date: '2003-11',
     label: 'November 2003 to November 2004',
     title: 'The implant is studied',
@@ -113,6 +135,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'first-epp-study',
+    category: 'Clinical study',
+    chapter: 'a-different-patient',
     date: '2006-09',
     label: 'September 2006',
     title: 'The first study in EPP',
@@ -121,6 +145,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'fda-warning-2007',
+    category: 'Regulatory action',
     date: '2007-08-30',
     label: '30 August 2007',
     title: 'A warning over melanotan-II',
@@ -129,6 +154,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'orphan-designation',
+    category: 'Designation',
     date: '2008-05-08',
     label: '8 May 2008',
     title: 'Orphan designation in Europe',
@@ -137,6 +163,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'epp-pilot',
+    category: 'Clinical study',
     date: '2009',
     label: '2009',
     title: 'An early clinical study in EPP',
@@ -145,6 +172,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'european-epp-trial',
+    category: 'Clinical trial',
     date: '2010-01',
     label: 'January 2010 to May 2011',
     title: 'The European trial in EPP',
@@ -153,6 +181,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'fda-import-alert',
+    category: 'Regulatory action',
+    chapter: 'one-name-two-worlds',
     date: '2010-04-09',
     label: '9 April 2010',
     title: 'Melanotan I and II on a US import list',
@@ -161,6 +191,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'us-epp-trial',
+    category: 'Clinical trial',
     date: '2012-05',
     label: 'May 2012 to July 2013',
     title: 'The US trial in EPP',
@@ -169,6 +200,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'trial-inspection',
+    category: 'Regulatory review',
     date: '2013-05',
     label: 'May 2013',
     title: 'An inspection faults two trials',
@@ -177,6 +209,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'divided-recommendation',
+    category: 'Regulatory review',
     date: '2014-10-23',
     label: '23 October 2014',
     title: 'A divided recommendation',
@@ -185,6 +218,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'eu-authorization',
+    category: 'Approval',
+    chapter: 'approval',
     date: '2014-12-22',
     label: '22 December 2014',
     title: 'Authorized in the European Union',
@@ -193,6 +228,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'early-vitiligo-trial',
+    category: 'Clinical trial',
+    chapter: 'what-came-next',
     date: '2015-01',
     label: 'January 2015',
     title: 'An early success in vitiligo',
@@ -201,6 +238,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'epp-trials-published',
+    category: 'Publication',
     date: '2015-07-02',
     label: '2 July 2015',
     title: 'The two trials are published',
@@ -209,6 +247,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'eu-marketing',
+    category: 'Market launch',
     date: '2016-06-22',
     label: '22 June 2016',
     title: 'On sale in Europe',
@@ -217,6 +256,8 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'us-approval',
+    category: 'Approval',
+    chapter: 'approval',
     date: '2019-10-08',
     label: '8 October 2019',
     title: 'Approved in the United States',
@@ -225,6 +266,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'australia-approval',
+    category: 'Approval',
     date: '2020-10-22',
     label: '22 October 2020',
     title: 'Approved in Australia',
@@ -233,6 +275,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'programs-suspended',
+    category: 'Research update',
     date: '2024-11-18',
     label: '18 November 2024',
     title: 'Stroke and XP research suspended',
@@ -242,6 +285,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'tga-tanning-warning',
+    category: 'Regulatory action',
     date: '2025-01-24',
     label: '24 January 2025',
     title: 'Australia warns about tanning products',
@@ -250,6 +294,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'canada-approval',
+    category: 'Approval',
     date: '2026-07-09',
     label: '9 July 2026',
     title: 'Approved in Canada',
@@ -258,6 +303,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'tga-mt2-testing',
+    category: 'Regulatory testing',
     date: '2026-08-17',
     label: '17 August 2026',
     title: 'Quality concerns in tested melanotan-II products',
@@ -266,6 +312,7 @@ export const timeline: TimelineEvent[] = [
   },
   {
     id: 'cuv105-topline',
+    category: 'Clinical trial',
     date: '2026-12-16',
     label: '16 December 2026',
     title: 'No significant benefit in vitiligo',
