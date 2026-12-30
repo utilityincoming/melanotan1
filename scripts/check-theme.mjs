@@ -187,6 +187,24 @@ try {
           assert.ok(row.height >= 44);
         }
         await page.locator('.frontispiece img').evaluate(img => img.decode());
+        const blurbs = page.locator('.slat > p');
+        assert.equal(await blurbs.count(), 9);
+        assert.ok(await blurbs.evaluateAll(items => items.every(p =>
+          p.clientHeight > 16 && p.scrollWidth <= p.clientWidth && p.textContent.trim())));
+        const jumps = page.locator('.part-nav a');
+        assert.equal(await jumps.count(), 3);
+        for (const [index, id] of ['discovery', 'turning-point', 'approval'].entries()) {
+          await jumps.nth(index).press('Enter');
+          const target = page.locator('#' + id + ':target');
+          assert.ok(await target.evaluate(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.top >= 0 && rect.bottom <= innerHeight;
+          }));
+          await page.keyboard.press('Tab');
+          assert.equal(await page.locator('.slat a:focus').getAttribute('href'), chapterPaths[index * 3]);
+        }
+        await page.locator('.cover-links a[href="#chapters"]').click();
+        assert.equal(new URL(page.url()).hash, '#chapters');
       }
       if (path.startsWith('/chapters/')) {
         const cover = page.locator('.chapter-orbit img');

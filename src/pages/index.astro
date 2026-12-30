@@ -32,7 +32,7 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
       </figure>
     </div>
     <div class="opening-title">
-      <div class="cover-credit"><h1>Melanotan-1</h1><span>An independent history</span></div>
+      <div class="cover-credit"><h1>Melanotan-1</h1><span>Independent history</span></div>
       <p class="cover-question">What happens <br />when <em>sunlight <br />hurts?</em></p>
       <p class="standfirst">A search for a safer tan led to afamelanotide, a medicine for people who cannot tolerate light.</p>
       <div class="cover-links">
@@ -48,8 +48,9 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
         <a href={'#' + part.id}>
           <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
             <circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" opacity=".38" />
-            <circle cx="30" cy="30" r="20" fill="var(--sun)" />
-            {i !== 1 && <rect x="10" y={i === 0 ? 30 : 10} width="40" height="20" fill="var(--night)" />}
+            {i === 1
+              ? <circle cx="30" cy="30" r="20" fill="var(--sun)" />
+              : <path d={i === 0 ? 'M10 30a20 20 0 0 1 40 0Z' : 'M10 30a20 20 0 0 0 40 0Z'} fill="var(--sun)" />}
             <path d="M0 30H60" stroke="currentColor" />
           </svg>
           <span><small>Chapters {pad(part.start)}–{pad(part.entries.at(-1)!.data.number)}</small>{part.title}</span>
@@ -79,7 +80,7 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
                 )}
               </div>
               <div class="chapter-label">
-                <div class="chapter-meta">
+                <div class="slat-meta">
                   <span class="num">Chapter {pad(c.data.number)}</span>
                   {c.data.status === 'published'
                     ? <span class="source-count">{c.data.sources.length} {c.data.sources.length === 1 ? 'source' : 'sources'}</span>
