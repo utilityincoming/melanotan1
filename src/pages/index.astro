@@ -9,6 +9,15 @@ import { allChapters, chapterPath, visibleChapters } from '../lib/chapters.ts';
 const chapters = await allChapters();
 const visible = new Set((await visibleChapters()).map(c => c.id));
 const published = chapters.filter(c => c.data.status === 'published');
+const pad = (number: number) => String(number).padStart(2, '0');
+const parts = [
+  { id: 'discovery', title: 'The discovery', start: 1, question: 'What can a tadpole tell us about human skin?' },
+  { id: 'turning-point', title: 'A change of course', start: 4, question: 'Who might need a drug that darkens the skin?' },
+  { id: 'approval', title: 'Approval and after', start: 7, question: 'What did the trials prove, and where does the evidence end?' },
+].map((part, i, all) => ({
+  ...part,
+  entries: chapters.filter(c => c.data.number >= part.start && c.data.number < (all[i + 1]?.start ?? Infinity)),
+})).filter(part => part.entries.length);
 const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residue !== afamelanotide[i] }));
 ---
 
@@ -23,46 +32,75 @@ const positions = alphaMsh.map((residue, i) => ({ number: i + 1, changed: residu
       </figure>
     </div>
     <div class="opening-title">
-      <p class="eyebrow">An independent history</p>
-      <h1>Melanotan-1</h1>
-      <p class="cover-question">What happens when sunlight hurts?</p>
-      <p class="standfirst">How a search for a safer tan led to a medicine called afamelanotide.</p>
+      <div class="cover-credit"><h1>Melanotan-1</h1><span>Independent history</span></div>
+      <p class="cover-question">What happens <br />when <em>sunlight <br />hurts?</em></p>
+      <p class="standfirst">A search for a safer tan led to afamelanotide, a medicine for people who cannot tolerate light.</p>
       <div class="cover-links">
-        {published[0] && <a class="begin" href={chapterPath(published[0])}>Read the story <span aria-hidden="true">→</span></a>}
-        <a href="/atlas/">Molecular atlas <span aria-hidden="true">↗</span></a>
+        {published[0] && <a class="begin" href={chapterPath(published[0])}>Read chapter {pad(published[0].data.number)} <span aria-hidden="true">→</span></a>}
+        <a href="#chapters">All chapters <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </div>
 
+  <nav class="part-nav" aria-label="Jump to a part of the story">
+    <div>
+      {parts.map((part, i) => (
+        <a href={'#' + part.id}>
+          <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
+            <circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" opacity=".38" />
+            {i === 1
+              ? <circle cx="30" cy="30" r="20" fill="var(--sun)" />
+              : <path d={i === 0 ? 'M10 30a20 20 0 0 1 40 0Z' : 'M10 30a20 20 0 0 0 40 0Z'} fill="var(--sun)" />}
+            <path d="M0 30H60" stroke="currentColor" />
+          </svg>
+          <span><small>Chapters {pad(part.start)}–{pad(part.entries.at(-1)!.data.number)}</small>{part.title}</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      ))}
+    </div>
+  </nav>
+
   <section class="chapter-index" aria-labelledby="chapters">
     <div class="archive-heading">
-      <h2 id="chapters">Chapters</h2>
+      <h2 id="chapters" tabindex="-1">Chapters</h2>
       <p>{published.length} published</p>
     </div>
-    <ol>
-      {chapters.map((c) => (
-        <li class="slat">
-          <span class="num">{String(c.data.number).padStart(2, '0')}</span>
-          {c.data.status === 'published' && (
-            <img class="chapter-print" src={`/art/${c.id}.webp`} width="360" height="160" alt="" loading="lazy" />
-          )}
-          <div class="chapter-label">
-            <h3>
-              {visible.has(c.id) ? (
-                <a class="stretched-link" href={chapterPath(c)}>
-                  {c.data.title}
-                  <svg class="chapter-arrow" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
-                </a>
-              ) : c.data.title}
-            </h3>
-            {c.data.status === 'published'
-              ? <span class="source-count">{c.data.sources.length} {c.data.sources.length === 1 ? 'source' : 'sources'}</span>
-              : <span class="status">In progress</span>}
-            <p class="visually-hidden">{c.data.description}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
+    {parts.map((part, i) => (
+      <section class="story-part" aria-labelledby={part.id}>
+        <header>
+          <h3 id={part.id} tabindex="-1"><span>Part {pad(i + 1)}</span>{part.title}</h3>
+          <p>{part.question}</p>
+        </header>
+        <ol start={part.start}>
+          {part.entries.map(c => (
+            <li class="slat">
+              <div class="chapter-still">
+                {c.data.status === 'published' && (
+                  <img class="chapter-print" src={`/art/${c.id}.webp`} width="360" height="160" alt="" loading="lazy" />
+                )}
+              </div>
+              <div class="chapter-label">
+                <div class="slat-meta">
+                  <span class="num">Chapter {pad(c.data.number)}</span>
+                  {c.data.status === 'published'
+                    ? <span class="source-count">{c.data.sources.length} {c.data.sources.length === 1 ? 'source' : 'sources'}</span>
+                    : <span class="status">In progress</span>}
+                </div>
+                <h4>
+                  {visible.has(c.id) ? (
+                    <a class="stretched-link" href={chapterPath(c)} aria-describedby={'intro-' + c.id}>
+                      {c.data.title}
+                      <svg class="chapter-arrow" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
+                    </a>
+                  ) : c.data.title}
+                </h4>
+              </div>
+              <p id={'intro-' + c.id}>{c.data.description}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
   </section>
   <div class="story-note">
     <div class="prose">

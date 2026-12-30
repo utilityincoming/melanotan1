@@ -264,6 +264,25 @@ it('renders source-linked evidence figures', () => {
   }
 });
 
+it('lets readers enter three parts and find every chapter in reading order', () => {
+  const home = read('index.html');
+  const nav = home.split('<nav class="part-nav"')[1]!.split('</nav>')[0]!;
+  const parts = [...home.matchAll(/<section class="story-part" aria-labelledby="([^"]+)">([^]*?)<\/section>/g)];
+  const ids = parts.map(m => m[1]);
+  assert.deepEqual(ids, ['discovery', 'turning-point', 'approval']);
+  assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), ids);
+  const ordered = [...chapters].sort((a, b) => Number(a.data.number) - Number(b.data.number));
+  parts.forEach(([, id, content], index) => {
+    assert.ok(content!.includes('id="' + id + '"'));
+    const expected = ordered.slice(index * 3, index * 3 + 3).filter(c => c.data.status === 'published');
+    assert.deepEqual([...content!.matchAll(/href="\/chapters\/([^/]+)\/"/g)].map(m => m[1]), expected.map(c => c.slug));
+    for (const { slug } of expected) {
+      assert.ok(content!.includes('aria-describedby="intro-' + slug + '"'));
+      assert.ok(content!.includes('<p id="intro-' + slug + '">'));
+    }
+  });
+});
+
 it('completes all nine chapter pages', () => {
   assert.deepEqual(chapters.filter(c => c.data.status === 'published').map(c => c.data.number).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   const home = read('index.html');

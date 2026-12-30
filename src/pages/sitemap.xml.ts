@@ -4,7 +4,7 @@ import { chapterPath, isoDate, visibleChapters } from '../lib/chapters.ts';
 
 export const GET: APIRoute = async () => {
   const pages = [
-    { path: '/', lastmod: '2026-12-28' },
+    { path: '/', lastmod: '2026-12-29' },
     ...(await visibleChapters()).filter(c => c.data.status === 'published').map((c) => ({
       path: chapterPath(c),
       lastmod: isoDate(c.data.lastChecked!),
