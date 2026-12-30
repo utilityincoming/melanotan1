@@ -90,6 +90,24 @@ try {
         assert.equal(await page.evaluate(() => scrollY), 0);
       }
       if (path === '/insights/') {
+        const reports = page.locator('.reports article:visible');
+        const selection = () => reports.evaluateAll(rows => rows.map(row => row.id));
+        assert.deepEqual(await selection(), ['report-1991', 'report-2015']);
+        await page.locator('#pick-1991').press('Space');
+        await page.locator('#pick-2019').click();
+        assert.deepEqual(await selection(), ['report-2015', 'report-2019']);
+        for (const box of await page.locator('.clinical input').all()) await box.check();
+        assert.equal(await reports.count(), 6);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        for (const box of await page.locator('.clinical input').all()) await box.uncheck();
+        assert.ok(await page.locator('.clinical .empty').isVisible());
+        await page.locator('.clinical button[type="reset"]').click();
+        assert.deepEqual(await selection(), ['report-1991', 'report-2015']);
+        if (width === 1440) {
+          await page.emulateMedia({ media: 'print' });
+          assert.equal(await reports.count(), 6);
+          await page.emulateMedia({ media: 'screen' });
+        }
         for (const href of [guide, pigment]) {
           assert.ok(await page.locator('h2 a[href="' + href + '"]').isVisible());
         }
@@ -135,7 +153,7 @@ try {
         assert.ok(await answer.isHidden());
         await faq.locator('a[href="#cost"]').click();
         assert.equal(new URL(page.url()).hash, '#cost');
-        const price = faq.locator('#implant-cost');
+        const price = faq.locator('details:has(#implant-cost)');
         await price.locator('summary').press('Enter');
         assert.ok(await price.getByText('$47,094.72', { exact: true }).isVisible());
         const items = faq.locator('details');
@@ -144,6 +162,14 @@ try {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         // The next viewport reuses this page and expects collapsed answers.
         await items.evaluateAll(rows => rows.forEach(row => { row.open = false; }));
+        if (width === 1440) {
+          await page.goto(origin + guide + '#implant-cost');
+          await price.locator('p').first().waitFor({ state: 'visible' });
+          assert.ok(await price.evaluate(el => el.open));
+          await page.goto(origin + guide + '#onset');
+          await faq.locator('#onset p').waitFor({ state: 'visible' });
+          assert.ok(await faq.locator('#onset a[href="#onset"]').isVisible());
+        }
       }
       if (path === '/') {
         assert.equal(state.stacked, mobile);
