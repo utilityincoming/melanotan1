@@ -8,6 +8,7 @@ interface Props {
   anchor?: boolean;
   showType?: boolean;
   index?: boolean;
+  groups?: string;
   usedOn?: { path: string; title: string }[];
 }
 
@@ -19,11 +20,21 @@ const pubmed = r.verified && r.pmid && new URL(r.url).hostname !== 'pubmed.ncbi.
   : undefined;
 ---
 
-<li id={anchor ? `ref-${r.id}` : undefined}>
-  {(showType || r.type === 'company') && <span class="source-kind">{referenceTypes[r.type]}</span>}
-  <span class="ref-authors">{r.authors.replace(/\.$/, '')}. {r.year}.</span>{' '}
-  <a href={r.url}>{r.title}</a>{/[.!?]$/.test(r.title) ? '' : '.'}{' '}
-  <span>{r.source}.</span>
+<li id={anchor ? `ref-${r.id}` : undefined} data-groups={Astro.props.groups}>
+  {index ? (
+    <div class="record-heading">
+      <div class="record-key"><time datetime={String(r.year)}>{r.year}</time><span>{referenceTypes[r.type]}</span></div>
+      <h4><a href={r.url}>{r.title}</a></h4>
+      <p>{r.authors.replace(/\.$/, '')}. <span>{r.source}</span></p>
+    </div>
+  ) : (
+    <Fragment>
+      {(showType || r.type === 'company') && <span class="source-kind">{referenceTypes[r.type]}</span>}
+      <span class="ref-authors">{r.authors.replace(/\.$/, '')}. {r.year}.</span>{' '}
+      <a href={r.url}>{r.title}</a>{/[.!?]$/.test(r.title) ? '' : '.'}{' '}
+      <span>{r.source}.</span>
+    </Fragment>
+  )}
   {identifiers.length > 0 && <span class="ref-identifiers">
     {identifiers.map(({scheme, value}) => scheme === 'PMID' && pubmed
       ? <a href={pubmed}>PMID {value}</a>
@@ -35,4 +46,5 @@ const pubmed = r.verified && r.pmid && new URL(r.url).hostname !== 'pubmed.ncbi.
   {archive && <span class="ref-provenance"><a href={archive.url}>{archive.label}, <time datetime={archive.date}>{archive.date}</time></a></span>}
   <a class="ref-permalink" href={referencePath(r.id)}>{index ? "Permanent record" : "Source record"}</a>
   {index && (usedOn.length > 0 ? <div class="ref-usage"><span>Referenced in</span><ul>{usedOn.map((u) => <li><a href={u.path}>{u.title}</a></li>)}</ul></div> : <span class="ref-provenance">Not referenced by current public material.</span>)}
+  {index && <a class="back-library" href="#library">Back to filters ↑</a>}
 </li>

@@ -333,6 +333,36 @@ it('exposes a source-linked molecular atlas without changing chapter publication
   assert.ok(Math.abs(Number(band[2]) - 21.4) < 0.000001);
 });
 
+it('indexes each reference once by year, type and every citing chapter', () => {
+  const html = read('references/index.html');
+  const css = read('library-filters.css');
+  const data = JSON.parse(read('references.json')).references as {
+    id: string; type: string; year: number; referencedIn: { path: string }[];
+  }[];
+  const rows = [...html.matchAll(/<li id="ref-([^"]+)" data-groups="([^"]+)"/g)];
+  assert.equal(rows.length, data.length);
+  assert.equal(new Set(rows.map(m => m[1])).size, data.length);
+  let lastYear = Infinity;
+  const counts = new Map<string, number>();
+  for (const [, id, tags] of rows) {
+    const record = data.find(r => r.id === id)!;
+    assert.ok(record.year <= lastYear);
+    lastYear = record.year;
+    const chapters = record.referencedIn.flatMap(u => {
+      const slug = new URL(u.path).pathname.match(/^\/chapters\/([^/]+)\//)?.[1];
+      return slug ? ['cited-in-' + slug] : [];
+    });
+    const expected = ['references-' + record.type, 'years-' + Math.floor(record.year / 10) * 10, ...chapters];
+    assert.deepEqual(tags!.split(' ').sort(), expected.sort(), id);
+    for (const tag of expected) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  for (const [tag, count] of counts) {
+    assert.ok(html.includes('href="#' + tag + '"'), tag);
+    assert.ok(html.split('id="' + tag + '"')[1]!.split('</h3>')[0]!.includes('(' + count + ')'));
+    assert.ok(css.includes('#' + tag + ':target ~ .library-records'), tag);
+  }
+});
+
 it('publishes bidirectional source provenance and only public usage paths', () => {
   const data = JSON.parse(read('references.json'));
   assert.equal(data.schemaVersion, 1);

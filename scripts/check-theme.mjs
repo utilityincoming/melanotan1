@@ -27,6 +27,7 @@ try {
   const guide = '/melanotan-1-dosage-guide/';
   const paths = ['/', '/atlas/', '/timeline/', '/insights/', guide];
   const chapterPaths = [];
+  paths.push('/references/');
   for (const path of paths) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response?.status(), 200, path);
@@ -169,6 +170,33 @@ try {
           await page.locator('.timeline-period header a').last().click();
           assert.equal(await page.locator('#decades:target').count(), 1);
         }
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
+      if (path === '/references/') {
+        await page.locator('.library-art img').evaluate(img => img.decode());
+        const rows = page.locator('.library-records > li');
+        const total = await rows.count();
+        const visible = page.locator('.library-records > li:visible');
+        const chapterMenu = page.locator('.library-filters details');
+        if (!await chapterMenu.evaluate(el => el.open)) await chapterMenu.locator('summary').click();
+        for (const link of await page.locator('.year-index a, .library-filters nav a').all()) {
+          const hash = await link.getAttribute('href');
+          const expected = await page.locator('.library-records > li[data-groups~="' + hash.slice(1) + '"]').count();
+          assert.ok(expected > 0);
+          await link.click();
+          assert.equal(await page.locator('.library-selection:target').getAttribute('id'), hash.slice(1));
+          assert.equal(await visible.count(), expected);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
+        await page.locator('.library-selection:target a').click();
+        assert.equal(await visible.count(), total);
+        await page.locator('.library-filters a[href="#references-patent"]').click();
+        const topic = page.locator('#evidence details').first();
+        if (!await topic.evaluate(el => el.open)) await topic.locator('summary').click();
+        await topic.locator('a[href="/references/#ref-sawyer-1980"]').click();
+        assert.ok(await page.locator('#ref-sawyer-1980:target').isVisible());
+        assert.equal(await visible.count(), total);
+        await topic.locator('summary').click();
         await page.evaluate(() => window.scrollTo(0, 0));
       }
       if (path === '/atlas/') {

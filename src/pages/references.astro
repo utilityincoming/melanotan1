@@ -1,67 +1,109 @@
 ---
+import { createHash } from 'node:crypto';
+import '../styles/library.css';
 import EvidenceExplorer from '../components/EvidenceExplorer.astro';
 import Base from '../layouts/Base.astro';
 import ReferenceItem from '../components/ReferenceItem.astro';
 import { publicSourceUsage } from '../lib/public-sources.ts';
-import { references, type ReferenceType } from '../data/references.ts';
+import { referenceLibrary } from '../lib/reference-library.ts';
 
-const groups: { type: ReferenceType; title: string; intro?: string }[] = [
-  { type: 'paper', title: 'Papers' },
-  { type: 'trial', title: 'Trial records' },
-  { type: 'regulator', title: 'Regulators' },
-  {
-    type: 'company',
-    title: 'Company statements',
-    intro: 'Published by the manufacturer, which has an interest in how they read.',
-  },
-  { type: 'registry', title: 'Identity and label records', intro: 'These records establish chemical or product identity, not clinical effectiveness.' },
-  { type: 'patent', title: 'Patents' },
-];
 const usages = await publicSourceUsage();
-const checked = references.filter((r) => r.verified).length;
-const sorted = [...references].sort((a, b) => a.year - b.year || a.authors.localeCompare(b.authors));
+const { records, byType, byChapter, byDecade, filters, rules } = await referenceLibrary();
+const version = createHash('sha256').update(rules).digest('hex').slice(0, 16);
+const checked = records.filter(r => r.verified).length;
+const peak = Math.max(...byDecade.map(g => g.records.length));
 ---
-
 <Base
-  title="References · melanotan-1"
-  description="Every source used on this site, grouped by type: papers, trial records, regulators and company statements."
+  title="Reference library · melanotan-1"
+  description="Browse the sources behind the history of melanotan-1 by decade, chapter or source type. Trace papers, trials and regulatory decisions to the pages that cite them."
 >
-  <div class="page-head">
-    <h1>References</h1>
-    <p>
-      The bibliography, grouped by source type, includes records not yet used. A recorded check is not medical review or a guarantee that a source supports every possible claim. Unverified records are retained but never cited.
-    </p>
-    <nav class="index-links" aria-label="Find evidence by question">
-      <a href="#evidence">Evidence explorer</a>
-      <a href="/melanotan-1-vs-afamelanotide/#sources">Names and product approval</a>
-      <a href="/atlas/#identifiers">Substance records</a>
-      <a href="/chapters/approval/#epp-trial-comparison">EPP trial endpoints</a>
-    </nav>
-    <div class="reference-summary"><strong>{checked} checked</strong><span>{references.length - checked} unverified</span><a href="/about/#editorial">Editorial methodology</a><a href="/references.json">Reference data (JSON)</a></div>
-    <nav class="index-links" aria-label="Reference types">
-      {groups.map((g) => {
-        const count = sorted.filter((r) => r.type === g.type).length;
-        return count > 0 && <a href={`#references-${g.type}`}>{g.title} ({count})</a>;
-      })}
-    </nav>
-  </div>
-  <EvidenceExplorer usages={usages} />
-  {
-    groups.map((g) => {
-      const items = sorted.filter((r) => r.type === g.type);
-      return (
-        items.length > 0 && (
-          <section class="sources">
-            <h2 id={`references-${g.type}`}>{g.title}</h2>
-            {g.intro && <p>{g.intro}</p>}
-            <ul>
-              {items.map((r) => (
-                <ReferenceItem reference={r} index usedOn={usages.get(r.id)} />
+  <link slot="head" rel="stylesheet" href={`/library-filters.css?v=${version}`} />
+  <header class="library-cover">
+    <div class="library-intro">
+      <div class="library-title">
+        <p class="eyebrow">{records.at(-1)!.year} — {records[0]!.year} · {records.length} records</p>
+        <h1>Reference <em>library</em></h1>
+        <nav aria-label="Reference library">
+          <a href="#library">Browse records ↓</a>
+          <a href="#evidence">Evidence explorer ↓</a>
+        </nav>
+      </div>
+      <div class="library-art">
+        <img src="/art/covers/approval.webp" alt="" width="500" height="330" fetchpriority="high" />
+      </div>
+    </div>
+  </header>
+  <div class="library-wrap">
+    <div class="evidence-desk">
+      <EvidenceExplorer usages={usages} />
+      <nav aria-label="Find evidence by question">
+        <a href="/melanotan-1-vs-afamelanotide/#sources">Names and product approval</a>
+        <a href="/atlas/#identifiers">Substance records</a>
+        <a href="/chapters/approval/#epp-trial-comparison">EPP trial endpoints</a>
+      </nav>
+    </div>
+    <section aria-labelledby="library" class="library-index">
+      <header class="library-heading">
+        <h2 id="library" tabindex="-1">Source records</h2>
+        <p>{checked} checked · {records.length - checked} unverified</p>
+      </header>
+      <p class="library-note">A recorded check means an editor opened the source. It does not establish medical review. The library includes unused records. Unverified records are never cited.</p>
+      <nav class="year-index" aria-label="Records by decade">
+        {byDecade.map(g => (
+          <a href={'#' + g.id} aria-label={`${g.title}, ${g.records.length} records`}>
+            <span>{g.records.length}</span>
+            <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+              <rect width={100 * g.records.length / peak} height="8" fill="currentColor" />
+            </svg>
+            {g.title}
+          </a>
+        ))}
+      </nav>
+      <p class="library-years">Decades use the record year. For papers this is the publication year. Other records can use the year of a decision or deposit.</p>
+      <div class="library-layout">
+        <div class="library-filters">
+          <nav aria-label="Reference types">
+            <h3>Source type</h3>
+            {byType.map(g => <a href={'#' + g.id}>{g.title} <span>{g.records.length}</span></a>)}
+          </nav>
+          <details>
+            <summary>Filter by chapter</summary>
+            <nav aria-label="Sources by chapter">
+              {byChapter.map(g => (
+                <a href={'#' + g.id}>
+                  <img src={`/art/${g.slug}.webp`} alt="" loading="lazy" width="360" height="160" />
+                  <span>{g.number} · {g.title}</span>
+                  <span>{g.records.length}</span>
+                </a>
               ))}
-            </ul>
-          </section>
-        )
-      );
-    })
-  }
+            </nav>
+          </details>
+          <div class="library-tools">
+            <a href="/about/#editorial">Editorial methodology</a>
+            <a href="/references.json">Reference data (JSON)</a>
+          </div>
+        </div>
+        <div class="library-list">
+          <h3 id="all-records" class="all-records" tabindex="-1">All records <span>Newest first</span></h3>
+          {filters.map(g => (
+            <div class="library-selection" id={g.id} tabindex="-1">
+              <h3>{'number' in g ? 'Chapter ' + g.number + ' · ' : ''}{g.title} ({g.records.length})</h3>
+              <a href="#all-records">Show all records</a>
+              {'intro' in g && g.intro && <p>{g.intro}</p>}
+            </div>
+          ))}
+          <ul class="library-records" role="list">
+            {records.map(r => (
+              <ReferenceItem reference={r} index
+                groups={filters.filter(g => g.records.includes(r)).map(g => g.id).join(' ')}
+                usedOn={usages.get(r.id)?.map(u => {
+                  const chapter = byChapter.find(c => u.path.startsWith('/chapters/' + c.slug + '/'));
+                  return chapter ? { ...u, title: 'Ch. ' + chapter.number + ' · ' + u.title } : u;
+                })} />
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
 </Base>
