@@ -24,11 +24,20 @@ try {
     }
   }
 
-  for (const path of ['/', '/chapters/the-arizona-idea/', '/atlas/', '/timeline/', '/chapters/a-different-patient/']) {
+  const paths = ['/', '/atlas/', '/timeline/'];
+  const chapterPaths = [];
+  for (const path of paths) {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response?.status(), 200, path);
+    if (path === '/') {
+      const chapters = await page.locator('.chapter-index .slat a').evaluateAll(links =>
+        links.map(a => a.getAttribute('href')));
+      assert.equal(chapters.length, 9);
+      chapterPaths.push(...chapters);
+      paths.push(...chapters);
+    }
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [320, 768, 1440]) {
+    for (const width of [320, 390, 768, 1440]) {
       await page.emulateMedia({ colorScheme: width === 768 ? 'dark' : 'light' });
       await page.setViewportSize({ width, height: 900 });
       const state = await page.evaluate(() => {
@@ -50,7 +59,7 @@ try {
       console.log(path, width, state);
       assert.ok(state.loaded && state.shared);
       assert.match(state.body, /Literata/);
-      assert.match(state.heading, ['/', '/atlas/', '/timeline/'].includes(path) ? /Literata/ : /Archivo/);
+      assert.match(state.heading, /Literata/);
       for (const font of ['Literata', 'Archivo']) assert.ok(state.fonts.some(name => name.includes(font)), font);
       const mobile = width <= 768;
       assert.equal(state.navigation, mobile ? 'none' : 'flex');
@@ -75,6 +84,29 @@ try {
         }
         await page.locator('.frontispiece img').evaluate(img => img.decode());
       }
+      if (path.startsWith('/chapters/')) {
+        const cover = page.locator('.chapter-orbit img');
+        await cover.evaluate(img => img.decode());
+        assert.equal(await cover.getAttribute('src'), '/art/covers/' + path.split('/')[2] + '.webp');
+        const chapter = chapterPaths.indexOf(path) + 1;
+        const markers = page.locator('.chapter-track span');
+        assert.equal(await markers.count(), 9);
+        assert.equal(await page.locator('.chapter-track .current').count(), 1);
+        assert.ok(await markers.nth(chapter - 1).evaluate(el => el.classList.contains('current')));
+        assert.ok(await page.locator('.chapter-deck').isVisible());
+        assert.equal(await page.locator('.neighbors .next-cover').getAttribute('href'),
+          chapterPaths[chapter] ?? '/#chapters');
+        if (width <= 736) {
+          const summary = page.locator('.contents-mobile summary');
+          await summary.click();
+          assert.ok(await page.locator('.contents-mobile a[href="#sources"]').isVisible());
+          await summary.press('Enter');
+          assert.equal(await page.locator('.contents-mobile a:visible').count(), 0);
+        }
+        assert.equal(await page.locator('.chapter-article > .prose').evaluate(el =>
+          getComputedStyle(el, '::before').animationName), 'none');
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
       if (path === '/timeline/') {
         const picker = page.locator('.year-picker');
         for (const year of ['1980', '1986', '2014', '2019']) {
@@ -95,6 +127,26 @@ try {
         await art.evaluate(img => img.decode());
         await page.evaluate(() => window.scrollTo(0, 0));
       }
+    }
+    if (path === chapterPaths[0]) {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const progress = await page.locator('.chapter-article > .prose').evaluate(async el => {
+        if (!CSS.supports('animation-timeline: view()') || !CSS.supports('animation-range: contain')) return null;
+        const top = el.getBoundingClientRect().top + scrollY;
+        const travel = el.clientHeight - innerHeight;
+        const results = [];
+        for (const fraction of [0, 0.5, 1]) {
+          window.scrollTo({ top: top + travel * fraction, behavior: 'instant' });
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          results.push(new DOMMatrix(getComputedStyle(el, '::before').transform).a);
+        }
+        return results;
+      });
+      if (progress) {
+        assert.ok(progress[0] < .03 && Math.abs(progress[1] - .5) < .04 && progress[2] > .97,
+          'Expected progress to follow prose alone: ' + progress);
+      }
+      await page.emulateMedia({ reducedMotion: 'reduce' });
     }
   }
 } finally {

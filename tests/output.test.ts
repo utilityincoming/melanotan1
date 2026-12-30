@@ -285,12 +285,22 @@ it('links chapter contents and navigates between published chapters, skipping dr
     const headings = [...html.matchAll(/<h2 id="([^"]+)"/g)].map(m => m[1]);
     assert.deepEqual([...mobile.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), headings, c.slug);
     assert.ok(mobile.includes(`href="#sources">Sources (${(c.data.sources as string[]).length})`), c.slug);
+    const cover = 'art/covers/' + c.slug + '.webp';
+    const art = readFileSync(join(dist, cover));
+    assert.ok(art.length < 60_000, cover);
+    assert.match(html, new RegExp('<img src="/' + cover + '"[^>]*fetchpriority="high"'), c.slug);
+    assert.ok(html.includes('class="chapter-deck"'), c.slug);
+    assert.ok(html.includes('class="chapter-position"'), c.slug);
+    assert.ok(html.includes('href="#continue"'), c.slug);
+    assert.ok(html.indexOf('id="continue"') < html.indexOf('id="sources"'), c.slug);
     const previous = published[i - 1];
     const next = published[i + 1];
     assert.equal(html.includes('rel="prev"'), Boolean(previous));
     assert.equal(html.includes('rel="next"'), Boolean(next));
     if (previous) assert.ok(html.includes(`href="/chapters/${previous.slug}/" rel="prev"`), c.slug);
     if (next) assert.ok(html.includes(`href="/chapters/${next.slug}/" rel="next"`), c.slug);
+    if (next) assert.ok(html.includes(`src="/art/${next.slug}.webp"`), c.slug);
+    else assert.ok(html.includes('href="/#chapters" class="next-cover end-cover"'), c.slug);
     assert.ok(html.includes('class="source-kind"'), c.slug);
   }
 });

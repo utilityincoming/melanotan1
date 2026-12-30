@@ -14,6 +14,7 @@ import { citationMetadata } from '../../lib/provenance.ts';
 import { site } from '../../config.ts';
 import { getReference } from '../../data/references.ts';
 import {
+  allChapters,
   chapterPath,
   isoDate,
   longDate,
@@ -22,18 +23,19 @@ import {
 
 export async function getStaticPaths() {
   const visible = await visibleChapters();
+  const chapterCount = (await allChapters()).length;
   const published = visible.filter((c) => c.data.status === 'published');
   return visible.map((chapter) => {
     const previous = published.findLast((c) => c.data.number < chapter.data.number);
     const next = published.find((c) => c.data.number > chapter.data.number);
     return {
       params: { slug: chapter.id },
-      props: { chapter, previous, next },
+      props: { chapter, previous, next, chapterCount },
     };
   });
 }
 
-const { chapter, previous, next } = Astro.props;
+const { chapter, previous, next, chapterCount } = Astro.props;
 const { data } = chapter;
 const { Content, headings } = await render(chapter);
 const sections = headings.filter((heading) => heading.depth === 2);
@@ -81,10 +83,7 @@ const photograph = {
   licenceUrl: 'https://unsplash.com/license',
 };
 
-const neighbors = [
-  { chapter: previous, label: 'Previous published', rel: 'prev' },
-  { chapter: next, label: 'Next published', rel: 'next' },
-];
+const folio = (number: number) => String(number).padStart(2, '0');
 ---
 
 <Base
@@ -100,20 +99,36 @@ const neighbors = [
 >
   <article class="chapter-article" id="article">
     <header class="chapter-head">
-      <p class="chapter-index">
-        <span class="chapter-num" aria-hidden="true">{data.number}</span>
-        <span>Chapter {data.number} of 9</span>
-      </p>
-      <h1>{data.title}</h1>
-      {site.author && <p class="byline">Written by {site.author.name} · {site.author.credential}</p>}
-      {
-        data.lastChecked && (
-          <p class:list={['checked', { stale }]}>
-            {stale && <span class="visually-hidden">may be out of date. </span>}
-            Last checked against its sources on <time datetime={lastChecked}>{longDate(data.lastChecked)}</time>
+      <div class="chapter-cover">
+        <div class="chapter-intro">
+          <p class="chapter-position">
+            Chapter {folio(data.number)} of {folio(chapterCount)}
+            <span class="chapter-track" aria-hidden="true">
+              {Array.from({ length: chapterCount }, (_, i) => (
+                <span class:list={{ current: i + 1 === data.number }}></span>
+              ))}
+            </span>
           </p>
-        )
-      }
+          <h1>{data.title}</h1>
+          <p class="chapter-deck">{data.description}</p>
+          {site.author && <p class="byline">Written by {site.author.name} · {site.author.credential}</p>}
+          <div class="chapter-meta">
+            <a href="#sources">{data.sources.length} {data.sources.length === 1 ? 'source' : 'sources'}</a>
+            {data.lastChecked && (
+              <p class:list={['checked', { stale }]}>
+                {stale && <span class="visually-hidden">may be out of date. </span>}
+                Last checked <time datetime={lastChecked}>{longDate(data.lastChecked)}</time>
+              </p>
+            )}
+          </div>
+        </div>
+        {data.status === 'published' && (
+          <div class="chapter-orbit">
+            <img src={`/art/covers/${chapter.id}.webp`} width="500" height="330"
+              alt={chapterArt(chapter.id).description} loading="eager" fetchpriority="high" />
+          </div>
+        )}
+      </div>
     </header>
     <nav class="chapter-contents" aria-label="In this chapter">
       <a class="chapter-catalog" href="/#chapters">All chapters</a>
@@ -137,6 +152,35 @@ const neighbors = [
       {chapter.id === 'a-different-patient' && <Figure src={hand} night={night} {...photograph} />}
       <Content components={{ Cite }} />
     </div>
+    <nav class="neighbors" aria-label="Chapters" id="continue">
+      {next ? (
+        <a href={chapterPath(next)} rel="next" class="next-cover">
+          <img src={`/art/${next.id}.webp`} alt="" loading="lazy" width="360" height="160" />
+          <span>
+            <span class="turn-label">Next · Chapter {folio(next.data.number)}</span>
+            <span class="turn-title">{next.data.title}</span>
+          </span>
+          <span class="turn-arrow" aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <a href="/#chapters" class="next-cover end-cover">
+          <span class="end-sun" aria-hidden="true"></span>
+          <span>
+            <span class="turn-label">End of the story</span>
+            <span class="turn-title">Return to all chapters</span>
+          </span>
+          <span class="turn-arrow" aria-hidden="true">↑</span>
+        </a>
+      )}
+      <div class="chapter-return">
+        {previous && (
+          <a href={chapterPath(previous)} rel="prev">
+            <span aria-hidden="true">← </span>{previous.data.title}
+          </a>
+        )}
+        <a href="#article">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </nav>
     <section class="sources" aria-labelledby="sources">
       <div class="source-heading">
         <h2 id="sources">Sources</h2>
@@ -145,21 +189,7 @@ const neighbors = [
       <ol>
         {data.sources.map((id) => <ReferenceItem reference={getReference(id)} showType />)}
       </ol>
+      <a class="after-sources" href="#continue">Return to chapter navigation <span aria-hidden="true">↑</span></a>
     </section>
   </article>
-  {(previous || next) && <nav class="neighbors" aria-label="Chapters">
-    {
-      neighbors.map(
-        ({ chapter: c, label, rel }) =>
-          c && (
-            <div class={rel}>
-              <span class="label">
-                {label}: chapter {c.data.number}
-              </span>
-              <a href={chapterPath(c)} rel={rel}>{c.data.title}</a>
-            </div>
-          ),
-      )
-    }
-  </nav>}
 </Base>
