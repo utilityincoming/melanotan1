@@ -1,5 +1,6 @@
 ---
 import Insight from '../layouts/Insight.astro';
+import DosageFaq from '../components/DosageFaq.astro';
 import ImplantEvidence from '../components/ImplantEvidence.astro';
 import Cite from '../components/Cite.astro';
 import VialPlate from '../components/VialPlate.astro';
@@ -9,7 +10,11 @@ Astro.locals.citations = dosageGuide.sources;
 ---
 <Insight guide={dosageGuide}>
   <VialPlate slot="art" />
-  <p><strong>There is no FDA-approved Melanotan 1 dosage for tanning.</strong> The FDA approved Scenesse, a 16 mg afamelanotide implant, for adults with a history of painful reactions to light from <a href="/glossary/#epp">erythropoietic protoporphyria (EPP)</a>. A trained healthcare professional places one implant under the skin every two months. The aim is to give patients more time in light without pain.<Cite id="fda-label-2024" /></p>
+  <p><strong>There is no FDA-approved Melanotan 1 dosage for tanning.</strong> Scenesse is a 16 mg afamelanotide implant for adults who have had painful reactions to light from <a href="/glossary/#epp">erythropoietic protoporphyria (EPP)</a>. The goal is more time in sunlight without pain.<Cite id="fda-label-2024" /></p>
+
+  <p>Montana’s October 2026 fee schedule puts the drug at about <strong>$47,095 per implant</strong>.<Cite id="mt-asc-2026" /> Now imagine a grey-market listing offering a 10 mg vial of “Melanotan 1” for <strong>$37</strong>. Is the same medicine really a thousand times cheaper?</p>
+
+  <p>The two prices describe different products. The state sets a payment rate for a finished implant. The seller names a price for powder whose contents we can’t verify. The surprising part is that both products come in vials.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
 
   <nav class="index-links" aria-label="In this article">
     <a href="#vial">Inside the vial</a>
@@ -18,6 +23,7 @@ Astro.locals.citations = dosageGuide.sources;
     <a href="#math">Vial math</a>
     <a href="#risks">Risks</a>
     <a href="#questions">FAQ</a>
+    <a href="#cost">Cost and access</a>
   </nav>
 
   <h2 id="vial">The powder and the rod</h2>
@@ -62,21 +68,5 @@ Astro.locals.citations = dosageGuide.sources;
   <p>Existing moles and freckles can darken. The label recommends a full-body skin examination twice a year and continued sun and light protection. Serious allergic reactions, including anaphylaxis, have been reported since approval. Symptoms of a serious allergic reaction require immediate medical attention.<Cite id="fda-label-2024" /></p>
   <p>Australia’s Therapeutic Goods Administration warns that unapproved melanotan products sold online may contain counterfeit or poor-quality ingredients. It advises people who have used them to stop and speak with a healthcare professional.<Cite id="tga-melanotan-2025" /></p>
 
-  <h2 id="questions">Frequently asked questions</h2>
-  <details>
-    <summary>Can a 10 mg vial substitute for Scenesse?</summary>
-    <p>No. A powder with a similar name has no demonstrated equivalence to the controlled-release implant. The US label covers the finished implant for EPP.<Cite id="fda-label-2024 tga-melanotan-2025" /></p>
-  </details>
-  <details>
-    <summary>Does the label say how much water to add?</summary>
-    <p>No. Scenesse comes as a solid rod. Its prescribing information provides no instructions for mixing a powder for tanning.<Cite id="fda-label-2024" /></p>
-  </details>
-  <details>
-    <summary>Did Melanotan 1 actually darken skin?</summary>
-    <p>Yes. Researchers measured increased pigmentation in volunteers. That result cannot establish a safe cosmetic regimen or replace sun protection.<Cite id="levine-1991 tga-melanotan-2025" /></p>
-  </details>
-  <details>
-    <summary>Did the 1996 Dorr study test Melanotan 1?</summary>
-    <p>That pilot study tested Melanotan II, a different, cyclic peptide. The dose-ranging paper on Melanotan 1 appeared in 1999.<Cite id="dorr-1996 levine-1999" /> <a href="/chapters/two-melanotans/">Compare the two molecules in Chapter 4</a>.</p>
-  </details>
+  <DosageFaq />
 </Insight>
