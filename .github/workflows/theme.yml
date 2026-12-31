@@ -14,17 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - if: github.event_name == 'pull_request'
         run: npm ci && npm run build
       - name: Install browser tooling outside the site
         run: |
-          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright@1.66.1
           cp scripts/check-theme.mjs "$RUNNER_TEMP/check-theme.mjs"
       - name: Check built pages
         if: github.event_name == 'pull_request'
