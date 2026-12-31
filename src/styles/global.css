@@ -1475,6 +1475,7 @@ article.chapter-article { max-width: none; padding-inline: 0; }
   text-transform: uppercase;
   letter-spacing: .12em;
 }
+.residue-explorer legend h2 { font: inherit; letter-spacing: inherit; line-height: inherit; margin: 0; }
 .residue-detail h3 {
   font: 420 clamp(1.6rem, 3.4vw, 2.75rem)/1.16 var(--body);
   margin-top: .4rem;

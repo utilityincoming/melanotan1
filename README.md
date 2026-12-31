@@ -2,7 +2,7 @@
 
 The story of afamelanotide: how a molecule from an Arizona lab, once meant for tanning, became an approved medicine for people who cannot tolerate light.
 
-[melanotan1.com](https://melanotan1.com) · Status: pre-launch
+[melanotan1.com](https://melanotan1.com) · Status: live and open to search engines; final editorial sign-off pending
 
 ## The story
 
@@ -42,7 +42,9 @@ An approval or trial result for Scenesse is never presented as evidence for an u
 - Claims cite primary papers, trial records or regulators where available; reviews and later histories are identified in the bibliography. Identity records are not clinical evidence. Company statements are labeled as such.
 - Regulatory and pipeline status carries an "as of" date.
 - Failed trials, side effects and open questions get the same prominence as successes.
-- No dosing, reconstitution, usage or sourcing guidance.
+- Doses are reported only as a label, regulator or published study gives them, with the product and population. Never recommend a dose.
+- No preparation or injection instructions, and no help finding unapproved products.
+- Prices come from public records. Invented examples are labeled.
 - No products, affiliate links, vendor referrals or discount codes.
 - No before-and-after imagery.
 
@@ -112,7 +114,7 @@ guardWaivers:
 - [ ] Set the byline and corrections address in `src/config.ts`
 - [ ] Choose a license
 - [x] Connect melanotan1.com (Vercel production alias exists)
-- [ ] Verify final production redirects, canonical URLs, headers and indexability
+- [x] Verify production redirects, canonical URLs, headers and indexability (31 December 2026)
 - [ ] Set `launched: true` to enforce final editorial sign-off. Published pages are indexable independently. The Atlas and other supporting pages use `/resources.xml`.
 
 ### Analytics at the edge

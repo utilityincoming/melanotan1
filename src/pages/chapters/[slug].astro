@@ -57,7 +57,7 @@ const stale = data.lastChecked && today - data.lastChecked.getTime() > 180 * 86_
 const imagePath = `/og/${chapter.id}.png`;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'ScholarlyArticle',
+  '@type': 'Article',
   publisher: { '@type': 'Organization', name: site.name, url: site.url + '/' },
   headline: data.title,
   description: data.description,
