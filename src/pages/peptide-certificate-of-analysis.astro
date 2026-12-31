@@ -62,8 +62,8 @@ Astro.locals.citations = analysisStudy.sources;
 </Insight>
 
 <style>
-  .insight .margin-note { margin-block: 2rem; border: 1px solid var(--rule); background: var(--unit); }
-  .insight .margin-note summary {
+  :global(.insight) .margin-note { margin-block: 2rem; border: 1px solid var(--rule); background: var(--unit); }
+  :global(.insight) .margin-note summary {
     display: grid; grid-template-columns: auto 1fr auto; align-items: center;
     gap: clamp(.5rem, 2vw, 1rem); padding: 1rem;
     background: var(--night); color: var(--paper);

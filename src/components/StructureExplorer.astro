@@ -150,7 +150,7 @@ const pairs = models.filter(m => m.sequence === afamelanotide).map(analogue => {
             <strong>4 {m.sequence[3]} · 7 {m.sequence[6]}</strong>
             <span>Chain {m.chain} · positions {start}–13 · {m.resolution} Å</span>
             <a href={record.url}>PDB {m.id}</a>
-            <a href={structureViewer(record)} aria-label={'View ' + m.id + ' in 3D'}>View in 3D</a>
+            <a href={structureViewer(record)} aria-label={'View in 3D: ' + m.id}>View in 3D</a>
             <details class="contacts" data-coverage={m.id}>
               <summary>Coordinate coverage · {m.points.length} of {m.sequence.length}</summary>
               <dl>

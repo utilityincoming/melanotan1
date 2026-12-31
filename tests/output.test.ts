@@ -148,10 +148,10 @@ it('has a CSP that lets the analytics run and allows no other origin or inline c
   assert.doesNotMatch(csp, /unsafe|https?:|\*/);
 });
 
-it('marks chapters up as ScholarlyArticle, with no medical schema and no invented author', () => {
+it('marks chapters up as Article, with no medical schema and no invented author', () => {
   const html = read('chapters/two-substitutions/index.html');
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]!);
-  assert.equal(data['@type'], 'ScholarlyArticle');
+  assert.equal(data['@type'], 'Article');
   assert.equal('author' in data, Boolean(site.author));
   for (const f of pages) assert.doesNotMatch(read(f), /"(?:Drug|MedicalWebPage)"/, f);
 });
@@ -518,7 +518,7 @@ it('adds stable citation metadata and distinct substance identity without clinic
   for (const value of ['16197727','QW68W3J66U','1XCC161YKC','do not imply approval']) assert.ok(html.includes(value));
   for (const c of chapters.filter((c) => c.data.status === 'published')) {
     const article = parse(`chapters/${c.slug}/index.html`);
-    assert.equal(article['@type'], 'ScholarlyArticle');
+    assert.equal(article['@type'], 'Article');
     assert.equal(article.publisher.name, site.name);
     assert.equal(article.publisher['@type'], 'Organization');
     assert.equal(article.mainEntityOfPage.breadcrumb['@type'], 'BreadcrumbList');

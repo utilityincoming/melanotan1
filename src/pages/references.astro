@@ -57,8 +57,8 @@ const peak = Math.max(...byDecade.map(g => g.records.length));
       <p class="library-note">A recorded check means an editor opened the source. It does not establish medical review. The library includes unused records. Unverified records are never cited.</p>
       <nav class="year-index" aria-label="Records by decade">
         {byDecade.map(g => (
-          <a href={'#' + g.id} aria-label={`${g.title}, ${g.records.length} records`}>
-            <span>{g.records.length}</span>
+          <a href={'#' + g.id}>
+            <span>{g.records.length}<span class="visually-hidden"> records, </span></span>
             <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
               <rect width={100 * g.records.length / peak} height="8" fill="currentColor" />
             </svg>
