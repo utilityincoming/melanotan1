@@ -65,7 +65,7 @@ const ctx: GuardContext = {
 const problems: Problem[] = registryProblems(references).map((message) => ({ check: 'citation', file: 'src/data/references.ts', line: 1, message }));
 for (const file of ['src/data/references.ts', timelineFile, configurationFile]) problems.push(...duplicateObjectProperties(file, read(file)));
 for (const message of timelineProblems(timeline)) problems.push({ check: 'integrity', file: timelineFile, line: 1, message });
-for (const message of launchProblems({ ...site, byline: site.author?.credential.trim() ? site.author.name : '' }, chapters.map(file => ({ draft: readFrontmatter(read(file)).data.status !== 'published' })))) {
+for (const message of launchProblems(site, chapters.map(file => ({ draft: readFrontmatter(read(file)).data.status !== 'published' })))) {
   problems.push({ check: 'integrity', file: configurationFile, line: 1, message });
 }
 const used: UsedWaiver[] = [];

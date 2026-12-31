@@ -57,11 +57,10 @@ export function timelineProblems(events: readonly { id: string; date: string; so
   return problems;
 }
 
-export function launchProblems(settings: { launched: boolean; byline: string; corrections: string }, chapters: readonly { draft: unknown }[]): string[] {
+export function launchProblems(settings: { launched: boolean; corrections: string }, chapters: readonly { draft: unknown }[]): string[] {
   if (!settings.launched) return [];
   const problems: string[] = [];
   if (chapters.length !== 9 || chapters.some(({ draft }) => draft !== false)) problems.push('launch requires all nine chapters to be published');
-  if (!settings.byline.trim()) problems.push('launch requires an owner-approved byline');
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(settings.corrections)) problems.push('launch requires an owner-confirmed corrections email');
   return problems;
 }

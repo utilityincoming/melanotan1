@@ -20,7 +20,8 @@ export const site = {
   launched: false as boolean,
 
   /**
-   * OWNER: byline. Leave undefined to show none. Do not claim medical review here
+   * OWNER: byline. The owner chose to show none (31 December 2026), and sign-off
+   * does not require one. Do not claim medical review here
    * unless it has happened.
    */
   author: undefined as Author | undefined,
