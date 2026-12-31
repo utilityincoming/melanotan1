@@ -24,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -39,7 +39,7 @@ jobs:
         run: node scripts/editorial-monitor.mjs --offline
       - name: Restore public registry statuses
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: trial-status.json
           key: trials-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -50,7 +50,7 @@ jobs:
         run: node scripts/editorial-monitor.mjs --summary-only
       - name: Preserve the last known public trial statuses
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.live.outcome != 'skipped' && hashFiles('trial-status.json') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: trial-status.json
           key: trials-v1-${{ github.run_id }}-${{ github.run_attempt }}
