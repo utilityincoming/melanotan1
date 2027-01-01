@@ -61,6 +61,6 @@ export function launchProblems(settings: { launched: boolean; corrections: strin
   if (!settings.launched) return [];
   const problems: string[] = [];
   if (chapters.length !== 9 || chapters.some(({ draft }) => draft !== false)) problems.push('launch requires all nine chapters to be published');
-  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(settings.corrections)) problems.push('launch requires an owner-confirmed corrections email');
+  if (!/^https:\/\/[^\s<>]+$/.test(settings.corrections)) problems.push('launch requires a corrections link');
   return problems;
 }

@@ -1,11 +1,6 @@
 /** Site-wide settings. Entries marked OWNER are decisions for the site owner. */
 export interface Author { name: string; credential: string; url?: string }
 
-const corrections = process.env.CORRECTIONS_EMAIL?.trim() ?? '';
-if (corrections && !/^[^\s@<>?#]+@[^\s@<>?#]+\.[^\s@<>?#]+$/.test(corrections)) {
-  throw new Error('CORRECTIONS_EMAIL must contain one mailbox address');
-}
-
 export const site = {
   name: 'melanotan-1',
   title: 'melanotan-1: the story of afamelanotide',
@@ -26,6 +21,6 @@ export const site = {
    */
   author: undefined as Author | undefined,
 
-  /** Set CORRECTIONS_EMAIL at build time once the mailbox is monitored. */
-  corrections,
+  /** Public error reports. Opens the form in .github/ISSUE_TEMPLATE/correction.yml. */
+  corrections: 'https://github.com/utilityincoming/melanotan1/issues/new?template=correction.yml',
 };

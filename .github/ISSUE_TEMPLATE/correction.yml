@@ -1,0 +1,29 @@
+name: Report an error
+description: Tell us about a factual error, a broken link or a citation problem on melanotan1.com.
+title: 'Correction: '
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This report is public. Please leave out personal and medical details.
+        We cannot give medical advice here.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page, or the chapter name.
+      placeholder: https://melanotan1.com/chapters/approval/
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: What is wrong?
+      description: Quote the sentence if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A paper, trial record or regulator page that supports the correction, if you have one.
