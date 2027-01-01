@@ -318,12 +318,12 @@ describe('release integrity', () => {
     assert.equal(errors.length, 4);
   });
 
-  it('requires owner attribution, corrections contact and all chapters only when launching', () => {
+  it('requires a corrections link and all chapters only when launching', () => {
     const chapters = Array.from({ length: 9 }, () => ({ draft: false }));
     const pending = { launched: false, corrections: '' };
     assert.deepEqual(launchProblems(pending, []), []);
     assert.equal(launchProblems({ ...pending, launched: true }, []).length, 2);
-    assert.deepEqual(launchProblems({ launched: true, corrections: 'editor@example.org' }, chapters), []);
-    assert.equal(launchProblems({ launched: true, corrections: 'editor@example.org' }, [...chapters.slice(1), { draft: true }]).length, 1);
+    assert.deepEqual(launchProblems({ launched: true, corrections: 'https://example.org/report' }, chapters), []);
+    assert.equal(launchProblems({ launched: true, corrections: 'https://example.org/report' }, [...chapters.slice(1), { draft: true }]).length, 1);
   });
 });

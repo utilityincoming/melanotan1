@@ -662,8 +662,11 @@ it('keeps first-use order, title punctuation and page metadata intact', () => {
   assert.ok(home.includes('name="description" content="' + site.description + '"'));
   assert.ok(home.includes('property="og:image:alt" content="Melanotan-1. A history of light. AI-generated profile against a vermilion sun."'));
   assert.match(read('chapters/what-came-next/index.html'), /class="bar-value" width="14"/);
-  const about = read('about/index.html').split('id="corrections"')[1]!.split('</p>')[0]!;
-  assert.equal(about.includes('mailto:' + site.corrections), Boolean(site.corrections));
+  const about = read('about/index.html').split('id="corrections"')[1]!.split('<h2')[0]!;
+  assert.ok(about.includes('href="' + site.corrections + '"'));
+  assert.ok(home.split('<footer')[1]!.includes('href="' + site.corrections + '"'));
+  const form = new URL(site.corrections).searchParams.get('template')!;
+  assert.ok(existsSync('.github/ISSUE_TEMPLATE/' + form), 'the corrections link names a missing issue form');
 });
 
 it('connects each explorer row to a verified record and its published uses', () => {

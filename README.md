@@ -73,7 +73,7 @@ npm run test:output  # tests of the built site; run after a build
 | `src/data/timeline.ts` | Timeline events, stable event IDs and their "as of" date |
 | `src/lib/provenance.ts` | Source identifiers, citation metadata and record validation |
 | `src/pages/references.json.ts` | Versioned machine-readable bibliography and public usage links |
-| `src/config.ts` | Owner settings: launch flag, optional byline; the corrections address comes from `CORRECTIONS_EMAIL` |
+| `src/config.ts` | Owner settings: launch flag, optional byline, corrections link |
 | `src/lib/guard.ts` | The editorial checks |
 
 ### Writing a chapter
@@ -112,7 +112,7 @@ guardWaivers:
 - [ ] Complete the [publication readiness plan](docs/publication-readiness.md)
 - [x] Verify an Australian regulator source and add the 2020 approval to the timeline (2020 TGA decision summary and 2021 assessment report; conflicting October dates are documented)
 - [x] Decide the byline: none (31 December 2026)
-- [ ] Set `CORRECTIONS_EMAIL` in the hosting environment
+- [x] Take corrections through a public GitHub issue form instead of a mailbox (1 January 2027)
 - [ ] Choose a license
 - [x] Connect melanotan1.com (Vercel production alias exists)
 - [x] Verify production redirects, canonical URLs, headers and indexability (31 December 2026)
