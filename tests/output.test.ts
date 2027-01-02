@@ -665,6 +665,9 @@ it('keeps first-use order, title punctuation and page metadata intact', () => {
   const about = read('about/index.html').split('id="corrections"')[1]!.split('<h2')[0]!;
   assert.ok(about.includes('href="' + site.corrections + '"'));
   assert.ok(home.split('<footer')[1]!.includes('href="' + site.corrections + '"'));
+  const medical = read('about/index.html').split('id="medical"')[1]!;
+  assert.match(medical, /has not had an independent medical review/);
+  assert.match(home.split('<footer')[1]!, /href="\/about\/#medical">has not had an independent medical review/);
   const form = new URL(site.corrections).searchParams.get('template')!;
   assert.ok(existsSync('.github/ISSUE_TEMPLATE/' + form), 'the corrections link names a missing issue form');
 });
