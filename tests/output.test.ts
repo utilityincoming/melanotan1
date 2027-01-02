@@ -55,6 +55,30 @@ it('allows crawling and excludes only unpublished pages', () => {
   assert.equal(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, 13);
 });
 
+
+it('keeps indexation controls scoped to the intended resources', () => {
+  const { headers } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+  const robotsHeaders = headers.flatMap((rule: { source: string; headers: { key: string; value: string }[] }) =>
+    rule.headers.filter((header) => header.key.toLowerCase() === 'x-robots-tag')
+      .map((header) => ({ source: rule.source, value: header.value })),
+  );
+  assert.deepEqual(robotsHeaders, [{ source: '/references.json', value: 'noindex' }]);
+
+  const sitemap = read('sitemap.xml');
+  const resources = read('resources.xml');
+  const listed = [...(sitemap + resources).matchAll(/<loc>(https:\/\/melanotan1\.com[^<]+)<\/loc>/g)]
+    .map((match) => match[1]!);
+  assert.equal(new Set(listed).size, listed.length, 'sitemap URLs must be unique');
+  for (const path of ['/', '/timeline/', '/references/', '/about/', '/atlas/']) {
+    assert.ok(listed.includes(site.url + path), path);
+  }
+  for (const { slug, data } of chapters) {
+    assert.equal(listed.includes(site.url + '/chapters/' + slug + '/'), data.status === 'published', slug);
+  }
+  assert.ok(!listed.includes(site.url + '/404/'));
+  assert.ok(!listed.some(url => url.endsWith('/references.json')));
+});
+
 it('gives every page one h1 and matching Open Graph and Twitter previews', () => {
   const seen = new Set<string>();
   for (const f of pages) {
