@@ -2,7 +2,7 @@
 
 The story of afamelanotide: how a molecule from an Arizona lab, once meant for tanning, became an approved medicine for people who cannot tolerate light.
 
-[melanotan1.com](https://melanotan1.com) · Status: live and open to search engines; final editorial sign-off pending
+[melanotan1.com](https://melanotan1.com) · Status: launched 2 January 2027
 
 ## The story
 
@@ -116,7 +116,7 @@ guardWaivers:
 - [x] Choose a license: MIT for the code, all rights reserved for the writing and artwork (2 January 2027)
 - [x] Connect melanotan1.com (Vercel production alias exists)
 - [x] Verify production redirects, canonical URLs, headers and indexability (31 December 2026)
-- [ ] Set `launched: true` to enforce final editorial sign-off. Published pages are indexable independently. The Atlas and other supporting pages use `/resources.xml`.
+- [x] Set `launched: true` to enforce final editorial sign-off (2 January 2027). Published pages are indexable independently. The Atlas and other supporting pages use `/resources.xml`.
 
 ### Analytics at the edge
 

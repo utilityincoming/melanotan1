@@ -1,6 +1,6 @@
 # Horizon 1.0 · publication readiness
 
-All nine chapters are written and included in the static monograph. This is an editorial milestone, not authorization to launch. Published pages are live and open to search engines. The `launched` flag controls only the final sign-off checks. It does not control indexing.
+All nine chapters are written and included in the static monograph. The owner approved the launch on 2 January 2027. Published pages are live and open to search engines. The `launched` flag controls only the final sign-off checks. It does not control indexing.
 
 ## Editorial reconciliation
 
@@ -24,7 +24,7 @@ All nine chapters are written and included in the static monograph. This is an e
 - Editorial guard checks citations, registry identifiers, timeline chronology and duplicate source metadata. No overlapping chapter frontmatter or fused data objects.
 - Unit tests, Astro typecheck, build, internal links and rendered-output tests must pass.
 - Published pages are indexable whatever the launch flag says, and the robots file lists `/sitemap.xml` and `/resources.xml`. The 404 page and the machine-readable references export are noindex.
-- Owner authorization is required before changing the launch flag. When enabled, the guard requires all nine chapters and a corrections link. It does not require a byline: the owner chose to show none (31 December 2026).
+- The launch flag is on, with owner approval (2 January 2027). Changing it again needs the owner. While it is on, the guard requires all nine chapters and a corrections link. It does not require a byline: the owner chose to show none (31 December 2026).
 - Production check, 31 December 2026: all 22 pages in the two sitemaps and every internal link loaded, `http` and `www` redirected to the canonical address, and security headers and canonical URLs were present. Real-user performance has not been measured.
 - Dose policy, 31 December 2026: the owner chose to keep the dosage guide. The policy on the About page now says that doses are reported from labels, regulators and studies and never recommended.
 - Corrections, 1 January 2027: the owner chose not to run a mailbox. Readers report errors through the public issue form in `.github/ISSUE_TEMPLATE/correction.yml`, which needs a GitHub account.
@@ -33,5 +33,4 @@ All nine chapters are written and included in the static monograph. This is an e
 
 ## Owner decisions outstanding
 
-- Confirm permission to launch; the domain, redirects and indexing are live.
 - Decide any remaining jurisdiction-specific source gaps.
