@@ -9,10 +9,10 @@ export const site = {
   url: 'https://melanotan1.com',
 
   /**
-   * OWNER: require final editorial sign-off checks when true.
+   * OWNER: require final editorial sign-off checks when true. Launch approved 2 January 2027.
    * Indexing is controlled per page, independently of sign-off.
    */
-  launched: false as boolean,
+  launched: true as boolean,
 
   /**
    * OWNER: byline. The owner chose to show none (31 December 2026), and sign-off
