@@ -113,7 +113,7 @@ guardWaivers:
 - [x] Verify an Australian regulator source and add the 2020 approval to the timeline (2020 TGA decision summary and 2021 assessment report; conflicting October dates are documented)
 - [x] Decide the byline: none (31 December 2026)
 - [x] Take corrections through a public GitHub issue form instead of a mailbox (1 January 2027)
-- [ ] Choose a license
+- [x] Choose a license: MIT for the code, all rights reserved for the writing and artwork (2 January 2027)
 - [x] Connect melanotan1.com (Vercel production alias exists)
 - [x] Verify production redirects, canonical URLs, headers and indexability (31 December 2026)
 - [ ] Set `launched: true` to enforce final editorial sign-off. Published pages are indexable independently. The Atlas and other supporting pages use `/resources.xml`.
@@ -125,3 +125,7 @@ Keep Cloudflare Web Analytics automatic injection and Browser Insights disabled 
 ### Type
 
 The local variable subsets in `public/fonts` derive from google/fonts OFL sources. Literata regular and italic use blobs `0a81b4984a4a4eb101e0ddc28babc85bb137efef` and `8690209cd1bb4d9be1c1a0e976ee2f740c94093b`. Archivo uses `cc64253d36665a5ca0d6719cdf1e32b3de453b51`. Retain both licences. Subset the variable TTFs with HarfBuzz using the ranges in global.css before WOFF2 compression. Check the actual alpha glyph in both Literata styles when updating.
+
+## License
+
+The code is under the MIT License. The writing and artwork are not: all rights are reserved, including for article text inside code files. The fonts and the photograph keep their own licenses. [LICENSE](LICENSE) has the details.
