@@ -28,9 +28,9 @@ All nine chapters are written and included in the static monograph. This is an e
 - Production check, 31 December 2026: all 22 pages in the two sitemaps and every internal link loaded, `http` and `www` redirected to the canonical address, and security headers and canonical URLs were present. Real-user performance has not been measured.
 - Dose policy, 31 December 2026: the owner chose to keep the dosage guide. The policy on the About page now says that doses are reported from labels, regulators and studies and never recommended.
 - Corrections, 1 January 2027: the owner chose not to run a mailbox. Readers report errors through the public issue form in `.github/ISSUE_TEMPLATE/correction.yml`, which needs a GitHub account.
-- Verify the final content with an independent medical reviewer or disclose clearly that the review remains editorial only; never invent qualifications or review dates.
+- Medical review, 2 January 2027: none has been done. The About page and the footer of every page say so. If a review happens, name the reviewer with their agreement and update both; never invent qualifications or review dates.
 
 ## Owner decisions outstanding
 
 - Confirm license and permission to launch; the domain, redirects and indexing are live.
-- Decide independent medical review and any remaining jurisdiction-specific source gaps.
+- Decide any remaining jurisdiction-specific source gaps.
